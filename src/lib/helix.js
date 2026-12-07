@@ -4,8 +4,9 @@
 // between them (the base pairs). Every frame the points are rotated, lit, and
 // projected onto a grid of character cells; each cell keeps its nearest point
 // and shows a character as dense as that point is bright. A pulse of colour
-// travels along the molecule, and "unzip" separates the strands from the
-// middle outward, the way a replication fork opens.
+// travels along the molecule, and "unzip" separates the strands outward from
+// a starting point, the way a replication fork opens. The caller can lean the
+// molecule toward the cursor (see draw).
 //
 // The molecule runs across the screen in landscape and down it in portrait.
 
@@ -56,6 +57,12 @@ export function createHelix(canvas, { ink, accent }) {
   const YAW = 0.12;
   const cy0 = Math.cos(YAW);
   const sy0 = Math.sin(YAW);
+  // Per frame: the turn, nudged by the cursor (see draw), and a small shift
+  // of the whole molecule toward the cursor, in px.
+  let cyF = cy0;
+  let syF = sy0;
+  let shiftX = 0;
+  let shiftY = 0;
 
   function resize() {
     W = window.innerWidth;
@@ -86,15 +93,15 @@ export function createHelix(canvas, { ink, accent }) {
   // the viewer, all in units of R; n: its surface normal.
   function splat(u0, v, w0, nx0, ny, nz0, heat, dim = 1) {
     // turn the molecule (about the screen's vertical axis)
-    const u = u0 * cy0 + w0 * sy0;
-    const w = -u0 * sy0 + w0 * cy0;
-    const nx = nx0 * cy0 + nz0 * sy0;
-    const nz = -nx0 * sy0 + nz0 * cy0;
+    const u = u0 * cyF + w0 * syF;
+    const w = -u0 * syF + w0 * cyF;
+    const nx = nx0 * cyF + nz0 * syF;
+    const nz = -nx0 * syF + nz0 * cyF;
     const p = 1 / (1 - w * 0.032); // perspective
     const a = u * R * p;
     const b = v * R * p;
-    const sx = vertical ? W / 2 - b : W / 2 + a;
-    const sy = vertical ? H * 0.44 + a : H / 2 - b;
+    const sx = (vertical ? W / 2 - b : W / 2 + a) + shiftX;
+    const sy = (vertical ? H * 0.44 + a : H / 2 - b) + shiftY;
     const c = (sx / cw) | 0;
     const r = (sy / ch) | 0;
     if (c < 0 || r < 0 || c >= cols || r >= rows) return;
@@ -117,19 +124,28 @@ export function createHelix(canvas, { ink, accent }) {
 
   // One frame. t: seconds; pulse: position of the colour pulse along the
   // axis (units of R); zip: 0 = closed, 1 = fully apart.
-  function draw(t, pulse, zip) {
+  // look: { yaw, spin, x, y } from the cursor (all small, default 0): yaw
+  // turns one end of the molecule toward the viewer, spin turns it about its
+  // own axis, x and y shift it in px. origin: where along the axis the fork
+  // starts, in units of R (0 = the middle).
+  function draw(t, pulse, zip, look = null, origin = 0) {
+    const yaw = YAW + (look ? look.yaw : 0);
+    cyF = Math.cos(yaw);
+    syF = Math.sin(yaw);
+    shiftX = look ? look.x : 0;
+    shiftY = look ? look.y : 0;
     depth.fill(0);
     lum.fill(0);
     hot.fill(0);
-    const spin = t * 0.55;
+    const spin = t * 0.55 + (look ? look.spin : 0);
     const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
     const ring = 14;
 
-    // The fork opens from the middle: points nearer the centre separate first
-    const front = zip * (half + 3);
+    // The fork opens from its starting point: nearer points separate first
+    const front = zip * (half + Math.abs(origin) + 3);
     const sep = (u) => {
       if (zip <= 0) return 0;
-      const local = smooth(-2.2, 0, front - Math.abs(u));
+      const local = smooth(-2.2, 0, front - Math.abs(u - origin));
       // Once apart, the strands drift a little further out; the two halves
       // of the screen then carry them the rest of the way (see Intro.jsx).
       return local * (1.3 + smooth(0.55, 1, zip) * 0.5);
@@ -140,7 +156,7 @@ export function createHelix(canvas, { ink, accent }) {
     const heatAt = (u) =>
       Math.max(
         Math.exp(-((u - pulse) ** 2) / 1.6),
-        zip > 0 ? Math.exp(-((Math.abs(u) - front + 0.8) ** 2) / 2.2) : 0
+        zip > 0 ? Math.exp(-((Math.abs(u - origin) - front + 0.8) ** 2) / 2.2) : 0
       );
 
     for (let s = 0; s < 2; s++) {
@@ -243,13 +259,18 @@ export function createHelix(canvas, { ink, accent }) {
   return {
     resize,
     draw,
-    // How far the fork has run from the middle, in screen px, for a given zip
-    forkPx(zip) {
-      return zip * (half + 3) * R * cy0;
+    // How far the fork has run from where it started, in screen px
+    forkPx(zip, origin = 0) {
+      return zip * (half + Math.abs(origin) + 3) * R * cy0;
     },
-    // Where the molecule's middle sits on screen
-    get centre() {
-      return vertical ? [W / 2, H * 0.44] : [W / 2, H / 2];
+    // A point on screen (along the axis) to a position on the axis, units of R
+    axisAt(x, y) {
+      const a = vertical ? y - H * 0.44 : x - W / 2;
+      return Math.max(-half * 0.85, Math.min(half * 0.85, a / (R * cy0)));
+    },
+    // ...and back: a position on the axis to px along the screen
+    axisPx(u) {
+      return (vertical ? H * 0.44 : W / 2) + u * R * cy0;
     },
     get half() {
       return half;

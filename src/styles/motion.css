@@ -59,20 +59,28 @@
 
 .helix__half--b .helix__canvas { top: calc(-1 * var(--split)); }
 
-/* A line of light along the seam, traced outward behind the fork */
+/* A line of light along the seam, traced outward behind the fork. Each
+   half carries its own side of it: a bright core on the edge and a glow
+   fading back into the dark. How far it has run is a clip set from
+   Intro.jsx. */
 .helix__seam {
   position: absolute;
   left: 0;
   right: 0;
-  top: var(--split);
-  height: 1px;
-  margin-top: -0.5px;
-  background: #a9b1ff;
-  box-shadow: 0 0 8px 1px rgb(169 177 255 / 0.45), 0 0 24px 2px rgb(110 124 255 / 0.18);
+  height: 28px;
   opacity: var(--glow);
-  transform: scaleX(0);
-  transform-origin: var(--origin, 50%) 50%;
+  clip-path: inset(0 50% 0 50%);
   pointer-events: none;
+}
+
+.helix__seam--a {
+  top: calc(var(--split) - 28px);
+  background: linear-gradient(to top, #d4d8ff 0, #d4d8ff 1px, rgb(169 177 255 / 0.45) 2px, rgb(110 124 255 / 0.12) 12px, transparent 100%);
+}
+
+.helix__seam--b {
+  top: var(--split);
+  background: linear-gradient(to bottom, #d4d8ff 0, #d4d8ff 1px, rgb(169 177 255 / 0.45) 2px, rgb(110 124 255 / 0.12) 12px, transparent 100%);
 }
 
 /* Portrait: the molecule runs down the screen, so the halves are left and right */
@@ -81,15 +89,26 @@
 .helix.is-vertical .helix__half--b { left: var(--split); right: 0; width: auto; }
 .helix.is-vertical .helix__half--b .helix__canvas { top: 0; left: calc(-1 * var(--split)); }
 .helix.is-vertical .helix__seam {
-  left: var(--split);
-  right: auto;
   top: 0;
   bottom: 0;
-  width: 1px;
+  width: 28px;
   height: auto;
-  margin: 0 0 0 -0.5px;
-  transform: scaleY(0);
-  transform-origin: 50% var(--origin, 50%);
+  clip-path: inset(50% 0 50% 0);
+}
+.helix.is-vertical .helix__seam--a {
+  left: calc(var(--split) - 28px);
+  right: auto;
+  background: linear-gradient(to left, #d4d8ff 0, #d4d8ff 1px, rgb(169 177 255 / 0.45) 2px, rgb(110 124 255 / 0.12) 12px, transparent 100%);
+}
+.helix.is-vertical .helix__seam--b {
+  left: var(--split);
+  right: auto;
+  background: linear-gradient(to right, #d4d8ff 0, #d4d8ff 1px, rgb(169 177 255 / 0.45) 2px, rgb(110 124 255 / 0.12) 12px, transparent 100%);
+}
+
+/* The molecule can be clicked to start the fork there */
+.gate:not(.is-opening) .helix {
+  cursor: pointer;
 }
 
 .gate.is-opening .helix__half,
@@ -103,8 +122,37 @@
   right: 0;
   bottom: clamp(2.5rem, 2rem + 6vh, 6rem);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
   pointer-events: none;
+}
+
+/* Whose site this is, quietly, above the button */
+.gate__caption {
+  margin: 0;
+  padding: 0.2rem 0.75rem;
+  background: #09090b;
+  color: #807e78;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: gate-button-in 1.2s var(--ease) 0.6s both;
+}
+
+.gate__dot {
+  margin: 0 0.4em;
+  color: #4a4944;
+}
+
+@media (max-width: 400px) {
+  .gate__caption {
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .gate__dot { margin: 0 0.25em; }
 }
 
 .gate__button {
