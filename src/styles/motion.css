@@ -23,36 +23,78 @@
   outline: none;
 }
 
+/* The dark field is two halves that meet along the molecule's axis. The
+   helix is drawn across both (Intro.jsx copies the frame into the second
+   half's canvas, lined up), so at rest they read as one surface. When the
+   visitor enters, the halves part along that seam and the page comes up in
+   between. --split, --w and --h are set from Intro.jsx. */
 .helix {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  --open: 0;
-  background: #09090b;
+  --split: 50vh;
+  --glow: 0;
 }
 
-/* Two faint colour fields drifting behind the molecule, moved from
-   Intro.jsx on slow, layered paths. */
-.helix__blob {
+.helix__half {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--s);
-  height: var(--s);
-  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--c), transparent);
-  will-change: transform;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: #09090b;
+  /* a soft shadow on the page as the halves part, so they read as panels */
+  box-shadow: 0 0 48px rgb(0 0 0 / 0.28);
 }
 
-.helix__blob--1 { --s: 70vmax; --c: rgb(64 82 255 / 0.16); }
-.helix__blob--2 { --s: 56vmax; --c: rgb(140 100 255 / 0.11); }
+.helix__half--a { top: 0; height: var(--split); }
+.helix__half--b { top: var(--split); bottom: 0; }
 
 .helix__canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  top: 0;
+  width: var(--w, 100vw);
+  height: var(--h, 100vh);
+}
+
+.helix__half--b .helix__canvas { top: calc(-1 * var(--split)); }
+
+/* A line of light along the seam, traced outward behind the fork */
+.helix__seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--split);
+  height: 1px;
+  margin-top: -0.5px;
+  background: #a9b1ff;
+  box-shadow: 0 0 8px 1px rgb(169 177 255 / 0.45), 0 0 24px 2px rgb(110 124 255 / 0.18);
+  opacity: var(--glow);
+  transform: scaleX(0);
+  transform-origin: var(--origin, 50%) 50%;
+  pointer-events: none;
+}
+
+/* Portrait: the molecule runs down the screen, so the halves are left and right */
+.helix.is-vertical .helix__half { top: 0; bottom: 0; right: auto; height: auto; }
+.helix.is-vertical .helix__half--a { left: 0; width: var(--split); }
+.helix.is-vertical .helix__half--b { left: var(--split); right: 0; width: auto; }
+.helix.is-vertical .helix__half--b .helix__canvas { top: 0; left: calc(-1 * var(--split)); }
+.helix.is-vertical .helix__seam {
+  left: var(--split);
+  right: auto;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  height: auto;
+  margin: 0 0 0 -0.5px;
+  transform: scaleY(0);
+  transform-origin: 50% var(--origin, 50%);
+}
+
+.gate.is-opening .helix__half,
+.gate.is-opening .helix__seam {
+  will-change: transform;
 }
 
 .gate__controls {
@@ -115,12 +157,6 @@
 .gate__button:focus-visible {
   outline: 1px solid #a9b1ff;
   outline-offset: 2px;
-}
-
-/* Once the characters have mostly gone, the dark field fades into the page
-   (--open is driven from Intro.jsx). */
-.gate.is-opening .helix {
-  opacity: calc(1 - var(--open));
 }
 
 .gate.is-opening .gate__controls {
