@@ -6,20 +6,30 @@ import { PROFILE } from "../data/profile.js";
 
 // The opening screen: a DNA double helix drawn in text characters, turning
 // slowly on a dark field while a pulse of light travels along it. It waits
-// for the visitor, and leans a little toward the mouse while it does.
+// for the visitor, and leans a little toward the mouse while it does; where
+// the mouse rests on it, the strands melt apart and the twist relaxes.
 // "Enter" unzips the helix from the middle outward, the way a replication
 // fork opens, with the fork glowing as it runs; clicking the molecule itself
 // starts the fork where you clicked. A line of light traces the seam behind
 // it, and then the two halves of the dark field part along that seam, each
 // carrying its own strand away, and the site comes up in between.
 //
+// It follows the site's theme: dark ink on paper in light mode, bone on
+// near-black in dark mode (the colours are CSS custom properties on .gate).
+//
 // Homepage only, once per session, never under reduced motion (see
 // lib/intro.js). Enter opens, Esc skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
 const OPEN_MS = 1600;
-const INK = "rgb(214, 211, 203)";
-const ACCENT = "rgb(169, 177, 255)";
+// The canvas can't read CSS variables directly, so take them from the gate
+const readColors = (el) => {
+  const cs = getComputedStyle(el);
+  return {
+    ink: cs.getPropertyValue("--g-ink").trim() || "rgb(214, 211, 203)",
+    accent: cs.getPropertyValue("--g-accent").trim() || "rgb(169, 177, 255)",
+  };
+};
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -50,7 +60,11 @@ function Helix({ opening, start, onDone, onPick }) {
     const [seamA, seamB] = el.querySelectorAll(".helix__seam");
     // The helix is drawn once, into the first half's canvas; the second
     // half shows a copy of the same frame, offset so the two line up.
-    const helix = createHelix(canvasA.current, { ink: INK, accent: ACCENT });
+    const helix = createHelix(canvasA.current, readColors(el));
+    // If the theme changes while the gate is up (say, the system setting
+    // flips), follow it
+    const themeWatch = new MutationObserver(() => helix.setColors(readColors(el)));
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const copy = canvasB.current.getContext("2d");
     const html = document.documentElement;
     let split = 0;
@@ -60,12 +74,22 @@ function Helix({ opening, start, onDone, onPick }) {
     // The cursor, -1..1 across the screen, and the lean that follows it
     const aim = { x: 0, y: 0 };
     const look = { yaw: 0, spin: 0, x: 0, y: 0 };
+    // The pointer itself, for the melt bubble, and the bubble following it
+    const pointer = { x: 0, y: 0, in: false };
+    const melt = { u: 0, amount: 0 };
     const onMove = (e) => {
       if (e.pointerType === "touch") return;
       aim.x = (e.clientX / window.innerWidth) * 2 - 1;
       aim.y = (e.clientY / window.innerHeight) * 2 - 1;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.in = true;
+    };
+    const onLeave = (e) => {
+      if (!e.relatedTarget) pointer.in = false;
     };
     window.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerout", onLeave);
 
     const layout = () => {
       helix.resize();
@@ -103,6 +127,25 @@ function Helix({ opening, start, onDone, onPick }) {
       look.spin += (across * LEAN.spin - look.spin) * k;
       look.x += (aim.x * LEAN.x - look.x) * k;
       look.y += (aim.y * LEAN.y - look.y) * k;
+      // Melt where the pointer rests on the molecule: find its place along
+      // the axis and how far it is from the axis, in the molecule's own
+      // (leaned) frame. The bubble opens and closes over a fraction of a
+      // second and slides after the pointer.
+      let target = 0;
+      let at = melt.u;
+      if (pointer.in && !openingRef.current) {
+        const r = helix.radius;
+        const x = pointer.x - look.x;
+        const y = pointer.y - look.y;
+        const mid = helix.axisPx(0);
+        const along = (helix.vertical ? y : x) - mid;
+        const off = helix.vertical ? x - window.innerWidth / 2 : y - window.innerHeight / 2;
+        at = along / r;
+        if (Math.abs(off) < r * 1.9 && Math.abs(at) < helix.half) target = 1;
+      }
+      if (melt.amount < 0.02 && target) melt.u = at; // open where it lands
+      melt.u += (at - melt.u) * Math.min(1, dt * 7);
+      melt.amount += (target - melt.amount) * Math.min(1, dt * (target ? 5 : 3));
       if (openingRef.current) {
         if (!openedAt.current) {
           openedAt.current = now;
@@ -133,6 +176,7 @@ function Helix({ opening, start, onDone, onPick }) {
         seamA.style.clipPath = clip;
         seamB.style.clipPath = clip;
         el.style.setProperty("--glow", glow.toFixed(3));
+        el.style.setProperty("--parting", clamp01(part * 4).toFixed(3));
         // The page's own entrance (the name rising, the rest fading in)
         // plays in the opening as the halves part
         if (!released && u >= RELEASE) {
@@ -148,7 +192,7 @@ function Helix({ opening, start, onDone, onPick }) {
       clock += dt * (1 + boost);
       // The pulse sweeps back and forth, easing at each end
       const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
-      helix.draw(clock, pulse, zip, look, origin);
+      helix.draw(clock, pulse, zip, look, origin, melt);
       copy.clearRect(0, 0, canvasB.current.width, canvasB.current.height);
       copy.drawImage(canvasA.current, 0, 0);
       frame = requestAnimationFrame(tick);
@@ -167,6 +211,8 @@ function Helix({ opening, start, onDone, onPick }) {
       clearTimeout(timer);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerout", onLeave);
+      themeWatch.disconnect();
     };
   }, []);
 
