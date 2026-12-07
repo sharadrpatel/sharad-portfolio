@@ -9,6 +9,8 @@
 // molecule toward the cursor (see draw).
 //
 // The molecule runs across the screen in landscape and down it in portrait.
+// With { strip: true } it instead fills its own canvas as a thin horizontal
+// band (the dividers between homepage sections, HelixRule.jsx).
 
 const RAMP = " .,:;-=+*%#@";
 const TAU = Math.PI * 2;
@@ -29,12 +31,22 @@ const erf = (x) => {
 // part, and how much of the twist comes out at its centre.
 const BUBBLE = { width: 1.15, part: 0.85, untwist: 0.75 };
 
+// The bases shown where the molecule is melted open, and their partners
+const BASES = "ATGC";
+const PAIR = { A: "T", T: "A", G: "C", C: "G" };
+// A fixed, varied sequence: base pair n always reads the same
+const baseAt = (n) => {
+  let x = Math.imul(n ^ 0x2c1b3c6d, 0x297a2d39);
+  x ^= x >>> 15;
+  return BASES[(x >>> 0) % 4];
+};
+
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-export function createHelix(canvas, colors) {
+export function createHelix(canvas, colors, { strip = false } = {}) {
   let { ink, accent } = colors;
   const ctx = canvas.getContext("2d");
   let W = 0;
@@ -51,6 +63,9 @@ export function createHelix(canvas, colors) {
   let lum = null; // brightness per cell
   let depth = null; // nearest depth per cell
   let hot = null; // pulse strength per cell
+  let letter = null; // a base letter to show in this cell, if any
+  let midX = 0; // where the molecule's middle sits, px
+  let midY = 0;
 
   // Geometry in helix units (radius 1): about 3.4 radii per turn and 10.5
   // base pairs per turn, as in B-DNA. The backbones are drawn opposite each
@@ -82,13 +97,18 @@ export function createHelix(canvas, colors) {
   let shiftY = 0;
 
   function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
+    if (strip) {
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+    } else {
+      W = window.innerWidth;
+      H = window.innerHeight;
+    }
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    vertical = H > W * 1.1;
-    fs = Math.max(7, Math.min(11, Math.round(Math.min(W, H * 1.6) / 140)));
+    vertical = !strip && H > W * 1.1;
+    fs = strip ? 7 : Math.max(7, Math.min(11, Math.round(Math.min(W, H * 1.6) / 140)));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font = `400 ${fs}px "DM Mono", ui-monospace, Menlo, monospace`;
     ctx.textBaseline = "top";
@@ -99,16 +119,27 @@ export function createHelix(canvas, colors) {
     lum = new Float32Array(cols * rows);
     depth = new Float32Array(cols * rows);
     hot = new Float32Array(cols * rows);
+    letter = new Uint8Array(cols * rows);
     const across = vertical ? W : H;
     const along = vertical ? H : W;
-    R = Math.min(across * 0.16, along * 0.06);
-    // In portrait, leave room under the molecule for the button
-    half = ((vertical ? along * 0.36 : along * 0.56) / (R * cy0));
+    if (strip) {
+      // a band: the molecule fills the height and runs off both ends
+      R = H * 0.3;
+      half = (along * 0.5) / (R * cy0) + 2;
+    } else {
+      R = Math.min(across * 0.16, along * 0.06);
+      // In portrait, leave room under the molecule for the button
+      half = (vertical ? along * 0.36 : along * 0.56) / (R * cy0);
+    }
+    midX = W / 2;
+    midY = vertical ? H * 0.44 : H / 2;
   }
 
   // Put one lit point into the grid. (u, v, w): along the axis, up, toward
   // the viewer, all in units of R; n: its surface normal.
-  function splat(u0, v, w0, nx0, ny, nz0, heat, dim = 1) {
+  // code: a base letter (its char code) to show here if this point is
+  // the nearest in its cell.
+  function splat(u0, v, w0, nx0, ny, nz0, heat, dim = 1, code = 0) {
     // turn the molecule (about the screen's vertical axis)
     const u = u0 * cyF + w0 * syF;
     const w = -u0 * syF + w0 * cyF;
@@ -117,8 +148,8 @@ export function createHelix(canvas, colors) {
     const p = 1 / (1 - w * 0.032); // perspective
     const a = u * R * p;
     const b = v * R * p;
-    const sx = (vertical ? W / 2 - b : W / 2 + a) + shiftX;
-    const sy = (vertical ? H * 0.44 + a : H / 2 - b) + shiftY;
+    const sx = (vertical ? midX - b : midX + a) + shiftX;
+    const sy = (vertical ? midY + a : midY - b) + shiftY;
     const c = (sx / cw) | 0;
     const r = (sy / ch) | 0;
     if (c < 0 || r < 0 || c >= cols || r >= rows) return;
@@ -137,6 +168,7 @@ export function createHelix(canvas, colors) {
     depth[i] = w === 0 ? 1e-6 : w;
     lum[i] = Math.min(1, (0.22 + 0.78 * front) * (0.62 + 0.38 * far) * shade * dim * 1.35);
     hot[i] = heat;
+    letter[i] = code;
   }
 
   // One frame. t: seconds; pulse: position of the colour pulse along the
@@ -155,6 +187,7 @@ export function createHelix(canvas, colors) {
     depth.fill(0);
     lum.fill(0);
     hot.fill(0);
+    letter.fill(0);
     const spin = t * 0.55 + (look ? look.spin : 0);
     const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
     const ring = 14;
@@ -246,6 +279,21 @@ export function createHelix(canvas, colors) {
           splat(u + nx * ROD, py + ny * ROD, pz + nz * ROD, nx, ny, nz, heat * 0.8, 0.42);
         }
       }
+      // Where the molecule is melted open, the tip of each base reads as its
+      // letter, facing its partner across the gap (A with T, G with C).
+      if (bell(u) > 0.45) {
+        const b1 = baseAt(Math.round(u / BP));
+        const tips = [
+          [0.3, d, b1],
+          [0.7, -d, PAIR[b1]],
+        ];
+        for (const [f, own, chr] of tips) {
+          const py = ay + (by - ay) * f + own;
+          const pz = az + (bz - az) * f;
+          // nudged toward the viewer so the letter wins its cell
+          splat(u, py, pz + 0.12, 0, -ez, ey, heat, 1, chr.charCodeAt(0));
+        }
+      }
     }
 
     // Paint: ordinary characters, then the coloured ones on top.
@@ -263,7 +311,7 @@ export function createHelix(canvas, colors) {
           warm += " ";
           continue;
         }
-        const chr = RAMP[Math.max(1, Math.round(lum[i] * last))];
+        const chr = letter[i] ? String.fromCharCode(letter[i]) : RAMP[Math.max(1, Math.round(lum[i] * last))];
         if (hot[i] > 0.35) {
           warm += chr;
           line += " ";
@@ -302,12 +350,12 @@ export function createHelix(canvas, colors) {
     },
     // A point on screen (along the axis) to a position on the axis, units of R
     axisAt(x, y) {
-      const a = vertical ? y - H * 0.44 : x - W / 2;
+      const a = vertical ? y - midY : x - midX;
       return Math.max(-half * 0.85, Math.min(half * 0.85, a / (R * cy0)));
     },
     // ...and back: a position on the axis to px along the screen
     axisPx(u) {
-      return (vertical ? H * 0.44 : W / 2) + u * R * cy0;
+      return (vertical ? midY : midX) + u * R * cy0;
     },
     get half() {
       return half;
