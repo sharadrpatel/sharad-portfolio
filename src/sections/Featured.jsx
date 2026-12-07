@@ -30,7 +30,7 @@ const FEATURED = [
   { w: CRUTCH },
   { w: SHOT_DNA_FEATURE },
   { w: SEATROUT_FEATURE },
-  { w: SCUDEM_FEATURE, figure: "scudem-kl" },
+  { w: SCUDEM_FEATURE, figure: "ouroboros-volume" },
   { w: MCM_FEATURE, figure: "mcm-soc" },
 ].filter((f) => f.w);
 
