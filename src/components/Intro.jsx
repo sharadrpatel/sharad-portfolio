@@ -19,7 +19,11 @@ const INK = "rgb(214, 211, 203)";
 const ACCENT = "rgb(169, 177, 255)";
 const glow = (a) => `rgba(120, 132, 255, ${a})`;
 
-const easeIn = (t) => t * t * t;
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Soft colour fields that drift behind the molecule, each on its own slow
+// path (see .helix__blob in motion.css).
+const BLOBS = 4;
 
 function Helix({ opening, onDone }) {
   const canvas = useRef(null);
@@ -30,41 +34,65 @@ function Helix({ opening, onDone }) {
 
   useEffect(() => {
     const helix = createHelix(canvas.current, { ink: INK, accent: ACCENT, glow });
+    const html = document.documentElement;
+    const el = field.current;
     let frame;
     let finished = false;
-    const t0 = performance.now();
+    let released = false;
+    let clock = 0;
+    let last = performance.now();
     const tick = (now) => {
-      const t = (now - t0) / 1000;
-      // the pulse runs end to end every 7 s
-      const span = helix.half * 2 + 6;
-      const pulse = ((t / 7) % 1) * span - span / 2;
+      const dt = Math.min(64, now - last) / 1000;
+      last = now;
       let zip = 0;
+      let boost = 0;
       if (openingRef.current) {
         if (!openedAt.current) openedAt.current = now;
         const u = Math.min(1, (now - openedAt.current) / OPEN_MS);
-        zip = easeIn(u) * 0.35 + u * 0.65;
-        // the gap opens along the middle, across the whole screen
-        const g = Math.max(0, (u - 0.35) / 0.65);
-        field.current.style.setProperty("--gap", `${(g * g * 52).toFixed(2)}%`);
+        // The molecule spins up as it opens, then the strands part from the
+        // middle out and ride away to the edges.
+        boost = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 3;
+        zip = easeInOut(Math.min(1, u * 1.15));
+        // The gap between the dark halves widens with a soft edge, so the
+        // page comes up through it rather than behind a hard line.
+        const g = easeInOut(Math.max(0, (u - 0.2) / 0.8));
+        const reach = (helix.vertical ? window.innerWidth : window.innerHeight) * 0.62;
+        const gap = g * reach;
+        el.style.setProperty("--gap", `${gap.toFixed(1)}px`);
+        el.style.setProperty("--feather", `${Math.min(gap * 0.7, 120).toFixed(1)}px`);
+        el.style.setProperty("--open", u.toFixed(3));
+        // Let the page's own entrance (the name rising, the rest fading in)
+        // start as the gap reaches it, so the two motions run together.
+        if (!released && u >= 0.32) {
+          released = true;
+          html.classList.remove("is-loading");
+        }
         if (u >= 1 && !finished) {
           finished = true;
           onDone();
           return;
         }
       }
-      helix.draw(t, pulse, zip);
+      clock += dt * (1 + boost);
+      // the pulse runs end to end every 7 s
+      const span = helix.half * 2 + 6;
+      const pulse = ((clock / 7) % 1) * span - span / 2;
+      helix.draw(clock, pulse, zip);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     let timer;
     const onResize = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => helix.resize(), 120);
+      timer = setTimeout(() => {
+        helix.resize();
+        el.classList.toggle("is-vertical", helix.vertical);
+      }, 120);
     };
     window.addEventListener("resize", onResize);
     // Once the mono font arrives, measure again so the grid matches it
     document.fonts?.ready.then(() => helix.resize());
-    field.current.classList.toggle("is-vertical", helix.vertical);
+    el.classList.toggle("is-vertical", helix.vertical);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
@@ -74,6 +102,9 @@ function Helix({ opening, onDone }) {
 
   return (
     <div className="helix" ref={field}>
+      {Array.from({ length: BLOBS }, (_, i) => (
+        <span key={i} className={`helix__blob helix__blob--${i + 1}`} />
+      ))}
       <canvas ref={canvas} className="helix__canvas" />
     </div>
   );
@@ -84,9 +115,12 @@ export default function Intro() {
   const dialog = useRef(null);
   const active = phase !== "done";
 
-  // Hold the page's own entrance until the visitor opens it.
+  // Hold the page's own entrance until the gap starts to open (the helix
+  // lets it go partway through opening); make sure it is free once done.
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("is-loading", phase === "idle");
+    const html = document.documentElement;
+    if (phase === "idle") html.classList.add("is-loading");
+    if (phase === "done") html.classList.remove("is-loading");
   }, [phase]);
 
   // While up: no scrolling, and everything behind is out of reach.
