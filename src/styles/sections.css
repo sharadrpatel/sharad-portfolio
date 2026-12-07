@@ -1201,6 +1201,11 @@
   color: var(--ink);
 }
 
+.pub__link {
+  margin-top: 0.2rem;
+  min-height: 36px;
+}
+
 .pub__venue {
   margin-top: 0.3rem;
   font-size: var(--fs-xs);

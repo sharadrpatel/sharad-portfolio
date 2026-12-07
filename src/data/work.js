@@ -493,7 +493,7 @@ export const SCUDEM_FEATURE = {
     "Co-developed both models and their MATLAB simulations",
     "Ran Monte Carlo experiments on drift and tail coverage",
     "Co-wrote the final report with Pranav Kulkarni",
-    "Co-authored the follow-up paper, which explains both models analytically and checks them in Python",
+    "Co-authored the follow-up paper, which explains both models analytically and checks them in Python. It has been submitted and is under review.",
   ],
   outcomes: [
     {
@@ -530,7 +530,7 @@ export const SCUDEM_FEATURE = {
     },
   ],
   links: [
-    { label: "Read the follow-up paper (PDF)", href: "/papers/ai-ouroboros-model-collapse.pdf" },
+    { label: "Read the paper (PDF, under review)", href: "/papers/ai-ouroboros-model-collapse.pdf" },
     { label: "Read our competition report (PDF)", href: "/papers/scudem-2025-ai-model-collapse.pdf" },
     {
       label: "MathWorks winners page",

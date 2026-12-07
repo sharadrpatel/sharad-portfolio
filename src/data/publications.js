@@ -1,9 +1,20 @@
 // Publications & presentations, newest first.
 // `date` is YYYY-MM so upcoming entries can be flagged automatically.
+// `status` (optional) is shown as a badge, e.g. for a manuscript under review.
+// `href` (optional) links the title to a copy of the work.
 
 export const SELF = "Sharad Patel";
 
 export const PUBLICATIONS = [
+  {
+    title: "An AI Ouroboros: Early and Late Model Collapse in Ecosystems of Generative Models",
+    authors: ["Sharad Patel", "Pranav Kulkarni", "Sanandan Ojha"],
+    venue: "Manuscript submitted for publication",
+    type: "Journal article",
+    status: "Under review",
+    date: "2026-12",
+    href: "/papers/ai-ouroboros-model-collapse.pdf",
+  },
   {
     title: "Evaluation of a Mixed-Reality Infant Caudal Epidural Block Simulator for Procedural Training",
     authors: ["Sharad Patel", "Pranav Kulkarni", "Sanandan Ojha"],
