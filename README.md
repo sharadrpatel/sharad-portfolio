@@ -46,7 +46,12 @@ scripts/       Build step that writes per-route HTML and the sitemap
   The opening screen (`Intro.jsx`, drawn by `src/lib/helix.js`) is a DNA double helix in text
   characters, turning while a pulse of light travels along it and leaning a little toward the mouse;
   where the mouse rests on it, the strands melt apart and the twist relaxes. It follows the site's
-  theme (ink on paper in light mode, bone on near-black in dark mode). It waits for a click: "Enter" unzips the helix from the middle outward with a
+  theme (ink on paper in light mode, bone on near-black in dark mode), and the melted-open bases read
+  as paired letters (A with T, G with C). Scrolling, swiping up, or the arrow keys also open it, and
+  on phones that allow it, tilting the phone leans the molecule. The footer's "Replay intro" plays it
+  again. The same renderer draws the thin helix dividers between homepage sections
+  (`HelixRule.jsx`), which turn as you scroll, and the link-preview image (`public/og.png`); the tab
+  icon (`public/favicon.svg`) is a dot-matrix helix in the same style. It waits for a click: "Enter" unzips the helix from the middle outward with a
   glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
   the dark screen part along the seam, each carrying a strand away, and the site rises in between. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add

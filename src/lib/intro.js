@@ -25,6 +25,13 @@ function decide() {
 
 export const INTRO = decide();
 
+// Play the opening again (the replay mark in the footer). Intro.jsx listens.
+export const REPLAY_EVENT = "sp:replay-intro";
+export function replayIntro() {
+  if (prefersReducedMotion()) return;
+  window.dispatchEvent(new Event(REPLAY_EVENT));
+}
+
 export function markIntroSeen() {
   try {
     sessionStorage.setItem(KEY, "1");

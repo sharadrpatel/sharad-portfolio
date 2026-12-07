@@ -7,17 +7,20 @@ import Experience from "../sections/Experience.jsx";
 import About from "../sections/About.jsx";
 import Contact from "../sections/Contact.jsx";
 import Ticker from "../components/Ticker.jsx";
+import HelixRule from "../components/HelixRule.jsx";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <Now />
+      <HelixRule />
       <Research />
       <Projects />
       <Ticker />
       <Publications />
       <Experience />
+      <HelixRule />
       <About />
       <Contact />
     </>

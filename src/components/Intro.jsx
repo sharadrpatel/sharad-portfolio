@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { INTRO, markIntroSeen } from "../lib/intro.js";
-import { holdScroll, releaseScroll } from "../lib/scrolling.js";
+import { INTRO, REPLAY_EVENT, markIntroSeen } from "../lib/intro.js";
+import { holdScroll, releaseScroll, jumpTo } from "../lib/scrolling.js";
+import { navigate } from "../lib/router.jsx";
 import { createHelix } from "../lib/helix.js";
 import { PROFILE } from "../data/profile.js";
 
@@ -10,7 +11,9 @@ import { PROFILE } from "../data/profile.js";
 // the mouse rests on it, the strands melt apart and the twist relaxes.
 // "Enter" unzips the helix from the middle outward, the way a replication
 // fork opens, with the fork glowing as it runs; clicking the molecule itself
-// starts the fork where you clicked. A line of light traces the seam behind
+// starts the fork where you clicked, and scrolling or swiping up opens it
+// too. On phones that allow it, tilting the phone leans the molecule the way
+// the mouse does. A line of light traces the seam behind
 // it, and then the two halves of the dark field part along that seam, each
 // carrying its own strand away, and the site comes up in between.
 //
@@ -18,7 +21,8 @@ import { PROFILE } from "../data/profile.js";
 // near-black in dark mode (the colours are CSS custom properties on .gate).
 //
 // Homepage only, once per session, never under reduced motion (see
-// lib/intro.js). Enter opens, Esc skips. While it is up, the page behind it
+// lib/intro.js); the footer's replay mark plays it again. Enter opens, Esc
+// skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
 const OPEN_MS = 1600;
@@ -90,6 +94,19 @@ function Helix({ opening, start, onDone, onPick }) {
     };
     window.addEventListener("pointermove", onMove);
     document.addEventListener("pointerout", onLeave);
+    // Phones: tilting leans the molecule as the mouse does. (iOS asks for
+    // permission first, which needs a tap, and a tap here opens the site,
+    // so there this stays off.)
+    const clamp1 = (x) => Math.max(-1, Math.min(1, x));
+    const onTilt = (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      aim.x = clamp1(e.gamma / 25);
+      aim.y = clamp1((e.beta - 45) / 25);
+    };
+    const tilt =
+      typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission !== "function";
+    if (tilt) window.addEventListener("deviceorientation", onTilt);
 
     const layout = () => {
       helix.resize();
@@ -212,6 +229,7 @@ function Helix({ opening, start, onDone, onPick }) {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onLeave);
+      if (tilt) window.removeEventListener("deviceorientation", onTilt);
       themeWatch.disconnect();
     };
   }, []);
@@ -276,14 +294,55 @@ export default function Intro() {
       if (e.key === "Escape") {
         markIntroSeen();
         setPhase("done");
-      } else if (e.key === "Enter" && e.target === dialog.current) {
+      } else if (
+        ["Enter", " ", "ArrowDown", "PageDown"].includes(e.key) &&
+        e.target === dialog.current
+      ) {
         e.preventDefault();
         open();
       }
     };
+    // Scrolling down, or swiping up on a phone, opens it as well: it's what
+    // most people try first.
+    let wheel = 0;
+    const onWheel = (e) => {
+      wheel = Math.max(0, wheel + e.deltaY);
+      if (wheel > 40) open();
+    };
+    let touchY = null;
+    const onTouchStart = (e) => {
+      touchY = e.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = (e) => {
+      if (touchY == null) return;
+      if (touchY - (e.touches[0]?.clientY ?? touchY) > 40) {
+        touchY = null;
+        open();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
   }, [active, phase]);
+
+  // The footer's replay mark: back to the top of the homepage, and play it
+  useEffect(() => {
+    const replay = () => {
+      if (window.location.pathname.replace(/\/+$/, "") !== "") navigate("/");
+      jumpTo(0);
+      start.current = null;
+      setPhase("idle");
+    };
+    window.addEventListener(REPLAY_EVENT, replay);
+    return () => window.removeEventListener(REPLAY_EVENT, replay);
+  }, []);
 
   if (!active) return null;
   return (
