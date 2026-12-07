@@ -306,7 +306,7 @@ main:focus {
 }
 
 @media print {
-  .site-nav, .skip-link, .hero__actions, .case__toc, .filters, .work__preview, .copy, .loader, .phase__controls { display: none !important; }
+  .site-nav, .skip-link, .hero__actions, .case__toc, .filters, .work__preview, .copy, .gate, .phase__controls { display: none !important; }
   .section--night { background: none; color: var(--ink); }
   /* Print every project brief, open or not */
   .work-detail { grid-template-rows: 1fr !important; visibility: visible !important; }
