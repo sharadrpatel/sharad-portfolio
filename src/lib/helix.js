@@ -4,17 +4,22 @@
 // between them (the base pairs). Every frame the points are rotated, lit, and
 // projected onto a grid of character cells; each cell keeps its nearest point
 // and shows a character as dense as that point is bright. A pulse of colour
-// travels along the molecule, and "unzip" separates the strands from the
-// middle outward, the way a replication fork opens.
+// travels along the molecule. "dissolve" (0 → 1) blanks the characters in a
+// fixed random order, so the molecule fades out character by character.
 //
 // The molecule runs across the screen in landscape and down it in portrait.
 
 const RAMP = " .,:;-=+*%#@";
 const TAU = Math.PI * 2;
 
-const smooth = (a, b, x) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
+// A fixed pseudo-random value per cell, so the dissolve order is stable
+// from frame to frame instead of flickering.
+const cellNoise = (i) => {
+  let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35);
+  x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
 };
 
 export function createHelix(canvas, { ink, accent }) {
@@ -116,9 +121,8 @@ export function createHelix(canvas, { ink, accent }) {
   }
 
   // One frame. t: seconds; pulse: position of the colour pulse along the
-  // axis (units of R); zip: 0 = closed, 1 = fully apart. The background glow
-  // is not drawn here: the colour fields behind the canvas provide it.
-  function draw(t, pulse, zip) {
+  // axis (units of R); dissolve: share of characters already gone (0 → 1).
+  function draw(t, pulse, dissolve = 0) {
     depth.fill(0);
     lum.fill(0);
     hot.fill(0);
@@ -126,31 +130,14 @@ export function createHelix(canvas, { ink, accent }) {
     const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
     const ring = 14;
 
-    // The fork opens from the middle: points nearer the centre separate first
-    const front = zip * (half + 3);
-    const sep = (u) => {
-      if (zip <= 0) return 0;
-      const local = smooth(-2.2, 0, front - Math.abs(u));
-      const out = smooth(0.55, 1, zip) * ((vertical ? W : H) / R) * 0.7;
-      return local * (1.3 + out);
-    };
-    // Colour comes from the travelling pulse and, while opening, from the
-    // fork itself: the point where the strands are coming apart glows as it
-    // runs outward.
-    const heatAt = (u) =>
-      Math.max(
-        Math.exp(-((u - pulse) ** 2) / 1.6),
-        zip > 0 ? Math.exp(-((Math.abs(u) - front + 0.8) ** 2) / 2.2) : 0
-      );
+    const heatAt = (u) => Math.exp(-((u - pulse) ** 2) / 1.6);
 
     for (let s = 0; s < 2; s++) {
       const phase = s === 0 ? 0 : OFFSET;
-      const sign = s === 0 ? 1 : -1;
       for (let u = -half; u <= half; u += du) {
         const th = K * u + spin + phase;
         const cy = Math.cos(th);
         const cz = Math.sin(th);
-        const dv = sign * sep(u);
         const heat = heatAt(u);
         // The tube around the backbone, swept as circles across the axis.
         // (A true tube would be perpendicular to the strand; at this
@@ -159,13 +146,13 @@ export function createHelix(canvas, { ink, accent }) {
           const ps = (k / ring) * TAU;
           const ny = Math.cos(ps);
           const nz = Math.sin(ps);
-          splat(u, cy + TUBE * ny + dv, cz + TUBE * nz, 0, ny, nz, heat);
+          splat(u, cy + TUBE * ny, cz + TUBE * nz, 0, ny, nz, heat);
         }
       }
     }
 
-    // Base pairs: a rod between the backbones every 1/10.5 of a turn, split
-    // in the middle where the two bases meet.
+    // Base pairs: a short stub from each backbone toward the other, every
+    // 1/10.5 of a turn.
     const start = Math.ceil(-half / BP) * BP;
     for (let u = start; u <= half; u += BP) {
       const t1 = K * u + spin;
@@ -174,7 +161,6 @@ export function createHelix(canvas, { ink, accent }) {
       const az = Math.sin(t1);
       const by = Math.cos(t2);
       const bz = Math.sin(t2);
-      const d = sep(u);
       const heat = heatAt(u);
       const len = Math.hypot(by - ay, bz - az);
       const steps = Math.max(6, Math.ceil((len * R) / (0.5 * Math.min(cw, ch))));
@@ -186,8 +172,7 @@ export function createHelix(canvas, { ink, accent }) {
         // Each base reaches about a third of the way across; the middle is
         // left open, so the two backbones read clearly.
         if (f > 0.34 && f < 0.66) continue;
-        const own = f < 0.5 ? d : -d; // each half stays with its strand
-        const py = ay + (by - ay) * f + own;
+        const py = ay + (by - ay) * f;
         const pz = az + (bz - az) * f;
         for (let k = 0; k < 8; k++) {
           const ps = (k / 8) * TAU;
@@ -212,12 +197,16 @@ export function createHelix(canvas, { ink, accent }) {
       let anyHot = false;
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
-        if (depth[i] === 0) {
+        // Dissolving: each cell drops out at its own moment, thinning to a
+        // lighter character just before it goes.
+        const gone = dissolve > 0 ? (dissolve - cellNoise(i)) / 0.18 : -1;
+        if (depth[i] === 0 || gone >= 1) {
           line += " ";
           warm += " ";
           continue;
         }
-        const chr = RAMP[Math.max(1, Math.round(lum[i] * last))];
+        const fade = gone > 0 ? 1 - gone : 1;
+        const chr = RAMP[Math.max(1, Math.round(lum[i] * fade * last))];
         if (hot[i] > 0.35) {
           warm += chr;
           line += " ";

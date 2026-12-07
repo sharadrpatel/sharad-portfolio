@@ -23,43 +23,16 @@
   outline: none;
 }
 
-/* As the strands part, a gap with soft edges opens along the middle and the
-   page shows through it (--gap and --feather are driven from Intro.jsx). */
 .helix {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  --gap: 0px;
-  --feather: 0px;
   --open: 0;
-  --mask: linear-gradient(
-    to bottom,
-    #000 calc(50% - var(--gap) - var(--feather)),
-    transparent calc(50% - var(--gap)),
-    transparent calc(50% + var(--gap)),
-    #000 calc(50% + var(--gap) + var(--feather))
-  );
   background: #09090b;
 }
 
-/* The mask only exists while opening, so the idle loop isn't paying for it */
-.gate.is-opening .helix {
-  -webkit-mask: var(--mask);
-  mask: var(--mask);
-}
-
-.helix.is-vertical {
-  --mask: linear-gradient(
-    to right,
-    #000 calc(50% - var(--gap) - var(--feather)),
-    transparent calc(50% - var(--gap)),
-    transparent calc(50% + var(--gap)),
-    #000 calc(50% + var(--gap) + var(--feather))
-  );
-}
-
-/* Colour fields drifting behind the molecule: soft radial gradients moved
-   from Intro.jsx on slow, layered paths. They swell and fade as it opens. */
+/* Two faint colour fields drifting behind the molecule, moved from
+   Intro.jsx on slow, layered paths. */
 .helix__blob {
   position: absolute;
   left: 50%;
@@ -69,15 +42,11 @@
   margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--c), transparent);
-  opacity: calc(1 - var(--open) * 0.9);
   will-change: transform;
 }
 
-.helix__blob--1 { --s: 64vmax; --c: rgb(64 82 255 / 0.36); }
-.helix__blob--2 { --s: 52vmax; --c: rgb(146 96 255 / 0.3); }
-.helix__blob--3 { --s: 44vmax; --c: rgb(40 168 255 / 0.24); }
-.helix__blob--4 { --s: 38vmax; --c: rgb(212 112 255 / 0.2); }
-.helix__blob--5 { --s: 46vmax; --c: rgb(70 120 255 / 0.22); }
+.helix__blob--1 { --s: 70vmax; --c: rgb(64 82 255 / 0.16); }
+.helix__blob--2 { --s: 56vmax; --c: rgb(140 100 255 / 0.11); }
 
 .helix__canvas {
   position: absolute;
@@ -148,10 +117,10 @@
   outline-offset: 2px;
 }
 
-/* Over the last third the whole dark field dissolves into the page, so the
-   end is a fade, not a cut. */
+/* Once the characters have mostly gone, the dark field fades into the page
+   (--open is driven from Intro.jsx). */
 .gate.is-opening .helix {
-  opacity: calc(1 - max(0, var(--open) - 0.66) / 0.34);
+  opacity: calc(1 - var(--open));
 }
 
 .gate.is-opening .gate__controls {

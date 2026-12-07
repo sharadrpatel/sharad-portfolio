@@ -6,30 +6,26 @@ import { PROFILE } from "../data/profile.js";
 
 // The opening screen: a DNA double helix drawn in text characters, turning
 // slowly on a dark field while a pulse of light travels along it. It waits
-// for the visitor. "Enter" unzips the helix from the middle outward, the way
-// a replication fork opens, and the site appears in the gap between the
-// strands.
+// for the visitor. "Enter" dissolves the helix character by character, then
+// the dark field fades into the page while the page's own entrance plays.
 //
 // Homepage only, once per session, never under reduced motion (see
 // lib/intro.js). Enter opens, Esc skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
-const OPEN_MS = 1800;
+const OPEN_MS = 1400;
 const INK = "rgb(214, 211, 203)";
 const ACCENT = "rgb(169, 177, 255)";
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-// Soft colour fields that drift behind the molecule. Each one's path is the
+// Two faint colour fields drift behind the molecule. Each one's path is the
 // sum of two slow sine waves per axis at unrelated frequencies, so it never
-// quite repeats and never moves at a constant speed; its size breathes too.
+// quite repeats and never moves at a constant speed.
 // x and y amplitudes are fractions of the screen; f are radians per second.
 const BLOBS = [
-  { ax: [0.3, 0.12], fx: [0.071, 0.163], ay: [0.18, 0.08], fy: [0.089, 0.211], fs: 0.13, p: 0.0 },
-  { ax: [0.26, 0.1], fx: [0.057, 0.191], ay: [0.22, 0.07], fy: [0.077, 0.149], fs: 0.11, p: 2.1 },
-  { ax: [0.34, 0.08], fx: [0.049, 0.137], ay: [0.16, 0.1], fy: [0.101, 0.173], fs: 0.17, p: 4.2 },
-  { ax: [0.22, 0.14], fx: [0.083, 0.121], ay: [0.24, 0.06], fy: [0.061, 0.197], fs: 0.09, p: 1.3 },
-  { ax: [0.28, 0.09], fx: [0.067, 0.181], ay: [0.2, 0.09], fy: [0.093, 0.131], fs: 0.15, p: 5.4 },
+  { ax: [0.22, 0.08], fx: [0.043, 0.113], ay: [0.12, 0.05], fy: [0.061, 0.149], p: 0.0 },
+  { ax: [0.24, 0.07], fx: [0.037, 0.097], ay: [0.14, 0.05], fy: [0.053, 0.131], p: 3.3 },
 ];
 
 function Helix({ opening, onDone }) {
@@ -52,26 +48,15 @@ function Helix({ opening, onDone }) {
     const tick = (now) => {
       const dt = Math.min(64, now - last) / 1000;
       last = now;
-      let zip = 0;
-      let boost = 0;
+      let dissolve = 0;
       if (openingRef.current) {
         if (!openedAt.current) openedAt.current = now;
         const u = Math.min(1, (now - openedAt.current) / OPEN_MS);
-        // The molecule spins up as it opens, then the strands part from the
-        // middle out and ride away to the edges.
-        boost = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 3;
-        zip = easeInOut(Math.min(1, u * 1.15));
-        // The gap between the dark halves widens with a soft edge, so the
-        // page comes up through it rather than behind a hard line.
-        const g = easeInOut(Math.max(0, (u - 0.2) / 0.8));
-        const reach = (helix.vertical ? window.innerWidth : window.innerHeight) * 0.62;
-        const gap = g * reach;
-        el.style.setProperty("--gap", `${gap.toFixed(1)}px`);
-        el.style.setProperty("--feather", `${Math.min(gap * 0.7, 120).toFixed(1)}px`);
-        el.style.setProperty("--open", u.toFixed(3));
-        // Let the page's own entrance (the name rising, the rest fading in)
-        // start as the gap reaches it, so the two motions run together.
-        if (!released && u >= 0.32) {
+        // 0–55%: the characters drop away. 30–100%: the dark field fades
+        // into the page, and the page's entrance plays as it does.
+        dissolve = easeInOut(Math.min(1, u / 0.55)) * 1.2;
+        el.style.setProperty("--open", easeInOut(Math.max(0, (u - 0.3) / 0.7)).toFixed(3));
+        if (!released && u >= 0.3) {
           released = true;
           html.classList.remove("is-loading");
         }
@@ -81,10 +66,10 @@ function Helix({ opening, onDone }) {
           return;
         }
       }
-      clock += dt * (1 + boost);
+      clock += dt;
       // The pulse sweeps back and forth, easing at each end
       const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
-      helix.draw(clock, pulse, zip);
+      helix.draw(clock, pulse, dissolve);
       // The colour fields use real time, not the spun-up clock
       const T = now / 1000;
       const vw = window.innerWidth;
@@ -93,8 +78,7 @@ function Helix({ opening, onDone }) {
         const b = BLOBS[i];
         const x = (b.ax[0] * Math.sin(T * b.fx[0] + b.p) + b.ax[1] * Math.sin(T * b.fx[1] + b.p * 1.7)) * vw;
         const y = (b.ay[0] * Math.sin(T * b.fy[0] + b.p * 0.6) + b.ay[1] * Math.sin(T * b.fy[1] + b.p * 2.3)) * vh;
-        const k = 1 + 0.16 * Math.sin(T * b.fs + b.p);
-        blobs[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
+        blobs[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       }
       frame = requestAnimationFrame(tick);
     };
@@ -133,8 +117,8 @@ export default function Intro() {
   const dialog = useRef(null);
   const active = phase !== "done";
 
-  // Hold the page's own entrance until the gap starts to open (the helix
-  // lets it go partway through opening); make sure it is free once done.
+  // Hold the page's own entrance until the dark field starts to fade (the
+  // helix lets it go partway through opening); make sure it is free once done.
   useLayoutEffect(() => {
     const html = document.documentElement;
     if (phase === "idle") html.classList.add("is-loading");

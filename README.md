@@ -45,7 +45,7 @@ scripts/       Build step that writes per-route HTML and the sitemap
   - Entrances play once when something first comes into view (`Reveal.jsx`, `SectionHead`).
   The opening screen (`Intro.jsx`, drawn by `src/lib/helix.js`) is a DNA double helix in text
   characters, turning on a dark field while a pulse of light travels along it. It waits for a click:
-  "Enter" unzips the helix from the middle and the site appears in the gap between the strands. It
+  "Enter" scatters the characters away and the dark field fades into the page underneath. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.
