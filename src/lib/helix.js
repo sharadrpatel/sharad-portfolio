@@ -13,12 +13,29 @@
 const RAMP = " .,:;-=+*%#@";
 const TAU = Math.PI * 2;
 
+// The error function (Abramowitz and Stegun 7.1.26), for the untwisting
+// below: it is the running total of a bell curve.
+const erf = (x) => {
+  const sgn = x < 0 ? -1 : 1;
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return sgn * y;
+};
+
+// Where the cursor rests on the molecule, the strands melt apart into a
+// small bubble and the twist relaxes there, as DNA does when it is heated.
+// BUBBLE: its half-width along the axis (units of R), how far the strands
+// part, and how much of the twist comes out at its centre.
+const BUBBLE = { width: 1.15, part: 0.85, untwist: 0.75 };
+
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-export function createHelix(canvas, { ink, accent }) {
+export function createHelix(canvas, colors) {
+  let { ink, accent } = colors;
   const ctx = canvas.getContext("2d");
   let W = 0;
   let H = 0;
@@ -127,8 +144,9 @@ export function createHelix(canvas, { ink, accent }) {
   // look: { yaw, spin, x, y } from the cursor (all small, default 0): yaw
   // turns one end of the molecule toward the viewer, spin turns it about its
   // own axis, x and y shift it in px. origin: where along the axis the fork
-  // starts, in units of R (0 = the middle).
-  function draw(t, pulse, zip, look = null, origin = 0) {
+  // starts, in units of R (0 = the middle). melt: { u, amount } where the
+  // cursor is unwinding the molecule (amount 0 → 1), or null.
+  function draw(t, pulse, zip, look = null, origin = 0, melt = null) {
     const yaw = YAW + (look ? look.yaw : 0);
     cyF = Math.cos(yaw);
     syF = Math.sin(yaw);
@@ -143,27 +161,39 @@ export function createHelix(canvas, { ink, accent }) {
 
     // The fork opens from its starting point: nearer points separate first
     const front = zip * (half + Math.abs(origin) + 3);
+    // The melt bubble under the cursor: a bell curve along the axis
+    const m = melt && melt.amount > 0.001 ? melt : null;
+    const bell = (u) => (m ? m.amount * Math.exp(-((u - m.u) ** 2) / (2 * BUBBLE.width ** 2)) : 0);
+    // The twist angle along the axis. Inside the bubble the strands turn more
+    // slowly (they straighten out); the integral of that is an erf step, so
+    // the turns either side stay where they were.
+    const sigma = BUBBLE.width * Math.SQRT2;
+    const relax = m ? K * BUBBLE.untwist * m.amount * BUBBLE.width * Math.sqrt(Math.PI / 2) : 0;
+    const twist = (u) => K * u - (m ? relax * erf((u - m.u) / sigma) : 0);
     const sep = (u) => {
-      if (zip <= 0) return 0;
+      const bubble = bell(u) * BUBBLE.part;
+      if (zip <= 0) return bubble;
       const local = smooth(-2.2, 0, front - Math.abs(u - origin));
       // Once apart, the strands drift a little further out; the two halves
       // of the screen then carry them the rest of the way (see Intro.jsx).
-      return local * (1.3 + smooth(0.55, 1, zip) * 0.5);
+      return Math.max(bubble, local * (1.3 + smooth(0.55, 1, zip) * 0.5));
     };
     // Colour comes from the travelling pulse and, while opening, from the
     // fork itself: the point where the strands are coming apart glows as it
     // runs outward.
+    // The middle of the melt bubble takes the colour too.
     const heatAt = (u) =>
       Math.max(
         Math.exp(-((u - pulse) ** 2) / 1.6),
-        zip > 0 ? Math.exp(-((Math.abs(u - origin) - front + 0.8) ** 2) / 2.2) : 0
+        zip > 0 ? Math.exp(-((Math.abs(u - origin) - front + 0.8) ** 2) / 2.2) : 0,
+        bell(u) * 0.6
       );
 
     for (let s = 0; s < 2; s++) {
       const phase = s === 0 ? 0 : OFFSET;
       const sign = s === 0 ? 1 : -1;
       for (let u = -half; u <= half; u += du) {
-        const th = K * u + spin + phase;
+        const th = twist(u) + spin + phase;
         const cy = Math.cos(th);
         const cz = Math.sin(th);
         const dv = sign * sep(u);
@@ -184,7 +214,7 @@ export function createHelix(canvas, { ink, accent }) {
     // in the middle where the two bases meet.
     const start = Math.ceil(-half / BP) * BP;
     for (let u = start; u <= half; u += BP) {
-      const t1 = K * u + spin;
+      const t1 = twist(u) + spin;
       const t2 = t1 + OFFSET;
       const ay = Math.cos(t1);
       const az = Math.sin(t1);
@@ -259,6 +289,13 @@ export function createHelix(canvas, { ink, accent }) {
   return {
     resize,
     draw,
+    setColors(next) {
+      ink = next.ink;
+      accent = next.accent;
+    },
+    get radius() {
+      return R * cy0;
+    },
     // How far the fork has run from where it started, in screen px
     forkPx(zip, origin = 0) {
       return zip * (half + Math.abs(origin) + 3) * R * cy0;

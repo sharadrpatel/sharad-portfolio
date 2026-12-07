@@ -44,8 +44,9 @@ scripts/       Build step that writes per-route HTML and the sitemap
     (`ScrollWords.jsx`), the portrait warming to color, and the Selected work strip.
   - Entrances play once when something first comes into view (`Reveal.jsx`, `SectionHead`).
   The opening screen (`Intro.jsx`, drawn by `src/lib/helix.js`) is a DNA double helix in text
-  characters, turning on a dark field while a pulse of light travels along it and leaning a little
-  toward the mouse. It waits for a click: "Enter" unzips the helix from the middle outward with a
+  characters, turning while a pulse of light travels along it and leaning a little toward the mouse;
+  where the mouse rests on it, the strands melt apart and the twist relaxes. It follows the site's
+  theme (ink on paper in light mode, bone on near-black in dark mode). It waits for a click: "Enter" unzips the helix from the middle outward with a
   glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
   the dark screen part along the seam, each carrying a strand away, and the site rises in between. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
