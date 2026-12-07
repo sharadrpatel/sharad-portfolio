@@ -33,7 +33,8 @@ scripts/       Build step that writes per-route HTML and the sitemap
   approach, my part, headline results, tools); entries with a case study link on to it from there. The
   brief is generated from the same fields the case-study page uses, so there is nothing extra to write.
 - Colors, type, and spacing are defined once in `src/styles/tokens.css`: bone paper, near-black ink, one
-  cobalt accent. Schibsted Grotesk for structure (headings, labels, interface), Source Serif 4 for
+  cobalt accent. The paper carries a faint grain (`--paper-grain`, SVG noise in a data URI, one tuning
+  per theme). Schibsted Grotesk for structure (headings, labels, interface), Source Serif 4 for
   reading, DM Mono only for data (dates, catalog codes, tool names, figure readouts). The fonts are
   self-hosted from the `@fontsource` packages; `src/styles/fonts.css` declares just the subsets in use.
 - Motion has two layers, both off under `prefers-reduced-motion`:

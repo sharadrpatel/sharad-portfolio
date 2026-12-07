@@ -41,7 +41,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  /* the paper colour with a faint grain over it (tokens.css) */
+  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
   color: var(--ink);
   font-family: var(--f-display);
   font-size: var(--fs-base);
