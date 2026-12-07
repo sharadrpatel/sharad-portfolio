@@ -14,16 +14,23 @@ import { PROFILE } from "../data/profile.js";
 // lib/intro.js). Enter opens, Esc skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
-const OPEN_MS = 1500;
+const OPEN_MS = 1800;
 const INK = "rgb(214, 211, 203)";
 const ACCENT = "rgb(169, 177, 255)";
-const glow = (a) => `rgba(120, 132, 255, ${a})`;
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-// Soft colour fields that drift behind the molecule, each on its own slow
-// path (see .helix__blob in motion.css).
-const BLOBS = 4;
+// Soft colour fields that drift behind the molecule. Each one's path is the
+// sum of two slow sine waves per axis at unrelated frequencies, so it never
+// quite repeats and never moves at a constant speed; its size breathes too.
+// x and y amplitudes are fractions of the screen; f are radians per second.
+const BLOBS = [
+  { ax: [0.3, 0.12], fx: [0.071, 0.163], ay: [0.18, 0.08], fy: [0.089, 0.211], fs: 0.13, p: 0.0 },
+  { ax: [0.26, 0.1], fx: [0.057, 0.191], ay: [0.22, 0.07], fy: [0.077, 0.149], fs: 0.11, p: 2.1 },
+  { ax: [0.34, 0.08], fx: [0.049, 0.137], ay: [0.16, 0.1], fy: [0.101, 0.173], fs: 0.17, p: 4.2 },
+  { ax: [0.22, 0.14], fx: [0.083, 0.121], ay: [0.24, 0.06], fy: [0.061, 0.197], fs: 0.09, p: 1.3 },
+  { ax: [0.28, 0.09], fx: [0.067, 0.181], ay: [0.2, 0.09], fy: [0.093, 0.131], fs: 0.15, p: 5.4 },
+];
 
 function Helix({ opening, onDone }) {
   const canvas = useRef(null);
@@ -33,7 +40,8 @@ function Helix({ opening, onDone }) {
   openingRef.current = opening;
 
   useEffect(() => {
-    const helix = createHelix(canvas.current, { ink: INK, accent: ACCENT, glow });
+    const helix = createHelix(canvas.current, { ink: INK, accent: ACCENT });
+    const blobs = [...field.current.querySelectorAll(".helix__blob")];
     const html = document.documentElement;
     const el = field.current;
     let frame;
@@ -74,10 +82,20 @@ function Helix({ opening, onDone }) {
         }
       }
       clock += dt * (1 + boost);
-      // the pulse runs end to end every 7 s
-      const span = helix.half * 2 + 6;
-      const pulse = ((clock / 7) % 1) * span - span / 2;
+      // The pulse sweeps back and forth, easing at each end
+      const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
       helix.draw(clock, pulse, zip);
+      // The colour fields use real time, not the spun-up clock
+      const T = now / 1000;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (let i = 0; i < blobs.length; i++) {
+        const b = BLOBS[i];
+        const x = (b.ax[0] * Math.sin(T * b.fx[0] + b.p) + b.ax[1] * Math.sin(T * b.fx[1] + b.p * 1.7)) * vw;
+        const y = (b.ay[0] * Math.sin(T * b.fy[0] + b.p * 0.6) + b.ay[1] * Math.sin(T * b.fy[1] + b.p * 2.3)) * vh;
+        const k = 1 + 0.16 * Math.sin(T * b.fs + b.p);
+        blobs[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -102,7 +120,7 @@ function Helix({ opening, onDone }) {
 
   return (
     <div className="helix" ref={field}>
-      {Array.from({ length: BLOBS }, (_, i) => (
+      {BLOBS.map((_, i) => (
         <span key={i} className={`helix__blob helix__blob--${i + 1}`} />
       ))}
       <canvas ref={canvas} className="helix__canvas" />

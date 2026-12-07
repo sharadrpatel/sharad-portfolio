@@ -58,9 +58,8 @@
   );
 }
 
-/* Colour fields drifting behind the molecule. Each is a soft radial
-   gradient on its own slow path; together they keep the dark field moving
-   without competing with the helix. They swell and fade as it opens. */
+/* Colour fields drifting behind the molecule: soft radial gradients moved
+   from Intro.jsx on slow, layered paths. They swell and fade as it opens. */
 .helix__blob {
   position: absolute;
   left: 50%;
@@ -74,53 +73,11 @@
   will-change: transform;
 }
 
-.helix__blob--1 {
-  --s: 62vmax;
-  --c: rgb(70 86 255 / 0.3);
-  animation: blob-a 26s ease-in-out infinite alternate;
-}
-
-.helix__blob--2 {
-  --s: 48vmax;
-  --c: rgb(150 102 255 / 0.22);
-  animation: blob-b 31s ease-in-out infinite alternate;
-}
-
-.helix__blob--3 {
-  --s: 40vmax;
-  --c: rgb(56 170 255 / 0.17);
-  animation: blob-c 23s ease-in-out infinite alternate;
-}
-
-.helix__blob--4 {
-  --s: 34vmax;
-  --c: rgb(214 120 255 / 0.12);
-  animation: blob-d 37s ease-in-out infinite alternate;
-}
-
-@keyframes blob-a {
-  0% { transform: translate(-34vw, -14vh) scale(1); }
-  50% { transform: translate(-6vw, 10vh) scale(1.12); }
-  100% { transform: translate(18vw, -8vh) scale(0.94); }
-}
-
-@keyframes blob-b {
-  0% { transform: translate(30vw, 16vh) scale(1.05); }
-  50% { transform: translate(8vw, -14vh) scale(0.9); }
-  100% { transform: translate(-22vw, 6vh) scale(1.1); }
-}
-
-@keyframes blob-c {
-  0% { transform: translate(6vw, -26vh) scale(0.9); }
-  50% { transform: translate(26vw, 4vh) scale(1.15); }
-  100% { transform: translate(-10vw, 22vh) scale(1); }
-}
-
-@keyframes blob-d {
-  0% { transform: translate(-18vw, 24vh) scale(1.1); }
-  50% { transform: translate(-30vw, -6vh) scale(0.95); }
-  100% { transform: translate(12vw, -22vh) scale(1.05); }
-}
+.helix__blob--1 { --s: 64vmax; --c: rgb(64 82 255 / 0.36); }
+.helix__blob--2 { --s: 52vmax; --c: rgb(146 96 255 / 0.3); }
+.helix__blob--3 { --s: 44vmax; --c: rgb(40 168 255 / 0.24); }
+.helix__blob--4 { --s: 38vmax; --c: rgb(212 112 255 / 0.2); }
+.helix__blob--5 { --s: 46vmax; --c: rgb(70 120 255 / 0.22); }
 
 .helix__canvas {
   position: absolute;
@@ -191,8 +148,10 @@
   outline-offset: 2px;
 }
 
-.gate.is-opening .helix__canvas {
-  opacity: calc(1 - max(0, var(--open) - 0.7) / 0.3);
+/* Over the last third the whole dark field dissolves into the page, so the
+   end is a fade, not a cut. */
+.gate.is-opening .helix {
+  opacity: calc(1 - max(0, var(--open) - 0.66) / 0.34);
 }
 
 .gate.is-opening .gate__controls {

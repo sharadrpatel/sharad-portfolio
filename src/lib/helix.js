@@ -17,7 +17,7 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-export function createHelix(canvas, { ink, accent, glow }) {
+export function createHelix(canvas, { ink, accent }) {
   const ctx = canvas.getContext("2d");
   let W = 0;
   let H = 0;
@@ -116,7 +116,8 @@ export function createHelix(canvas, { ink, accent, glow }) {
   }
 
   // One frame. t: seconds; pulse: position of the colour pulse along the
-  // axis (units of R); zip: 0 = closed, 1 = fully apart.
+  // axis (units of R); zip: 0 = closed, 1 = fully apart. The background glow
+  // is not drawn here: the colour fields behind the canvas provide it.
   function draw(t, pulse, zip) {
     depth.fill(0);
     lum.fill(0);
@@ -133,7 +134,14 @@ export function createHelix(canvas, { ink, accent, glow }) {
       const out = smooth(0.55, 1, zip) * ((vertical ? W : H) / R) * 0.7;
       return local * (1.3 + out);
     };
-    const heatAt = (u) => Math.exp(-((u - pulse) ** 2) / 1.6);
+    // Colour comes from the travelling pulse and, while opening, from the
+    // fork itself: the point where the strands are coming apart glows as it
+    // runs outward.
+    const heatAt = (u) =>
+      Math.max(
+        Math.exp(-((u - pulse) ** 2) / 1.6),
+        zip > 0 ? Math.exp(-((Math.abs(u) - front + 0.8) ** 2) / 2.2) : 0
+      );
 
     for (let s = 0; s < 2; s++) {
       const phase = s === 0 ? 0 : OFFSET;
@@ -194,18 +202,8 @@ export function createHelix(canvas, { ink, accent, glow }) {
       }
     }
 
-    // Paint: the glow first, then ordinary characters, then hot ones.
+    // Paint: ordinary characters, then the coloured ones on top.
     ctx.clearRect(0, 0, W, H);
-    const gp = pulse * R * cy0;
-    const gx = vertical ? W / 2 : W / 2 + gp;
-    const gy = vertical ? H * 0.44 + gp : H / 2;
-    const gr = R * 4.5;
-    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-    g.addColorStop(0, glow(0.2 * (1 - zip)));
-    g.addColorStop(1, glow(0));
-    ctx.fillStyle = g;
-    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
-
     const last = RAMP.length - 1;
     for (let r = 0; r < rows; r++) {
       let line = "";
