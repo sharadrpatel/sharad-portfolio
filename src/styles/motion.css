@@ -2,211 +2,130 @@
    controls. Scroll scenes and entrances are in scenes.css. Everything rests
    in its finished state under reduced motion. */
 
-/* ── Intro (first visit): the name, assembled from data ─────────────────────
-   Fixed colors: the intro looks the same in both themes. */
+/* ── Opening screen (first visit) ──────────────────────────────────────────
+   A double helix in text characters on a dark field, the same in both
+   themes. It waits for the visitor's click; see Intro.jsx and lib/helix.js. */
 
-.loader {
+.gate {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  /* Its readouts change every frame; keep that layout work inside the overlay */
-  contain: layout paint style;
-  color: #f3f2ee;
-  cursor: pointer;
+  color: #d6d3cb;
+  animation: gate-in 900ms var(--ease) both;
 }
 
-.loader__bg {
+@keyframes gate-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.gate:focus {
+  outline: none;
+}
+
+/* As the strands part, a gap opens along the middle and the page shows
+   through it (--gap is driven from Intro.jsx). */
+.helix {
   position: absolute;
   inset: 0;
-  transition: opacity 950ms var(--ease) 150ms;
+  --gap: 0%;
+  --mask: linear-gradient(
+    to bottom,
+    #000 calc(50% - var(--gap)),
+    transparent calc(50% - var(--gap)),
+    transparent calc(50% + var(--gap)),
+    #000 calc(50% + var(--gap))
+  );
+  -webkit-mask: var(--mask);
+  mask: var(--mask);
+  background: #09090b;
 }
 
-/* Faint measurement grid, strongest behind the plot */
-.loader__bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgb(243 242 238 / 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(243 242 238 / 0.16) 1px, transparent 1px);
-  background-size: 40px 40px;
-  background-position: center;
-  opacity: 0.3;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 0, transparent 68%);
-  mask-image: radial-gradient(ellipse at center, #000 0, transparent 68%);
+.helix.is-vertical {
+  --mask: linear-gradient(
+    to right,
+    #000 calc(50% - var(--gap)),
+    transparent calc(50% - var(--gap)),
+    transparent calc(50% + var(--gap)),
+    #000 calc(50% + var(--gap))
+  );
 }
 
-.loader__canvas {
+.helix__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: opacity 520ms var(--ease);
 }
 
-.loader__chrome {
+.gate__controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(2.5rem, 2rem + 6vh, 6rem);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gate__button {
   position: relative;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-block: 1.25rem clamp(1.5rem, 1rem + 2vw, 3rem);
-  pointer-events: none;
-  transition: opacity 380ms var(--ease);
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 0;
+  background: #09090b;
+  color: #8d8b84;
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em; /* balance the trailing letter-space */
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 400ms var(--ease);
+  animation: gate-button-in 1.2s var(--ease) 0.9s both;
 }
 
-.loader__top {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  animation: rise 700ms var(--ease-out) both;
+@keyframes gate-button-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
-.loader__top .wordmark__mark {
-  background: #f3f2ee;
-  color: #121211;
-}
-
-.loader__status {
-  margin-left: auto;
-  font-family: var(--f-display);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0;
-  color: #a3a29b;
-}
-
-.loader__status::after {
+/* A hairline that draws out under the word on hover */
+.gate__button::after {
   content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-left: 0.6rem;
-  background: #a9b1ff;
-  animation: blink 900ms steps(2) infinite;
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+  transform: translateX(-50%) scaleX(0.3);
+  opacity: 0.6;
+  transition: transform 500ms var(--ease-out), opacity 400ms var(--ease);
 }
 
-@keyframes blink {
-  50% { opacity: 0; }
+.gate__button:hover,
+.gate__button:focus-visible {
+  color: #a9b1ff;
 }
 
-.loader__bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.5rem;
+.gate__button:hover::after,
+.gate__button:focus-visible::after {
+  transform: translateX(-50%) scaleX(1);
+  opacity: 1;
 }
 
-.loader__score {
-  display: grid;
-  animation: rise 700ms var(--ease-out) 120ms both;
+.gate__button:focus-visible {
+  outline: 1px solid #a9b1ff;
+  outline-offset: 2px;
 }
 
-.loader__count {
-  font-family: var(--f-display);
-  font-size: clamp(3.75rem, 1.5rem + 9vw, 9rem);
-  font-weight: 600;
-  line-height: 0.82;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
-}
-
-.loader__meta {
-  margin-top: 0.9rem;
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: #a3a29b;
-  font-variant-numeric: tabular-nums;
-}
-
-.loader__r2-label {
-  font-family: var(--f-text);
-  font-size: 1.15rem;
-  font-style: italic;
-  color: #a3a29b;
-}
-
-.loader__r2-label sup {
-  font-size: 0.65em;
-}
-
-.loader__note {
-  font-family: var(--f-mono);
-  font-size: 0.68rem;
-  color: #a3a29b;
-}
-
-.loader__words {
-  display: grid;
-  justify-items: end;
-  gap: 0.9rem;
-  text-align: right;
-  animation: rise 700ms var(--ease-out) 220ms both;
-}
-
-.loader__skip {
-  font-family: var(--f-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  color: #a3a29b;
-}
-
-.loader__skip--touch {
-  display: none;
-}
-
-@media (hover: none) {
-  .loader__skip--pointer {
-    display: none;
-  }
-  .loader__skip--touch {
-    display: block;
-  }
-}
-
-/* Forming: the dark field and labels fall away while points travel */
-.loader.is-form,
-.loader.is-settle {
-  pointer-events: none;
-}
-
-.loader.is-form .loader__bg,
-.loader.is-settle .loader__bg,
-.loader.is-form .loader__chrome,
-.loader.is-settle .loader__chrome {
+.gate.is-opening .gate__controls {
   opacity: 0;
+  transition: opacity 300ms var(--ease);
 }
 
-/* Settling: the dotted name dissolves into the real one */
-.loader.is-settle .loader__canvas {
-  opacity: 0;
-}
-
-/* No hero on screen (deep links): the panel lifts away */
-.loader.is-lift {
-  transform: translateY(-100%);
-  transition: transform 850ms cubic-bezier(0.76, 0, 0.24, 1);
-}
-
-/* The real name waits under the points, then fades up as they dissolve */
-.hero__name {
-  transition: opacity 520ms var(--ease);
-}
-
-html.is-intro .hero__name {
-  opacity: 0;
-}
-
-@media (max-width: 600px) {
-  .loader__status {
-    display: none;
-  }
-}
-
-/* Hold the hero entrance until the intro starts to lift */
+/* Hold the hero entrance until the visitor opens the page */
 html.is-loading .load-in,
 html.is-loading .mask-in,
 html.is-loading .phase__line {
@@ -215,7 +134,7 @@ html.is-loading .phase__line {
 
 /* ── Hero name ──────────────────────────────────────────────────────────── */
 
-/* Without the intro (return visits), each word rises out of its own line box */
+/* Each word rises out of its own line box (after the opening screen, if it showed) */
 .hero__name-line {
   overflow: hidden;
   padding-bottom: 0.06em;

@@ -5,7 +5,6 @@ import PhasePortrait from "../components/PhasePortrait.jsx";
 import CountUp from "../components/CountUp.jsx";
 import Magnetic from "../components/Magnetic.jsx";
 import { useScrub } from "../lib/scroll.js";
-import { INTRO } from "../lib/intro.js";
 
 const [FIRST, ...REST] = PROFILE.name.split(" ");
 
@@ -23,12 +22,11 @@ export default function Hero() {
     <section className="hero" aria-labelledby="hero-title" ref={scene}>
       <div className="wrap">
         <h1 id="hero-title" className="hero__name">
-          {/* With the intro, the name is assembled from points instead of rising. */}
           <span className="hero__name-line">
-            <span className={INTRO ? "" : "mask-in"} style={{ "--i": 0 }}>{FIRST}</span>
+            <span className="mask-in" style={{ "--i": 0 }}>{FIRST}</span>
           </span>{" "}
           <span className="hero__name-line">
-            <span className={INTRO ? "" : "mask-in"} style={{ "--i": 1 }}>{REST.join(" ")}</span>
+            <span className="mask-in" style={{ "--i": 1 }}>{REST.join(" ")}</span>
           </span>
         </h1>
 
@@ -56,8 +54,8 @@ export default function Hero() {
           <figure className="hero__figure load-in" style={{ "--i": 3 }}>
             <PhasePortrait />
             <figcaption>
-              A forced Duffing oscillator, integrated in your browser. Scroll to run its clock; turn up the
-              forcing and it starts hopping between wells. The same equation runs the{" "}
+              A forced Duffing oscillator, solved live on this page. Scrolling moves time forward, and
+              raising the forcing makes it jump between the two wells. It's the equation behind the{" "}
               <Link to="/work/duffing-oscillator" className="hero__fig-link">
                 tabletop chaos demo
                 <Arrow />

@@ -1,0 +1,255 @@
+// A DNA double helix drawn in text characters, for the opening screen.
+//
+// The helix is built from points on two tubes (the backbones) and short rods
+// between them (the base pairs). Every frame the points are rotated, lit, and
+// projected onto a grid of character cells; each cell keeps its nearest point
+// and shows a character as dense as that point is bright. A pulse of colour
+// travels along the molecule, and "unzip" separates the strands from the
+// middle outward, the way a replication fork opens.
+//
+// The molecule runs across the screen in landscape and down it in portrait.
+
+const RAMP = " .,:;-=+*%#@";
+const TAU = Math.PI * 2;
+
+const smooth = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+export function createHelix(canvas, { ink, accent, glow }) {
+  const ctx = canvas.getContext("2d");
+  let W = 0;
+  let H = 0;
+  let dpr = 1;
+  let cols = 0;
+  let rows = 0;
+  let cw = 0; // cell width, px
+  let ch = 0; // cell height, px
+  let fs = 12;
+  let vertical = false;
+  let R = 0; // helix radius, px
+  let half = 0; // half the helix length, in units of R
+  let lum = null; // brightness per cell
+  let depth = null; // nearest depth per cell
+  let hot = null; // pulse strength per cell
+
+  // Geometry in helix units (radius 1): about 3.4 radii per turn and 10.5
+  // base pairs per turn, as in B-DNA. The backbones are drawn opposite each
+  // other (real DNA's are about 140 degrees apart, which from the side makes
+  // the two strands run almost together and blur into one band).
+  const PITCH = 3.4;
+  const K = TAU / PITCH;
+  const OFFSET = Math.PI;
+  const TUBE = 0.17;
+  const ROD = 0.05;
+  const BP = PITCH / 10.5;
+
+  // Light from the upper left, in front
+  const lx = -0.45;
+  const ly = 0.62;
+  const lz = 0.64;
+
+  // The molecule is turned away from the viewer a little, so one end comes
+  // forward and the other recedes, and the turns read as a spiral rather
+  // than a flat wave.
+  const YAW = 0.12;
+  const cy0 = Math.cos(YAW);
+  const sy0 = Math.sin(YAW);
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    vertical = H > W * 1.1;
+    fs = Math.max(7, Math.min(11, Math.round(Math.min(W, H * 1.6) / 140)));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `400 ${fs}px "DM Mono", ui-monospace, Menlo, monospace`;
+    ctx.textBaseline = "top";
+    cw = ctx.measureText("M").width;
+    ch = Math.round(fs * 1.12);
+    cols = Math.ceil(W / cw);
+    rows = Math.ceil(H / ch);
+    lum = new Float32Array(cols * rows);
+    depth = new Float32Array(cols * rows);
+    hot = new Float32Array(cols * rows);
+    const across = vertical ? W : H;
+    const along = vertical ? H : W;
+    R = Math.min(across * 0.16, along * 0.06);
+    // In portrait, leave room under the molecule for the button
+    half = ((vertical ? along * 0.36 : along * 0.56) / (R * cy0));
+  }
+
+  // Put one lit point into the grid. (u, v, w): along the axis, up, toward
+  // the viewer, all in units of R; n: its surface normal.
+  function splat(u0, v, w0, nx0, ny, nz0, heat, dim = 1) {
+    // turn the molecule (about the screen's vertical axis)
+    const u = u0 * cy0 + w0 * sy0;
+    const w = -u0 * sy0 + w0 * cy0;
+    const nx = nx0 * cy0 + nz0 * sy0;
+    const nz = -nx0 * sy0 + nz0 * cy0;
+    const p = 1 / (1 - w * 0.032); // perspective
+    const a = u * R * p;
+    const b = v * R * p;
+    const sx = vertical ? W / 2 - b : W / 2 + a;
+    const sy = vertical ? H * 0.44 + a : H / 2 - b;
+    const c = (sx / cw) | 0;
+    const r = (sy / ch) | 0;
+    if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+    const i = r * cols + c;
+    if (depth[i] !== 0 && w <= depth[i]) return;
+    // in portrait the light comes from the same screen direction
+    const ldx = vertical ? -ly : lx;
+    const ldy = vertical ? -lx : ly;
+    const diffuse = Math.max(0, nx * ldx + ny * ldy + nz * lz);
+    // Depth does most of the work: the strand passing in front reads in
+    // dense characters, the one behind in faint ones, and the far end of
+    // the molecule fades a little.
+    const front = Math.max(0, Math.min(1, (w0 + 1.2) / 2.4));
+    const far = Math.max(0, Math.min(1, (w + half * sy0) / (2 * half * sy0)));
+    const shade = 0.4 + 0.6 * diffuse;
+    depth[i] = w === 0 ? 1e-6 : w;
+    lum[i] = Math.min(1, (0.22 + 0.78 * front) * (0.62 + 0.38 * far) * shade * dim * 1.35);
+    hot[i] = heat;
+  }
+
+  // One frame. t: seconds; pulse: position of the colour pulse along the
+  // axis (units of R); zip: 0 = closed, 1 = fully apart.
+  function draw(t, pulse, zip) {
+    depth.fill(0);
+    lum.fill(0);
+    hot.fill(0);
+    const spin = t * 0.55;
+    const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
+    const ring = 14;
+
+    // The fork opens from the middle: points nearer the centre separate first
+    const front = zip * (half + 3);
+    const sep = (u) => {
+      if (zip <= 0) return 0;
+      const local = smooth(-2.2, 0, front - Math.abs(u));
+      const out = smooth(0.55, 1, zip) * ((vertical ? W : H) / R) * 0.7;
+      return local * (1.3 + out);
+    };
+    const heatAt = (u) => Math.exp(-((u - pulse) ** 2) / 1.6);
+
+    for (let s = 0; s < 2; s++) {
+      const phase = s === 0 ? 0 : OFFSET;
+      const sign = s === 0 ? 1 : -1;
+      for (let u = -half; u <= half; u += du) {
+        const th = K * u + spin + phase;
+        const cy = Math.cos(th);
+        const cz = Math.sin(th);
+        const dv = sign * sep(u);
+        const heat = heatAt(u);
+        // The tube around the backbone, swept as circles across the axis.
+        // (A true tube would be perpendicular to the strand; at this
+        // resolution the difference doesn't show.)
+        for (let k = 0; k < ring; k++) {
+          const ps = (k / ring) * TAU;
+          const ny = Math.cos(ps);
+          const nz = Math.sin(ps);
+          splat(u, cy + TUBE * ny + dv, cz + TUBE * nz, 0, ny, nz, heat);
+        }
+      }
+    }
+
+    // Base pairs: a rod between the backbones every 1/10.5 of a turn, split
+    // in the middle where the two bases meet.
+    const start = Math.ceil(-half / BP) * BP;
+    for (let u = start; u <= half; u += BP) {
+      const t1 = K * u + spin;
+      const t2 = t1 + OFFSET;
+      const ay = Math.cos(t1);
+      const az = Math.sin(t1);
+      const by = Math.cos(t2);
+      const bz = Math.sin(t2);
+      const d = sep(u);
+      const heat = heatAt(u);
+      const len = Math.hypot(by - ay, bz - az);
+      const steps = Math.max(6, Math.ceil((len * R) / (0.5 * Math.min(cw, ch))));
+      // rod direction and two normals around it
+      const ey = (by - ay) / len;
+      const ez = (bz - az) / len;
+      for (let j = 1; j < steps; j++) {
+        const f = j / steps;
+        // Each base reaches about a third of the way across; the middle is
+        // left open, so the two backbones read clearly.
+        if (f > 0.34 && f < 0.66) continue;
+        const own = f < 0.5 ? d : -d; // each half stays with its strand
+        const py = ay + (by - ay) * f + own;
+        const pz = az + (bz - az) * f;
+        for (let k = 0; k < 8; k++) {
+          const ps = (k / 8) * TAU;
+          const c = Math.cos(ps);
+          const sn = Math.sin(ps);
+          // normals: the axis direction (x) and the in-plane perpendicular
+          const nx = c;
+          const ny = -ez * sn;
+          const nz = ey * sn;
+          splat(u + nx * ROD, py + ny * ROD, pz + nz * ROD, nx, ny, nz, heat * 0.8, 0.42);
+        }
+      }
+    }
+
+    // Paint: the glow first, then ordinary characters, then hot ones.
+    ctx.clearRect(0, 0, W, H);
+    const gp = pulse * R * cy0;
+    const gx = vertical ? W / 2 : W / 2 + gp;
+    const gy = vertical ? H * 0.44 + gp : H / 2;
+    const gr = R * 4.5;
+    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+    g.addColorStop(0, glow(0.2 * (1 - zip)));
+    g.addColorStop(1, glow(0));
+    ctx.fillStyle = g;
+    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+
+    const last = RAMP.length - 1;
+    for (let r = 0; r < rows; r++) {
+      let line = "";
+      let warm = "";
+      let any = false;
+      let anyHot = false;
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        if (depth[i] === 0) {
+          line += " ";
+          warm += " ";
+          continue;
+        }
+        const chr = RAMP[Math.max(1, Math.round(lum[i] * last))];
+        if (hot[i] > 0.35) {
+          warm += chr;
+          line += " ";
+          anyHot = true;
+        } else {
+          line += chr;
+          warm += " ";
+          any = true;
+        }
+      }
+      if (any) {
+        ctx.fillStyle = ink;
+        ctx.fillText(line, 0, r * ch);
+      }
+      if (anyHot) {
+        ctx.fillStyle = accent;
+        ctx.fillText(warm, 0, r * ch);
+      }
+    }
+  }
+
+  resize();
+  return {
+    resize,
+    draw,
+    get half() {
+      return half;
+    },
+    get vertical() {
+      return vertical;
+    },
+  };
+}
