@@ -608,7 +608,19 @@ export const FIGURES = {
     img: { src: "/images/scudem-kl-drift.webp", width: 1000, height: 749 },
     alt: "Line plot of KL divergence from the human data over 40 generations for one, three, and five models. One model levels off near 0.28, three near 0.17, and five near 0.15.",
     caption:
-      "Model 1. Drift from the human data (KL divergence) over 40 generations with 90% AI-generated training data, for one, three, and five models. It goes down as models are added. From our report.",
+      "Model 1 as we ran it for the competition. Drift from the human data (KL divergence) over 40 generations with 90% AI-generated training data, for one, three, and five models. It goes down as models are added, but each added model also brought its own training data. The next figure holds the total fixed. From our report.",
+  },
+  "ouroboros-volume": {
+    img: { src: "/images/ouroboros-volume.webp", width: 1600, height: 689 },
+    alt: "Three plots. Left: drift rises and levels off over 60 generations at about 0.04, 0.09 and 0.19 for 80, 90 and 95 percent AI-generated data, matching dashed theory curves. Middle: the share of rare categories still produced falls to about 0.89, 0.78 and 0.63, and to about 0.12 with no human data. Right: drift against the number of models on log axes; it falls steadily when each model adds 4,000 samples, and stays flat near 0.09 when 12,000 samples are split among the models.",
+    caption:
+      "The control experiment, from our follow-up paper, with unbiased models. Left: drift levels off at a height set by the AI-generated share α; dashed lines are the formula. Middle: the share of rare categories the models still produce. Right: drift at 90% AI-generated data against the number of models. It falls when each model brings 4,000 new samples (red) and stays flat when 12,000 samples are split among them (blue).",
+  },
+  "ouroboros-estimator": {
+    img: { src: "/images/ouroboros-estimator.webp", width: 1600, height: 745 },
+    alt: "Two plots over 60 generations for five ways of fitting. Left, log scale: the tail's share relative to human data stays at 1 for the unbiased fit, rises to about 3 with smoothing and with the uniform blend from our original code, and falls to about 0.17 and 0.12 at temperatures 0.9 and 0.8. Right: the share of rare categories still produced stays at 1 for the uniform blend, about 0.78 unbiased, and about 0.45 and 0.36 at the two temperatures.",
+    caption:
+      "How a model turns its sample into a distribution sets which way the tail moves (90% AI-generated data, from our follow-up paper). The smoothing in our original code (pink) inflates the tail; sampling at a lower temperature erases it. Left: the tail's probability relative to human data. Right: the share of rare categories still produced.",
   },
   "scudem-task-space": {
     img: { src: "/images/scudem-task-space.webp", width: 1400, height: 678 },

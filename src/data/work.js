@@ -440,8 +440,11 @@ export const DUFFING_FEATURE = {
   figure: "double-well",
 };
 
-// SCUDEM 2025 entry (Outstanding award). Source: our written report in
-// public/papers/ and the MathWorks student competition winners page.
+// SCUDEM 2025 entry (Outstanding award). Sources: our written report and the
+// follow-up paper, both in public/papers/, and the MathWorks student
+// competition winners page. The paper revisits the competition entry and finds
+// that its "more models, less drift" result came from each added model also
+// adding training data, so the outcomes below report both.
 export const SCUDEM_FEATURE = {
   slug: "ai-model-collapse",
   index: "M.03",
@@ -449,15 +452,15 @@ export const SCUDEM_FEATURE = {
   caseStudy: true,
   title: "Modeling AI model collapse when many models share the same data",
   area: ["Stochastic modeling", "Markov chains"],
-  lab: "SCUDEM 2025",
+  lab: "SCUDEM 2025, and a follow-up paper",
   org: "University of Florida team",
-  period: "2025",
-  role: "Team member and co-author of the report",
+  period: "2025 – 2026",
+  role: "Team member, co-author of the report and the follow-up paper",
   badge: "Outstanding award",
   question:
     "When many different AI models keep retraining on a mix of human data and each other's output, do they collapse more slowly than a single model does?",
   summary:
-    "SCUDEM 2025's Problem B, \"An AI Ouroboros,\" asked what happens to AI model collapse when many models share the same data. Our team built two models in MATLAB, one for the early stage of collapse and one for the late stage. We received an Outstanding award, the competition's highest level, and our team is listed among the winners on MathWorks' student competitions page.",
+    "SCUDEM 2025's Problem B, \"An AI Ouroboros,\" asked what happens to AI model collapse when many models share the same data. Our team built two models in MATLAB, one for the early stage of collapse and one for the late stage, and received an Outstanding award, the competition's highest level. Afterward we went back and wrote the project up as a paper that explains both models with undergraduate probability and checks every formula against simulation. That second look showed that the competition entry's main result, that more models slow collapse, came from each added model also bringing more training data.",
   problem:
     "Shumailov et al. (2024, Nature) showed that a model trained over and over on its own output first loses rare events (the tails of the distribution) and eventually collapses into a narrow spike. Real AI systems don't train alone, though. New models learn from a mix of human data and output from many other models, and it wasn't clear whether that variety helps or hurts.",
   approach: [
@@ -477,11 +480,20 @@ export const SCUDEM_FEATURE = {
       label: "Checking it",
       text: "We tested Model 2 on the single-model case first. One model trained on one task collapsed to a spike around that task within 10 generations, which matches what Shumailov et al. found.",
     },
+    {
+      label: "Revisiting it",
+      text: "For the paper, we ported the code to Python and worked out what each model should do using tools from a first probability course: multinomial sampling, Markov chains, KL divergence, Jensen's inequality, and the Wright–Fisher model of genetic drift from population genetics. With no human data, Model 1 is exactly that model, with categories playing the part of gene variants. Every formula is checked against simulation.",
+    },
+    {
+      label: "What the code was doing",
+      text: "Two choices in our original code drove its headline numbers. Every model added a small count to each category and blended its fit with a uniform distribution, which pushes probability toward rare categories, so the tail looked like it grew. And each added model brought its own training samples, so more models also meant more data. Removing the smoothing brings the tail back to its human share (a ratio of 0.96 to 1.01).",
+    },
   ],
   contributions: [
     "Co-developed both models and their MATLAB simulations",
     "Ran Monte Carlo experiments on drift and tail coverage",
     "Co-wrote the final report with Pranav Kulkarni",
+    "Co-authored the follow-up paper, which explains both models analytically and checks them in Python. It has been submitted and is under review.",
   ],
   outcomes: [
     {
@@ -490,29 +502,52 @@ export const SCUDEM_FEATURE = {
       text: "The highest award level. Our team is listed on MathWorks' student competition winners page.",
     },
     {
-      value: "≈ 45%",
-      label: "Less drift with 5 models",
-      text: "After 40 generations with 90% AI-generated training data, KL divergence from the human data leveled off near 0.15 with five models, versus about 0.28 with one.",
+      value: "0.090",
+      label: "Drift with 1, 3, 10, or 30 models",
+      text: "With the total synthetic training data held at 12,000 samples and 90% of the data AI-generated, drift settled at 0.090 ± 0.001 however many models shared it. In our competition runs, five models showed about 45% less drift than one (0.15 against 0.28), but there each model brought its own samples.",
+    },
+    {
+      value: "78%",
+      label: "Rare events still produced",
+      text: "Unbiased models keep the tail's total probability on average, yet the ecosystem steadily stops producing individual rare categories. After 60 generations at 90% AI-generated data it still produced 78% of them; with no human data, 12%. How long each one lasts follows the classic formula for losing a gene variant to drift.",
+    },
+    {
+      value: "9×",
+      label: "Bias amplification",
+      text: "A model's built-in bias is multiplied by α/(1 − α) through the feedback loop, where α is the AI-generated share: nine times at 90%. More models help only with the part of their errors that is independent. When their errors are half-correlated, drift levels off at about half the single-model value however many there are.",
+    },
+    {
+      label: "Sharpening erases the tail",
+      text: "Sampling at temperature 0.9 or 0.8, a common way to make output more fluent, cut the tail to 0.17 and 0.12 of its human share, left 45% and 36% of rare categories, and raised drift more than tenfold. At 90% AI-generated data, fresh human data didn't prevent it.",
     },
     {
       label: "Late-stage collapse",
-      text: "With half the data AI-generated, the task space collapsed into sharp spikes at the tasks each model trained on, usually in under 30 generations.",
+      text: "With half the data AI-generated, the task space collapsed into sharp spikes at the tasks each model trained on, usually in under 30 generations. The paper adds that tasks no model serves shrink back to the human share, and complex content disappears.",
     },
     {
       label: "What we concluded",
-      text: "Long-term stability depended on keeping human data in the mix and on diversity across models and tasks. We later presented the work at UF's Undergraduate Mathematics Research Symposium (April 2026).",
+      text: "With a fixed share of human data, quality settles at a plateau; without it, collapse is slow; when models sharpen their output, it is fast. What matters most is how much new human data enters each generation and how differently the models make mistakes, not how many models there are. We presented the work at UF's Undergraduate Mathematics Research Symposium (April 2026).",
     },
   ],
   links: [
+    { label: "Read the paper (PDF, under review)", href: "/papers/ai-ouroboros-model-collapse.pdf" },
+    { label: "Read our competition report (PDF)", href: "/papers/scudem-2025-ai-model-collapse.pdf" },
     {
       label: "MathWorks winners page",
       href: "https://www.mathworks.com/academia/students/competitions/global-competitions/winners.html",
     },
-    { label: "Read our report (PDF)", href: "/papers/scudem-2025-ai-model-collapse.pdf" },
   ],
-  tools: ["MATLAB", "Markov chains", "Monte Carlo simulation", "KL divergence", "Maximum likelihood estimation"],
+  tools: [
+    "MATLAB",
+    "Python",
+    "Markov chains",
+    "Monte Carlo simulation",
+    "KL divergence",
+    "Wright–Fisher model",
+    "Maximum likelihood estimation",
+  ],
   figure: "scudem-team",
-  secondaryFigure: ["scudem-kl", "scudem-task-space"],
+  secondaryFigure: ["scudem-kl", "ouroboros-volume", "ouroboros-estimator", "scudem-task-space"],
 };
 
 // SCUDEM XI 2026, Problem B. Sources: the team's slides (public/papers/) and

@@ -1,5 +1,5 @@
 import { PUBLICATIONS, SELF } from "../data/publications.js";
-import { SectionHead, Badge } from "../components/ui.jsx";
+import { SectionHead, Badge, Arrow } from "../components/ui.jsx";
 import Reveal from "../components/Reveal.jsx";
 import { useScrub } from "../lib/scroll.js";
 
@@ -64,10 +64,17 @@ export default function Publications() {
                     <div className="pub__body">
                       <h4 className="pub__title">
                         {p.title}
-                        {isUpcoming(p.date) && <Badge>Upcoming</Badge>}
+                        {p.status && <Badge>{p.status}</Badge>}
+                        {!p.status && isUpcoming(p.date) && <Badge>Upcoming</Badge>}
                       </h4>
                       <Authors list={p.authors} />
                       <p className="pub__venue">{p.venue}</p>
+                      {p.href && (
+                        <a className="text-link pub__link" href={p.href} target="_blank" rel="noopener">
+                          <span>Read the manuscript (PDF)</span>
+                          <Arrow dir="out" />
+                        </a>
+                      )}
                     </div>
                   </li>
                 ))}
