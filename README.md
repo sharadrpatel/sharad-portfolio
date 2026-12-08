@@ -51,7 +51,7 @@ scripts/       Build step that writes per-route HTML and the sitemap
   as paired letters (A with T, G with C). Scrolling, swiping up, or the arrow keys also open it, and
   on phones that allow it, tilting the phone leans the molecule. The footer's "Replay intro" plays it
   again. The same renderer draws the thin helix dividers between homepage sections
-  (`HelixRule.jsx`), which turn as you scroll, and the link-preview image (`public/og.png`); the tab
+  (`HelixRule.jsx`), which turn as you scroll and melt open under the mouse to show their bases, and the link-preview image (`public/og.png`); the tab
   icon (`public/favicon.svg`) is a dot-matrix helix in the same style. The helix waits for its mono
   font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" first slows the
   turning to a near stop, then unzips the helix from the middle outward with a
@@ -60,11 +60,15 @@ scripts/       Build step that writes per-route HTML and the sitemap
   The middle of the molecule is a real reading frame: eleven codons for S H A R A D P A T E L, every
   letter of the name being a one-letter amino acid code. As the fork opens it, the bases show as
   letters and the translation is set under the gene, codon by codon (`GENE` in `helix.js`). The two
-  strands behave differently: the first turns smoothly, the second is "the model", whose characters
-  work through digits and settle to match whenever a fit sweeps along it. Pointing at Enter winds the
-  molecule up (the twist tightens and it nearly stops), and opening lets it go. Left alone, a base
-  pair now and then goes wrong (labelled, say, "C·A" in the accent colour) and a sliding clamp runs
-  along to it, sets it right ("C·G"), and moves on. The timings are at the top of `Intro.jsx`. It
+  strands behave differently: the first is a smooth tube, the second is "the model", beads on a
+  thread (the points it is computed at) that follows the first a beat behind, catching up with a
+  little overshoot whenever something moves it. It has a few moods. The light that travels along it
+  drifts over to the pointer. A fast flick across it makes it flinch, a shiver running out both
+  ways. Pointing at Enter winds it up (the twist tightens and it nearly stops), and opening lets it
+  go. Left alone, a base pair now and then goes wrong (labelled, say, "C·A" in the accent colour)
+  and a sliding clamp runs along to it, sets it right ("C·G"), and moves on. Left alone for longer,
+  it dozes: it slows, the light dims, it stretches now and then, and any movement wakes it with a
+  start. The timings are at the top of `Intro.jsx`. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.

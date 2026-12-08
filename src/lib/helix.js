@@ -57,9 +57,9 @@ export const GENE = {
 };
 const GENE_SEQ = GENE.codons.join("");
 
-// The model strand's working figures: digits from light to heavy, so a
-// flickering cell keeps roughly the weight of the character it stands for.
-const DIGITS = "1742359608";
+// With life.nodes, the second strand is drawn as the model: not a smooth
+// tube but beads on a thread, the points it is computed at.
+const NODE = 0.6; // spacing of the beads along the axis, units of R
 
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -88,8 +88,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
   let depth = null; // nearest depth per cell
   let hot = null; // pulse strength per cell
   let letter = null; // a base letter to show in this cell, if any
-  let kind = null; // which strand a cell belongs to (0, 1), or 2 for the clamp
-  let resid = null; // how unsettled the model strand is here (0 = fitted)
   let sq = 1; // how much the molecule is drawn in (winding, see draw)
   let midX = 0; // where the molecule's middle sits, px
   let midY = 0;
@@ -146,8 +144,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
     depth = new Float32Array(cols * rows);
     hot = new Float32Array(cols * rows);
     letter = new Uint8Array(cols * rows);
-    kind = new Uint8Array(cols * rows);
-    resid = new Float32Array(cols * rows);
     const across = vertical ? W : H;
     const along = vertical ? H : W;
     if (strip) {
@@ -167,7 +163,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
   // the viewer, all in units of R; n: its surface normal.
   // code: a base letter (its char code) to show here if this point is
   // the nearest in its cell.
-  function splat(u0, v0, w1, nx0, ny, nz0, heat, dim = 1, code = 0, who = 0, res = 0) {
+  function splat(u0, v0, w1, nx0, ny, nz0, heat, dim = 1, code = 0) {
     // wound up, the molecule draws in a little about its axis
     const v = v0 * sq;
     const w0 = w1 * sq;
@@ -200,8 +196,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
     lum[i] = Math.min(1, (0.22 + 0.78 * front) * (0.62 + 0.38 * far) * shade * dim * 1.35);
     hot[i] = heat;
     letter[i] = code;
-    kind[i] = who;
-    resid[i] = res;
   }
 
   // Where a point on the axis lands on screen, px (as splat projects it)
@@ -227,8 +221,11 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
   // is repaired), letters (show its bases even where it isn't melted), open
   // (a small bubble the mismatch pushes open).
   // life (the opening screen only), all optional:
-  //   model(u): how unsettled the second strand is at u, 0 → 1; unsettled
-  //     cells flicker through digits, like a solver still iterating
+  //   nodes: draw the second strand as the model, beads on a thread
+  //   lag: how far the second strand's turn trails the first's, radians (the
+  //     model following the body a beat behind); the rungs stretch to suit
+  //   trail: { x, y } how far the second strand sits from the first, px
+  //   ripple: { u, age, amp } a shiver running out both ways from u
   //   wind: how wound up the molecule is (1 = tight, below 0 = loosened)
   //   clamp: { u, fade } a sliding clamp, a ring around the molecule
   //   translate: true sets the amino acids under the gene where it is open
@@ -246,7 +243,25 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
     letter.fill(0);
     const wind = life?.wind ?? 0;
     sq = 1 - 0.06 * wind;
-    const model = life?.model ?? null;
+    const lag = life?.lag ?? 0;
+    // Each strand can sit at its own place (the model trailing the body)
+    const baseX = shiftX;
+    const baseY = shiftY;
+    const trail = life?.trail;
+    const side = (s) => {
+      shiftX = baseX + (s && trail ? trail.x : 0);
+      shiftY = baseY + (s && trail ? trail.y : 0);
+    };
+    const nodes = !!life?.nodes;
+    // A ripple: a short wave packet running out from where it started,
+    // dying away as it goes
+    const rp = life?.ripple && life.ripple.age < 2 ? life.ripple : null;
+    const shiver = (u) => {
+      if (!rp) return 0;
+      const x = Math.abs(u - rp.u);
+      const head = rp.age * 7;
+      return rp.amp * Math.exp(-rp.age * 1.6) * Math.exp(-((x - head) ** 2) / 4) * Math.sin(x * 2.4 - rp.age * 17);
+    };
     const spin = t * 0.55 + (look ? look.spin : 0);
     const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
     const ring = 14;
@@ -289,23 +304,34 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
       );
 
     for (let s = 0; s < 2; s++) {
-      const phase = s === 0 ? 0 : OFFSET;
+      const phase = s === 0 ? 0 : OFFSET - lag;
       const sign = s === 0 ? 1 : -1;
+      const model = s === 1 && nodes;
+      side(s);
       for (let u = -half; u <= half; u += du) {
         const th = twist(u) + spin + phase;
         const cy = Math.cos(th);
         const cz = Math.sin(th);
-        const dv = sign * sep(u);
+        const dv = sign * sep(u) + shiver(u);
         const heat = heatAt(u);
-        const res = s === 1 && model ? model(u) : 0;
         // The tube around the backbone, swept as circles across the axis.
         // (A true tube would be perpendicular to the strand; at this
-        // resolution the difference doesn't show.)
-        for (let k = 0; k < ring; k++) {
-          const ps = (k / ring) * TAU;
+        // resolution the difference doesn't show.) The model's is a fine
+        // thread, swelling to a bead at each node.
+        let tube = TUBE;
+        let dim = 1;
+        if (model) {
+          const off = Math.abs(u - Math.round(u / NODE) * NODE);
+          const bead = smooth(0.12, 0.05, off);
+          tube = TUBE * (0.15 + 1.2 * bead);
+          dim = 0.3 + 0.75 * bead;
+        }
+        const n = model ? 8 : ring;
+        for (let k = 0; k < n; k++) {
+          const ps = (k / n) * TAU;
           const ny = Math.cos(ps);
           const nz = Math.sin(ps);
-          splat(u, cy + TUBE * ny + dv, cz + TUBE * nz, 0, ny, nz, heat, 1, 0, s, res);
+          splat(u, cy + tube * ny + dv, cz + tube * nz, 0, ny, nz, heat, dim);
         }
       }
     }
@@ -315,19 +341,19 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
     const start = Math.ceil(-half / BP) * BP;
     for (let u = start; u <= half; u += BP) {
       const t1 = twist(u) + spin;
-      const t2 = t1 + OFFSET;
+      const t2 = t1 + OFFSET - lag;
       const ay = Math.cos(t1);
       const az = Math.sin(t1);
       const by = Math.cos(t2);
       const bz = Math.sin(t2);
       const d = sep(u);
+      const sh = shiver(u);
       // A marked pair (the 404 page) is the one rung in the accent colour
       const n = Math.round(u / BP);
       const hit = !!mark && n === mark.n;
       const glow = hit ? (mark.glow ?? 1) : 0;
       const wrong = hit && mark.wrong !== false;
       const heat = hit ? Math.max(heatAt(u), glow / 0.8) : heatAt(u);
-      const res2 = model ? model(u) : 0;
       const len = Math.hypot(by - ay, bz - az);
       const steps = Math.max(6, Math.ceil((len * R) / (0.5 * Math.min(cw, ch))));
       // rod direction and two normals around it
@@ -350,8 +376,8 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           const ny = -ez * sn;
           const nz = ey * sn;
           const rod = glow > 0.3 ? ROD * 2 : ROD;
-          const side = f < 0.5 ? 0 : 1;
-          splat(u + nx * rod, py + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, 0.42 + 0.58 * glow, 0, side, side ? res2 : 0);
+          side(f < 0.5 ? 0 : 1);
+          splat(u + nx * rod, py + sh + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, 0.42 + 0.58 * glow);
         }
       }
       // Where the molecule is melted open, the tip of each base reads as its
@@ -366,16 +392,18 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           [0.7, -d, wrong ? MISMATCH[b1] : PAIR[b1]],
         ];
         for (const [f, own, chr] of tips) {
+          side(f < 0.5 ? 0 : 1);
           const py = ay + (by - ay) * f + own;
           const pz = az + (bz - az) * f;
           // nudged toward the viewer so the letter wins its cell
-          splat(u, py, pz + (hit ? 0.3 : 0.12), 0, -ez, ey, hit ? Math.max(glow, heat) : heat, 1, chr.charCodeAt(0));
+          splat(u, py + sh, pz + (hit ? 0.3 : 0.12), 0, -ez, ey, hit ? Math.max(glow, heat) : heat, 1, chr.charCodeAt(0));
         }
       }
     }
 
     // The sliding clamp: a ring around both strands that runs along the
     // molecule (mismatch repair, see Intro.jsx)
+    side(0);
     const clamp = life?.clamp;
     if (clamp && clamp.fade > 0.04) {
       const RC = 1.45;
@@ -389,15 +417,12 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           const b = Math.sin(ps);
           // a torus: the tube's normal mixes the axis and the radius
           const r = RC + 0.09 * b;
-          splat(clamp.u + 0.08 * a, cy * r, cz * r, a, cy * b, cz * b, 0, clamp.fade, 0, 2, 0);
+          splat(clamp.u + 0.08 * a, cy * r, cz * r, a, cy * b, cz * b, 0, clamp.fade);
         }
       }
     }
 
-    // Paint: ordinary characters, then the coloured ones on top. Cells of
-    // the model strand that haven't settled show a working digit instead,
-    // which changes a few times a second.
-    const tick = Math.floor(t * 7.5 / 0.55);
+    // Paint: ordinary characters, then the coloured ones on top.
     ctx.clearRect(0, 0, W, H);
     const last = RAMP.length - 1;
     for (let r = 0; r < rows; r++) {
@@ -412,17 +437,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           warm += " ";
           continue;
         }
-        let chr = letter[i] ? String.fromCharCode(letter[i]) : RAMP[Math.max(1, Math.round(lum[i] * last))];
-        if (!letter[i] && resid[i] > 0 && lum[i] > 0.26) {
-          // each cell keeps its own beat, so the flicker doesn't strobe
-          let h = Math.imul(i ^ 0x5bd1e995, 0x27d4eb2d);
-          const beat = tick + ((h >>> 0) % 5);
-          h = Math.imul(h ^ beat, 0x165667b1) >>> 0;
-          if ((h & 1023) / 1023 < resid[i]) {
-            const j = Math.round(lum[i] * (DIGITS.length - 1)) + ((h >>> 10) % 3) - 1;
-            chr = DIGITS[Math.max(0, Math.min(DIGITS.length - 1, j))];
-          }
-        }
+        const chr = letter[i] ? String.fromCharCode(letter[i]) : RAMP[Math.max(1, Math.round(lum[i] * last))];
         if (hot[i] > 0.35) {
           warm += chr;
           line += " ";
