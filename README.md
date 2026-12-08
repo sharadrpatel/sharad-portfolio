@@ -56,8 +56,7 @@ scripts/       Build step that writes per-route HTML and the sitemap
   font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" first slows the
   turning to a near stop, then unzips the helix from the middle outward with a
   glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
-  the dark screen part along the seam, each carrying a strand away, and the site rises in between.
-  The name in the caption grows into the homepage heading as the halves part. It
+  the dark screen part along the seam, each carrying a strand away, and the site rises in between. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.

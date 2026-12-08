@@ -269,65 +269,6 @@ function Helix({ opening, start, onDone, onPick }) {
   );
 }
 
-function landName(gate) {
-  const hero = document.querySelector(".hero__name");
-  const from = gate?.querySelector(".gate__name");
-  if (!hero || !from || !hero.getClientRects().length) return undefined;
-  const box = hero.getBoundingClientRect();
-  // The words themselves (the heading's box runs the full measure)
-  const lines = [...hero.querySelectorAll(".hero__name-line")].map((l) => l.getBoundingClientRect());
-  if (!lines.length) return undefined;
-  const text = {
-    left: Math.min(...lines.map((r) => r.left)),
-    right: Math.max(...lines.map((r) => r.right)),
-    top: Math.min(...lines.map((r) => r.top)),
-    bottom: Math.max(...lines.map((r) => r.bottom)),
-  };
-  const cx = (text.left + text.right) / 2;
-  const cy = (text.top + text.bottom) / 2;
-  const cap = from.getBoundingClientRect();
-  // Start at the caption's size: its line height against the heading's
-  const s = (cap.height * 0.9) / (text.bottom - text.top);
-  const tx = cap.left + cap.width / 2 - cx;
-  const ty = cap.top + cap.height / 2 - cy;
-
-  const copy = hero.cloneNode(true);
-  copy.removeAttribute("id");
-  copy.setAttribute("aria-hidden", "true");
-  copy.querySelectorAll(".mask-in").forEach((el) => el.classList.remove("mask-in"));
-  copy.classList.add("gate__flight");
-  Object.assign(copy.style, {
-    left: `${box.left}px`,
-    top: `${box.top}px`,
-    width: `${box.width}px`,
-    color: getComputedStyle(hero).color,
-    transformOrigin: `${cx - box.left}px ${cy - box.top}px`,
-  });
-  gate.appendChild(copy);
-
-  // The real heading waits under the copy, and skips its own entrance
-  hero.classList.add("is-landed");
-  hero.style.visibility = "hidden";
-
-  const total = SETTLE_MS + OPEN_MS - 40;
-  const small = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
-  const flight = copy.animate(
-    [
-      { transform: small, opacity: 0 },
-      { transform: small, opacity: 1, offset: 0.12 },
-      // rising with the halves as they part
-      { transform: small, opacity: 1, offset: (SETTLE_MS + PART_START * OPEN_MS) / total, easing: "cubic-bezier(0.65, 0, 0.25, 1)" },
-      { transform: "none", opacity: 1 },
-    ],
-    { duration: total, fill: "both" }
-  );
-  return () => {
-    flight.cancel();
-    copy.remove();
-    hero.style.visibility = "";
-  };
-}
-
 export default function Intro() {
   const [phase, setPhase] = useState(INTRO ? "idle" : "done");
   const dialog = useRef(null);
@@ -410,15 +351,6 @@ export default function Intro() {
     };
   }, [active, phase]);
 
-  // As it opens, the caption's name becomes the homepage's: a copy of the
-  // big heading appears in the caption's place at the caption's size, waits
-  // while the fork runs, then rises and grows into the heading as the halves
-  // part. The real heading stays hidden until the copy lands on it.
-  useLayoutEffect(() => {
-    if (phase !== "opening") return;
-    return landName(dialog.current);
-  }, [phase]);
-
   // The footer's replay mark: back to the top of the homepage, and play it
   useEffect(() => {
     const replay = () => {
@@ -450,8 +382,7 @@ export default function Intro() {
       <div className="gate__controls">
         {/* The dialog's label already says this, so it's not read twice */}
         <p className="gate__caption" aria-hidden="true">
-          <span className="gate__name">{PROFILE.name}</span> <span className="gate__dot">·</span> Biomedical
-          Engineering
+          {PROFILE.name} <span className="gate__dot">·</span> Biomedical Engineering
         </p>
         <button type="button" className="gate__button" onClick={() => open()}>
           Enter

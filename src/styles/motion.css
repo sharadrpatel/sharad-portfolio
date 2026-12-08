@@ -232,27 +232,6 @@
   transition: opacity 300ms var(--ease);
 }
 
-/* The name hands over at once to its copy (Intro.jsx, landName) */
-.gate.is-opening .gate__name {
-  opacity: 0;
-  transition: opacity 120ms var(--ease);
-}
-
-/* The copy of the homepage heading that rises out of the caption. It sits
-   above the two halves, and lands exactly on the real heading. */
-.gate__flight {
-  position: fixed;
-  z-index: 2;
-  margin: 0;
-  pointer-events: none;
-  will-change: transform;
-}
-
-/* Once the copy has landed, the real heading is simply there */
-.hero__name.is-landed .mask-in {
-  animation: none;
-}
-
 /* The molecule fades in once its typeface is ready (Intro.jsx) */
 .helix__canvas {
   opacity: 0;
