@@ -11,9 +11,9 @@ function zigzag(x1, x2, y, peaks = 6, amp = 7) {
   return d + ` L${x2} ${y}`;
 }
 
-export function Figure({ n, caption, children, wide, photo }) {
+export function Figure({ n, caption, children, wide, photo, plate }) {
   return (
-    <figure className={`fig ${wide ? "fig--wide" : ""} ${photo ? "fig--photo" : ""}`}>
+    <figure className={`fig ${wide ? "fig--wide" : ""} ${photo ? "fig--photo" : ""} ${plate ? "fig--plate" : ""}`}>
       <div className="fig__plot">{children}</div>
       <figcaption className="fig__caption">
         <span className="fig__num">Fig. {n}</span> {caption}
@@ -706,7 +706,7 @@ export function WorkFigure({ name, n, wide }) {
   if (!f) return null;
   const { Svg, img } = f;
   return (
-    <Figure n={n} caption={f.caption} wide={wide} photo={f.photo}>
+    <Figure n={n} caption={f.caption} wide={wide} photo={f.photo} plate={img && !f.photo}>
       {img ? (
         <img src={img.src} width={img.width} height={img.height} alt={f.alt} loading="lazy" decoding="async" />
       ) : (

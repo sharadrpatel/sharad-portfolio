@@ -100,12 +100,14 @@
   transform: none;
 }
 
+.section-head__mark,
 .section-head__side {
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 800ms var(--ease-out) 360ms, transform 800ms var(--ease-out) 360ms;
 }
 
+.section-head.is-in .section-head__mark,
 .section-head.is-in .section-head__side {
   opacity: 1;
   transform: none;

@@ -232,6 +232,16 @@
   transition: opacity 300ms var(--ease);
 }
 
+/* The molecule fades in once its typeface is ready (Intro.jsx) */
+.helix__canvas {
+  opacity: 0;
+  transition: opacity 500ms var(--ease);
+}
+
+.helix.is-ready .helix__canvas {
+  opacity: 1;
+}
+
 /* Hold the hero entrance until the visitor opens the page */
 html.is-loading .load-in,
 html.is-loading .mask-in,

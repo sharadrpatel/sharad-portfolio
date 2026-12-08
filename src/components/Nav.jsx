@@ -6,13 +6,16 @@ import { Arrow } from "./ui.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { holdScroll, releaseScroll } from "../lib/scrolling.js";
 
+// The bar carries the five main stops; the menu on small screens lists
+// everything. Experience is reached by reading down the page (and from About),
+// Cross Sections from the footer.
 export const NAV = [
-  { id: "research", label: "Research" },
-  { id: "projects", label: "Projects" },
-  { id: "publications", label: "Publications" },
+  { id: "research", label: "Research", primary: true },
+  { id: "projects", label: "Projects", primary: true },
+  { id: "publications", label: "Publications", primary: true },
   { id: "experience", label: "Experience" },
-  { id: "about", label: "About" },
-  { id: "contact", label: "Contact" },
+  { id: "about", label: "About", primary: true },
+  { id: "contact", label: "Contact", primary: true },
   { id: "blog", label: BLOG.name, to: "/blog" },
 ];
 
@@ -130,7 +133,7 @@ export default function Nav({ path, section }) {
 
           <nav className="site-nav__links" aria-label="Primary">
             <ul>
-              {NAV.map((n) => (
+              {NAV.filter((n) => n.primary).map((n) => (
                 <li key={n.id}>
                   <Link to={n.to ?? `/#${n.id}`} aria-current={current === n.id ? "true" : undefined}>
                     {n.label}

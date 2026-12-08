@@ -167,6 +167,7 @@ export default function Research() {
       <div className="wrap">
         <SectionHead
           id="research-title"
+          n={1}
           aside={`${RESEARCH.length} projects in ${labs} groups`}
           title="Research"
           dek="Most of my research is computational. Right now that means thumb muscles in people with arthritis, how plasticity and dispersal evolve, and lung injury after transplant. I'm also running a study on a simulator for infant caudal blocks."

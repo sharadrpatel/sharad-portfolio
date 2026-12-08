@@ -7,11 +7,18 @@ import { useScrub } from "../lib/scroll.js";
 // dek with a short factual note (counts, place) underneath. Arriving, the rule
 // draws across and the title rises out of its line; while the head crosses
 // the screen the title drifts in from the right and settles on the margin.
-export function SectionHead({ id, title, dek, aside, night = false }) {
+// `n` numbers the homepage sections, set like the catalog codes (§ 01).
+export function SectionHead({ id, n, title, dek, aside, night = false }) {
   const [ref, inView] = useInView();
   const drift = useScrub("through");
   return (
     <header ref={ref} className={`section-head ${inView ? "is-in" : ""} ${night ? "section-head--night" : ""}`}>
+      {n != null && (
+        <p className="section-head__mark" aria-hidden="true">
+          <span>§ {String(n).padStart(2, "0")}</span>
+          {title}
+        </p>
+      )}
       <h2 id={id} className="h2 section-head__title" ref={drift}>
         <span className="mask">
           <span className="mask__in">{title}</span>

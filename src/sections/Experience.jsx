@@ -56,6 +56,7 @@ export default function Experience() {
       <div className="wrap">
         <SectionHead
           id="experience-title"
+          n={4}
           aside="Research roles are listed under Research"
           title="Experience"
           dek="Outside of research, I work as a CNA at a hospital, help teach college courses, and do community service."
