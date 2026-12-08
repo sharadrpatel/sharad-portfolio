@@ -13,9 +13,10 @@ import { PROFILE } from "../data/profile.js";
 // fork opens, with the fork glowing as it runs; clicking the molecule itself
 // starts the fork where you clicked, and scrolling or swiping up opens it
 // too. On phones that allow it, tilting the phone leans the molecule the way
-// the mouse does. A fine rule traces the seam behind
-// it, and then the two halves of the dark field part along that seam, each
-// carrying its own strand away, and the site comes up in between.
+// the mouse does. A fine rule traces the seam behind it, and then the camera
+// moves in: slowly at first, then faster, through the gap where the strands
+// have parted, so they sweep out past the edges of the screen. The dark field
+// dissolves as it goes, and the site settles in behind it.
 //
 // It follows the site's theme: dark ink on paper in light mode, bone on
 // near-black in dark mode (the colours are CSS custom properties on .gate).
@@ -25,7 +26,7 @@ import { PROFILE } from "../data/profile.js";
 // skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
-const OPEN_MS = 1600;
+const OPEN_MS = 2600;
 // After Enter, the molecule eases almost to a stop for a beat before the fork
 // starts, so the opening reads as deliberate rather than a spin-up.
 const SETTLE_MS = 240;
@@ -40,15 +41,23 @@ const readColors = (el) => {
 };
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+// 0 → 1 as t runs from a to b
+const span01 = (t, [a, b]) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
-// Timeline, as shares of OPEN_MS: the fork runs over the first half; the
-// halves start to part a little before it reaches the edges.
-const ZIP_END = 0.5;
-const PART_START = 0.36;
-// The page's own entrance starts a little after, so the name is still rising
-// as the top half uncovers it.
-const RELEASE = 0.5;
+// Timeline, as shares of OPEN_MS. The fork runs over the first part. The
+// camera starts moving in almost at once, gently, and speeds up as it goes
+// through the opened molecule (to `scale` times nearer, easing in, so it
+// keeps accelerating past the strands); the molecule fades as it rushes
+// past, the dark field dissolves, and the site, drawn a touch large, settles
+// to its size behind it. The page's own entrance (the name rising) starts
+// as the field begins to clear.
+const ZIP_END = 0.42;
+const DIVE = { from: 0.04, to: 0.92, scale: 9 };
+const FADE = { helix: [0.58, 0.9], field: [0.48, 0.98] };
+const ARRIVE = 0.045; // how much larger the site starts
+const RELEASE = 0.52;
 
 // How far the molecule leans toward the cursor: yaw and spin in radians,
 // shift in px. The lean eases in and out rather than following exactly.
@@ -85,8 +94,12 @@ function Helix({ opening, start, onDone, onPick, wound }) {
 
   useEffect(() => {
     const el = field.current;
-    const [halfA, halfB] = el.querySelectorAll(".helix__half");
     const [seamA, seamB] = el.querySelectorAll(".helix__seam");
+    const gate = el.parentElement;
+    const main = document.getElementById("main");
+    // The blur as the strands rush past is for larger screens only; a
+    // full-screen blur each frame is too much for some phones.
+    const soft = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     // The helix is drawn once, into the first half's canvas; the second
     // half shows a copy of the same frame, offset so the two line up.
     const helix = createHelix(canvasA.current, readColors(el), { gene: true });
@@ -240,28 +253,37 @@ function Helix({ opening, start, onDone, onPick, wound }) {
         const calm = easeInOut(clamp01(since / SETTLE_MS));
         speed = 1 - (1 - SETTLE_SPEED) * calm + u * 0.25;
         zip = easeInOut(clamp01(u / ZIP_END));
-        const part = easeInOut(clamp01((u - PART_START) / (1 - PART_START)));
-        // The seam is ruled behind the fork, as far as it has run each
-        // way; each half keeps its edge as they part, fading as they go
+        // The seam is ruled behind the fork, as far as it has run each way,
+        // and fades as the camera moves in
         const d = helix.forkPx(zip, origin);
         const near = Math.max(0, originPx - d).toFixed(1);
         const far = Math.max(0, span - originPx - d).toFixed(1);
         const clip = helix.vertical ? `inset(${near}px 0 ${far}px 0)` : `inset(0 ${far}px 0 ${near}px)`;
-        const line = clamp01(zip * 4) * (1 - clamp01(part * 1.6));
-        const away = helix.vertical ? "X" : "Y";
-        const sizeB = (helix.vertical ? window.innerWidth : window.innerHeight) - split;
-        const moveA = `translate${away}(${(-part * split).toFixed(1)}px)`;
-        const moveB = `translate${away}(${(part * sizeB).toFixed(1)}px)`;
-        halfA.style.transform = moveA;
-        halfB.style.transform = moveB;
-        seamA.style.transform = moveA;
-        seamB.style.transform = moveB;
         seamA.style.clipPath = clip;
         seamB.style.clipPath = clip;
+        const dive = span01(u, [DIVE.from, DIVE.to]);
+        const line = clamp01(zip * 4) * (1 - span01(dive, [0.15, 0.45]));
         el.style.setProperty("--line", line.toFixed(3));
-        el.style.setProperty("--parting", clamp01(part * 4).toFixed(3));
+        // The camera: toward the point where the fork started, on the axis
+        // between the strands, accelerating all the way (an ease-in on the
+        // log of the scale, so each moment it closes the same share faster)
+        const scale = Math.exp(Math.log(DIVE.scale) * dive * dive * dive);
+        const ox = helix.vertical ? split : originPx;
+        const oy = helix.vertical ? originPx : split;
+        el.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+        el.style.transform = `scale(${scale.toFixed(4)})`;
+        const gone = easeInOut(span01(u, FADE.helix));
+        el.style.opacity = (1 - gone).toFixed(3);
+        if (soft) el.style.filter = scale > 1.4 ? `blur(${Math.min(6, (scale - 1.4) * 0.9).toFixed(2)}px)` : "";
+        // The field dissolves and the site settles to its size behind it
+        const clear = easeInOut(span01(u, FADE.field));
+        gate.style.setProperty("--field", (1 - clear).toFixed(3));
+        if (main) {
+          // about the middle of the screen, not of the (long) page
+          main.style.transformOrigin = `50% ${(window.innerHeight / 2 + window.scrollY).toFixed(0)}px`;
+          main.style.transform = `scale(${(1 + ARRIVE * (1 - easeOut(clear))).toFixed(4)})`;
+        }
         // The page's own entrance (the name rising, the rest fading in)
-        // plays in the opening as the halves part
         if (!released && u >= RELEASE) {
           released = true;
           html.classList.remove("is-loading");
@@ -389,6 +411,11 @@ function Helix({ opening, start, onDone, onPick, wound }) {
       window.removeEventListener("touchstart", wake);
       if (tilt) window.removeEventListener("deviceorientation", onTilt);
       themeWatch.disconnect();
+      // the site keeps no trace of the camera move
+      if (main) {
+        main.style.transform = "";
+        main.style.transformOrigin = "";
+      }
     };
   }, []);
 
@@ -415,7 +442,7 @@ export default function Intro() {
   const wound = useRef(false); // Enter is pointed at or focused (see WIND)
   const active = phase !== "done";
 
-  // Hold the page's own entrance until the halves start to part (the helix
+  // Hold the page's own entrance until the field starts to clear (the helix
   // lets it go partway through opening); make sure it is free once done.
   useLayoutEffect(() => {
     const html = document.documentElement;

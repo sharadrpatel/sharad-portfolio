@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "../lib/router.jsx";
+import { Link, navigate } from "../lib/router.jsx";
 import { PROFILE } from "../data/profile.js";
 import { BLOG } from "../data/blog.js";
 import { Arrow } from "./ui.jsx";
@@ -59,6 +59,9 @@ export default function Nav({ path, section }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
   const toggleRef = useRef(null);
+  // A link tapped in the menu waits for the menu to close: while it is open
+  // the page is held still, and a scroll asked for then would go nowhere.
+  const pending = useRef(null);
 
   const progressRef = useRef(null);
   useEffect(() => {
@@ -108,6 +111,9 @@ export default function Nav({ path, section }) {
     return () => {
       behind.forEach((el) => el.removeAttribute("inert"));
       releaseScroll();
+      const go = pending.current;
+      pending.current = null;
+      if (go) requestAnimationFrame(go);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
@@ -173,7 +179,14 @@ export default function Nav({ path, section }) {
               <li key={n.id}>
                 <Link
                   to={n.to ?? `/#${n.id}`}
-                  onClick={() => setOpen(false)}
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    const to = n.to ?? `/#${n.id}`;
+                    const source = e.currentTarget;
+                    pending.current = () => navigate(to, { source });
+                    setOpen(false);
+                  }}
                   aria-current={current === n.id ? "true" : undefined}
                   style={{ "--i": i }}
                 >

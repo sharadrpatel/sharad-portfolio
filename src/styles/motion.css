@@ -16,13 +16,22 @@
   --g-caption: #807e78;
   --g-dot: #4a4944;
   --g-line: rgb(214 211 203 / 0.55); /* the seam rule */
-  --g-shadow: 0 0 0; /* rgb, and its strength once the halves move */
-  --g-shadow-a: 0.28;
   position: fixed;
   inset: 0;
   z-index: 1000;
+  overflow: hidden;
   color: var(--g-ink);
   animation: gate-in 900ms var(--ease) both;
+}
+
+/* The dark field, under the molecule: it dissolves as the camera moves in
+   (--field is set from Intro.jsx), and the site shows through. */
+.gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--g-bg);
+  opacity: var(--field, 1);
 }
 
 @keyframes gate-in {
@@ -38,19 +47,17 @@
   --g-caption: #64635d;
   --g-dot: #b9b6ac;
   --g-line: rgb(30 30 28 / 0.5);
-  --g-shadow: 18 18 17;
-  --g-shadow-a: 0.14;
 }
 
 .gate:focus {
   outline: none;
 }
 
-/* The dark field is two halves that meet along the molecule's axis. The
-   helix is drawn across both (Intro.jsx copies the frame into the second
-   half's canvas, lined up), so at rest they read as one surface. When the
-   visitor enters, the halves part along that seam and the page comes up in
-   between. --split, --w and --h are set from Intro.jsx. */
+/* The molecule is drawn in two halves that meet along its axis (Intro.jsx
+   copies the frame into the second half's canvas, lined up), so the seam
+   rule can be traced between them as the fork runs. On entering, the whole
+   of it is scaled up toward the fork, as if the camera moved in through it.
+   --split, --w and --h are set from Intro.jsx. */
 .helix {
   position: absolute;
   inset: 0;
@@ -64,10 +71,6 @@
   left: 0;
   right: 0;
   overflow: hidden;
-  background: var(--g-bg);
-  /* a soft shadow on the page as the halves part, so they read as panels
-     (--parting is 0 at rest, so it never shows along the seam) */
-  box-shadow: 0 0 48px rgb(var(--g-shadow) / calc(var(--g-shadow-a) * var(--parting, 0)));
 }
 
 .helix__half--a { top: 0; height: var(--split); }
@@ -131,9 +134,8 @@
   cursor: pointer;
 }
 
-.gate.is-opening .helix__half,
-.gate.is-opening .helix__seam {
-  will-change: transform;
+.gate.is-opening .helix {
+  will-change: transform, opacity;
 }
 
 .gate__controls {
