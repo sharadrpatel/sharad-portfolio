@@ -48,12 +48,13 @@ const randomBase = (n) => {
 
 // With { gene: true } (the opening screen), the middle of the molecule
 // carries a real reading frame: eleven codons, one per letter of the name,
-// each a codon for that amino acid's one-letter code (S H A R A D P A T E L).
-// The fork reads it as it opens, and the translation is set under it.
+// each a codon for that amino acid's one-letter code (S H A R A D P A T E L),
+// then a stop codon. The fork reads it as it opens, and the translation is
+// set under it, 5′ to 3′, ending in "end" where the stop codon is.
 export const GENE = {
   start: -16, // base pair index of the first base
-  codons: ["TCC", "CAC", "GCC", "CGC", "GCC", "GAC", "CCC", "GCC", "ACC", "GAG", "CTG"],
-  protein: "SHARADPATEL",
+  codons: ["TCC", "CAC", "GCC", "CGC", "GCC", "GAC", "CCC", "GCC", "ACC", "GAG", "CTG", "TAA"],
+  protein: "SHARADPATEL", // one letter per codon; the last codon is the stop
 };
 const GENE_SEQ = GENE.codons.join("");
 
@@ -488,11 +489,19 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
   }
 
   // The translation, set under the gene: each amino acid under its codon,
-  // with a fine bracket spanning the three bases. `amount(c)` gives how far
-  // codon c is shown (0 → 1).
+  // with a fine bracket spanning the three bases, "end" under the stop codon,
+  // and 5′ / 3′ at either end. `amount(c)` gives how far codon c is shown (0 → 1).
   function annotate(amount, sepAt) {
     const big = Math.round(fs * 1.45);
-    ctx.font = `500 ${big}px "DM Mono", ui-monospace, Menlo, monospace`;
+    const last = GENE.codons.length - 1;
+    const label = (text, u, off, a, size, color) => {
+      const [x, y] = project(u, off);
+      ctx.font = `500 ${size}px "DM Mono", ui-monospace, Menlo, monospace`;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = color;
+      const lift = (1 - a) * 6;
+      ctx.fillText(text, vertical ? x + size * 0.4 + lift : x, vertical ? y : y + size * 0.4 + lift);
+    };
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     GENE.codons.forEach((_, c) => {
@@ -502,10 +511,8 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
       const uc = (n0 + 1) * BP;
       // just outside the second strand, wherever it has been moved to
       const off = -(1 + TUBE + sepAt(uc) + 0.55);
-      const [x, y] = project(uc, off);
       const [x0, y0] = project((n0 - 0.4) * BP, off + 0.28);
       const [x1, y1] = project((n0 + 2.4) * BP, off + 0.28);
-      ctx.globalAlpha = a;
       ctx.fillStyle = ink;
       ctx.globalAlpha = a * 0.45;
       if (vertical) {
@@ -513,10 +520,11 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
       } else {
         ctx.fillRect(x0, y0, x1 - x0, 1);
       }
-      ctx.globalAlpha = a;
-      ctx.fillStyle = accent;
-      const lift = (1 - a) * 6;
-      ctx.fillText(GENE.protein[c], vertical ? x + big * 0.4 + lift : x, vertical ? y : y + big * 0.4 + lift);
+      if (c < GENE.protein.length) label(GENE.protein[c], uc, off, a, big, accent);
+      else label("end", uc, off, a * 0.6, fs, ink);
+      // the direction it is read in, at either end of the frame
+      if (c === 0) label("5′", (n0 - 1.6) * BP, off, a * 0.5, fs, ink);
+      if (c === last) label("3′", (n0 + 3.6) * BP, off, a * 0.5, fs, ink);
     });
     ctx.globalAlpha = 1;
     ctx.textAlign = "start";

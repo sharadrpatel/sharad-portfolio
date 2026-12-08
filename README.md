@@ -58,8 +58,9 @@ scripts/       Build step that writes per-route HTML and the sitemap
   glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
   the dark screen part along the seam, each carrying a strand away, and the site rises in between.
   The middle of the molecule is a real reading frame: eleven codons for S H A R A D P A T E L, every
-  letter of the name being a one-letter amino acid code. As the fork opens it, the bases show as
-  letters and the translation is set under the gene, codon by codon (`GENE` in `helix.js`). The two
+  letter of the name being a one-letter amino acid code, then a stop codon. As the fork opens it,
+  the bases show as letters and the translation is set under the gene, codon by codon, read 5′ to
+  3′ and ending in "end" under the stop (`GENE` in `helix.js`). The two
   strands behave differently: the first is a smooth tube, the second is "the model", beads on a
   thread (the points it is computed at) that follows the first a beat behind, catching up with a
   little overshoot whenever something moves it. It has a few moods. Pointing at Enter winds it up (the twist tightens and it nearly stops), and opening lets it
