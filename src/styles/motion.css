@@ -15,9 +15,7 @@
   --g-text: #8d8b84; /* the button */
   --g-caption: #807e78;
   --g-dot: #4a4944;
-  --g-core: #d4d8ff; /* the seam light */
-  --g-glow: rgb(169 177 255 / 0.45);
-  --g-haze: rgb(110 124 255 / 0.12);
+  --g-line: rgb(214 211 203 / 0.55); /* the seam rule */
   --g-shadow: 0 0 0; /* rgb, and its strength once the halves move */
   --g-shadow-a: 0.28;
   position: fixed;
@@ -39,9 +37,7 @@
   --g-text: #55544f;
   --g-caption: #64635d;
   --g-dot: #b9b6ac;
-  --g-core: #2b39c4;
-  --g-glow: rgb(43 57 196 / 0.32);
-  --g-haze: rgb(43 57 196 / 0.07);
+  --g-line: rgb(30 30 28 / 0.5);
   --g-shadow: 18 18 17;
   --g-shadow-a: 0.14;
 }
@@ -60,7 +56,7 @@
   inset: 0;
   overflow: hidden;
   --split: 50vh;
-  --glow: 0;
+  --line: 0;
 }
 
 .helix__half {
@@ -87,28 +83,26 @@
 
 .helix__half--b .helix__canvas { top: calc(-1 * var(--split)); }
 
-/* A line of light along the seam, traced outward behind the fork. Each
-   half carries its own side of it: a bright core on the edge and a glow
-   fading back into the dark. How far it has run is a clip set from
-   Intro.jsx. */
+/* A hairline ruled along the seam, traced outward behind the fork, like a
+   score line before a fold. Each half carries its own 1px edge of it away
+   as they part. How far it has run is a clip set from Intro.jsx. */
 .helix__seam {
   position: absolute;
   left: 0;
   right: 0;
-  height: 28px;
-  opacity: var(--glow);
+  height: 1px;
+  background: var(--g-line);
+  opacity: var(--line);
   clip-path: inset(0 50% 0 50%);
   pointer-events: none;
 }
 
 .helix__seam--a {
-  top: calc(var(--split) - 28px);
-  background: linear-gradient(to top, var(--g-core) 0, var(--g-core) 1px, var(--g-glow) 2px, var(--g-haze) 12px, transparent 100%);
+  top: calc(var(--split) - 1px);
 }
 
 .helix__seam--b {
   top: var(--split);
-  background: linear-gradient(to bottom, var(--g-core) 0, var(--g-core) 1px, var(--g-glow) 2px, var(--g-haze) 12px, transparent 100%);
 }
 
 /* Portrait: the molecule runs down the screen, so the halves are left and right */
@@ -119,19 +113,17 @@
 .helix.is-vertical .helix__seam {
   top: 0;
   bottom: 0;
-  width: 28px;
+  width: 1px;
   height: auto;
   clip-path: inset(50% 0 50% 0);
 }
 .helix.is-vertical .helix__seam--a {
-  left: calc(var(--split) - 28px);
+  left: calc(var(--split) - 1px);
   right: auto;
-  background: linear-gradient(to left, var(--g-core) 0, var(--g-core) 1px, var(--g-glow) 2px, var(--g-haze) 12px, transparent 100%);
 }
 .helix.is-vertical .helix__seam--b {
   left: var(--split);
   right: auto;
-  background: linear-gradient(to right, var(--g-core) 0, var(--g-core) 1px, var(--g-glow) 2px, var(--g-haze) 12px, transparent 100%);
 }
 
 /* The molecule can be clicked to start the fork there */

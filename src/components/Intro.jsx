@@ -13,7 +13,7 @@ import { PROFILE } from "../data/profile.js";
 // fork opens, with the fork glowing as it runs; clicking the molecule itself
 // starts the fork where you clicked, and scrolling or swiping up opens it
 // too. On phones that allow it, tilting the phone leans the molecule the way
-// the mouse does. A line of light traces the seam behind
+// the mouse does. A fine rule traces the seam behind
 // it, and then the two halves of the dark field part along that seam, each
 // carrying its own strand away, and the site comes up in between.
 //
@@ -175,13 +175,13 @@ function Helix({ opening, start, onDone, onPick }) {
         boost = Math.sin(clamp01(u / (ZIP_END * 1.3)) * Math.PI) * 2.4;
         zip = easeInOut(clamp01(u / ZIP_END));
         const part = easeInOut(clamp01((u - PART_START) / (1 - PART_START)));
-        // The seam lights up behind the fork, as far as it has run each
-        // way, and fades early as the halves move apart
+        // The seam is ruled behind the fork, as far as it has run each
+        // way; each half keeps its edge as they part, fading as they go
         const d = helix.forkPx(zip, origin);
         const near = Math.max(0, originPx - d).toFixed(1);
         const far = Math.max(0, span - originPx - d).toFixed(1);
         const clip = helix.vertical ? `inset(${near}px 0 ${far}px 0)` : `inset(0 ${far}px 0 ${near}px)`;
-        const glow = clamp01(zip * 4) * (1 - clamp01(part * 2.5));
+        const line = clamp01(zip * 4) * (1 - clamp01(part * 1.6));
         const away = helix.vertical ? "X" : "Y";
         const sizeB = (helix.vertical ? window.innerWidth : window.innerHeight) - split;
         const moveA = `translate${away}(${(-part * split).toFixed(1)}px)`;
@@ -192,7 +192,7 @@ function Helix({ opening, start, onDone, onPick }) {
         seamB.style.transform = moveB;
         seamA.style.clipPath = clip;
         seamB.style.clipPath = clip;
-        el.style.setProperty("--glow", glow.toFixed(3));
+        el.style.setProperty("--line", line.toFixed(3));
         el.style.setProperty("--parting", clamp01(part * 4).toFixed(3));
         // The page's own entrance (the name rising, the rest fading in)
         // plays in the opening as the halves part
