@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { INTRO, REPLAY_EVENT, markIntroSeen } from "../lib/intro.js";
 import { holdScroll, releaseScroll, jumpTo } from "../lib/scrolling.js";
 import { navigate } from "../lib/router.jsx";
-import { createHelix } from "../lib/helix.js";
+import { createHelix, BP } from "../lib/helix.js";
 import { PROFILE } from "../data/profile.js";
 
 // The opening screen: a DNA double helix drawn in text characters, turning
@@ -54,7 +54,28 @@ const RELEASE = 0.5;
 // shift in px. The lean eases in and out rather than following exactly.
 const LEAN = { yaw: 0.14, spin: 0.35, x: 14, y: 10, rate: 2.5 };
 
-function Helix({ opening, start, onDone, onPick }) {
+// Pointing at Enter winds the molecule up like a spring (the twist tightens,
+// it draws in and nearly stops turning); opening lets it go, and it swings
+// past loose before the fork starts. A damped spring, per second.
+const WIND = { stiff: 120, damp: 9 };
+
+// The second strand is the model: beads on a thread (the points it is
+// computed at), following the first strand a beat behind. Whatever moves
+// the body, the model catches up a moment later and overshoots a little: a
+// damped spring on its turn and on its place, per second.
+const FOLLOW = { stiff: 22, damp: 5.5 };
+
+// Left alone long enough, it dozes: it slows, the light dims, and every so
+// often it stretches (it loosens, then winds back). Any movement wakes it.
+// Seconds.
+const DOZE = { after: 14, over: 3, yawn: [8, 11] };
+
+// Every so often, left alone, one base pair goes wrong (it shows in the
+// accent colour, with its letters), and a sliding clamp runs along the
+// molecule to it, sets it right, and carries on. Seconds.
+const REPAIR = { first: 6.5, every: [15, 20], len: 4.4 };
+
+function Helix({ opening, start, onDone, onPick, wound }) {
   const field = useRef(null);
   const canvasA = useRef(null);
   const canvasB = useRef(null);
@@ -68,7 +89,7 @@ function Helix({ opening, start, onDone, onPick }) {
     const [seamA, seamB] = el.querySelectorAll(".helix__seam");
     // The helix is drawn once, into the first half's canvas; the second
     // half shows a copy of the same frame, offset so the two line up.
-    const helix = createHelix(canvasA.current, readColors(el));
+    const helix = createHelix(canvasA.current, readColors(el), { gene: true });
     // If the theme changes while the gate is up (say, the system setting
     // flips), follow it
     const themeWatch = new MutationObserver(() => helix.setColors(readColors(el)));
@@ -87,16 +108,23 @@ function Helix({ opening, start, onDone, onPick }) {
     const melt = { u: 0, amount: 0 };
     const onMove = (e) => {
       if (e.pointerType === "touch") return;
+      wake();
       aim.x = (e.clientX / window.innerWidth) * 2 - 1;
       aim.y = (e.clientY / window.innerHeight) * 2 - 1;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.in = true;
     };
+    // Any movement wakes it
+    function wake() {
+      lastInput = idle;
+    }
     const onLeave = (e) => {
       if (!e.relatedTarget) pointer.in = false;
     };
     window.addEventListener("pointermove", onMove);
+    window.addEventListener("keydown", wake);
+    window.addEventListener("touchstart", wake, { passive: true });
     document.addEventListener("pointerout", onLeave);
     // Phones: tilting leans the molecule as the mouse does. (iOS asks for
     // permission first, which needs a tap, and a tap here opens the site,
@@ -129,6 +157,22 @@ function Helix({ opening, start, onDone, onPick }) {
     };
     layout();
 
+    // The springs (WIND, FOLLOW), dozing and the repair (see the constants
+    // above)
+    let wind = 0;
+    let windV = 0;
+    let idle = 0; // seconds the gate has been up
+    let lastInput = 0; // ...as of the visitor's last movement
+    let repair = null; // { n, dir, at }
+    let nextRepair = REPAIR.first;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    // the model's turn and place, chasing the body's
+    const model = { a: 0, va: 0, x: 0, vx: 0, y: 0, vy: 0 };
+    let bodyA = 0;
+    let doze = 0;
+    let nextYawn = 0;
+    let yawnUntil = 0;
+
     let frame;
     let finished = false;
     let released = false;
@@ -139,11 +183,27 @@ function Helix({ opening, start, onDone, onPick }) {
       last = now;
       let zip = 0;
       let speed = 1;
+      idle += dt;
+      // Dozing: comes on slowly after a spell without input, goes at once
+      const drowsy = openingRef.current ? 0 : clamp01((idle - lastInput - DOZE.after) / DOZE.over);
+      doze += (drowsy - doze) * Math.min(1, dt * (drowsy > doze ? 0.8 : 6));
+      if (doze > 0.95 && idle > nextYawn) {
+        // a stretch: it loosens right out, then winds back
+        yawnUntil = idle + 1.5;
+        nextYawn = idle + rand(...DOZE.yawn);
+      } else if (doze < 0.5) nextYawn = idle + 3;
+      // The spring: wound while Enter is pointed at, let go to open,
+      // loosened while it stretches
+      const yawning = idle < yawnUntil && doze > 0.5;
+      const goal = wound.current && !openingRef.current ? 1 : yawning ? -1.1 : 0;
+      windV += (WIND.stiff * (goal - wind) - WIND.damp * windV) * dt;
+      wind += windV * dt;
       // Lean toward the cursor: the end nearest it comes forward, the
       // molecule turns a little about its axis, and it drifts a few px.
       const along = helix.vertical ? aim.y : aim.x;
       const across = helix.vertical ? aim.x : aim.y;
-      const k = Math.min(1, dt * LEAN.rate);
+      // Dozing, it stops leaning after the pointer
+      const k = Math.min(1, dt * LEAN.rate * (1 - 0.8 * doze));
       look.yaw += (-along * LEAN.yaw - look.yaw) * k;
       look.spin += (across * LEAN.spin - look.spin) * k;
       look.x += (aim.x * LEAN.x - look.x) * k;
@@ -212,10 +272,87 @@ function Helix({ opening, start, onDone, onPick }) {
           return;
         }
       }
-      clock += dt * speed;
+      // Wound tight, it all but stops turning; dozing, it turns slowly
+      clock += dt * speed * (1 - 0.75 * clamp01(wind)) * (1 - 0.6 * doze);
+
+      // The model follows the body: the body's turn (as draw works it out)
+      // and its drift toward the pointer, chased by a damped spring
+      const prevA = bodyA;
+      bodyA = clock * 0.55 + look.spin;
+      const bodyV = dt > 0 ? (bodyA - prevA) / dt : 0;
+      model.va += (FOLLOW.stiff * (bodyA - model.a) + FOLLOW.damp * (bodyV - model.va)) * dt;
+      model.a += model.va * dt;
+      model.vx += (FOLLOW.stiff * (look.x - model.x) - FOLLOW.damp * model.vx) * dt;
+      model.x += model.vx * dt;
+      model.vy += (FOLLOW.stiff * (look.y - model.y) - FOLLOW.damp * model.vy) * dt;
+      model.y += model.vy * dt;
+      const lag = Math.max(-0.7, Math.min(0.7, bodyA - model.a));
+
+
+      // Repair: starts only while nobody is touching the molecule
+      if (!repair && idle > nextRepair && !openingRef.current && melt.amount < 0.2 && Math.abs(wind) < 0.1) {
+        const reach = Math.floor((helix.half * 0.55) / BP);
+        let n = Math.round(rand(-reach, reach));
+        if (Math.abs(n * BP - melt.u) < 2.5) n = -n;
+        repair = { n, dir: Math.random() < 0.5 ? -1 : 1, at: idle };
+        nextRepair = idle + rand(...REPAIR.every);
+      }
+      let mark = null;
+      let clamp = null;
+      let callout = null;
+      if (repair) {
+        const r = idle - repair.at;
+        // cut short if the visitor opens the site
+        if (openingRef.current && !repair.leaving) repair.leaving = { at: r, from: repair.glow ?? 0 };
+        const out = repair.leaving ? clamp01(1 - (r - repair.leaving.at) / 0.3) : 1;
+        const site = repair.n * BP;
+        const fixed = r > 2.9;
+        // the mismatch: appears, holds, and once set right fades out
+        const glow = (fixed ? clamp01(1 - (r - 2.9) / 0.9) : easeInOut(clamp01(r / 0.35))) * out;
+        repair.glow = glow;
+        mark = { n: repair.n, glow, wrong: !fixed, letters: true, open: glow };
+        // the clamp: slides in from a few turns away, pauses on the site,
+        // then slides on and fades
+        const from = site - repair.dir * 7;
+        const to = site + repair.dir * 7;
+        let cu;
+        let fade;
+        if (r < 1) {
+          cu = from;
+          fade = 0;
+        } else if (r < 2.6) {
+          const k = (r - 1) / 1.6;
+          cu = from + (site - from) * (1 - Math.pow(1 - k, 3));
+          fade = clamp01((r - 1) / 0.35);
+        } else if (r < 3.15) {
+          cu = site;
+          fade = 1;
+        } else {
+          const k = clamp01((r - 3.15) / 1.2);
+          cu = site + (to - site) * k * k;
+          fade = 1 - k;
+        }
+        clamp = { u: cu, fade: fade * out };
+        // the label holds a moment once it reads right, then goes
+        const label = r < 3.4 ? easeInOut(clamp01(r / 0.4)) : clamp01(1 - (r - 3.4) / 0.6);
+        callout = { alpha: label * out };
+        if (r > REPAIR.len || out <= 0) repair = null;
+      }
+
       // The pulse sweeps back and forth, easing at each end
       const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
-      helix.draw(clock, pulse, zip, look, origin, melt);
+      helix.draw(clock, pulse, zip, look, origin, melt, mark, {
+        wind,
+        nodes: true,
+        lag,
+        trail: { x: model.x - look.x, y: model.y - look.y },
+        clamp,
+        callout,
+        translate: true,
+        // the travelling light steps back while a repair is under way, and
+        // dims while it dozes
+        pulse: (1 - 0.85 * (repair?.glow ?? 0)) * (1 - 0.7 * doze),
+      });
       copy.clearRect(0, 0, canvasB.current.width, canvasB.current.height);
       copy.drawImage(canvasA.current, 0, 0);
       frame = requestAnimationFrame(tick);
@@ -248,6 +385,8 @@ function Helix({ opening, start, onDone, onPick }) {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onLeave);
+      window.removeEventListener("keydown", wake);
+      window.removeEventListener("touchstart", wake);
       if (tilt) window.removeEventListener("deviceorientation", onTilt);
       themeWatch.disconnect();
     };
@@ -273,6 +412,7 @@ export default function Intro() {
   const [phase, setPhase] = useState(INTRO ? "idle" : "done");
   const dialog = useRef(null);
   const start = useRef(null); // where a click on the molecule landed, if any
+  const wound = useRef(false); // Enter is pointed at or focused (see WIND)
   const active = phase !== "done";
 
   // Hold the page's own entrance until the halves start to part (the helix
@@ -378,13 +518,22 @@ export default function Intro() {
         start={start}
         onPick={open}
         onDone={() => setPhase("done")}
+        wound={wound}
       />
       <div className="gate__controls">
         {/* The dialog's label already says this, so it's not read twice */}
         <p className="gate__caption" aria-hidden="true">
           {PROFILE.name} <span className="gate__dot">·</span> Biomedical Engineering
         </p>
-        <button type="button" className="gate__button" onClick={() => open()}>
+        <button
+          type="button"
+          className="gate__button"
+          onClick={() => open()}
+          onPointerEnter={(e) => (wound.current = e.pointerType !== "touch")}
+          onPointerLeave={() => (wound.current = false)}
+          onFocus={(e) => (wound.current = e.target.matches(":focus-visible"))}
+          onBlur={() => (wound.current = false)}
+        >
           Enter
           <span className="visually-hidden"> the site</span>
         </button>
