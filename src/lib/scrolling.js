@@ -53,13 +53,15 @@ export function glideTo(target) {
   else target.scrollIntoView({ behavior, block: "start" });
 }
 
-// Jump without animation (route changes, restoring the back-button position).
-// Re-measures first: after a route change the page height has changed.
-export function jumpTo(y) {
+// Jump without animation (route changes, restoring the back-button position)
+// to a y position or an element. Re-measures first: after a route change the
+// page height has changed.
+export function jumpTo(target) {
   if (lenis) {
     lenis.resize();
-    lenis.scrollTo(y, { immediate: true, force: true });
-  } else window.scrollTo({ top: y, behavior: "instant" });
+    lenis.scrollTo(target, { immediate: true, force: true });
+  } else if (typeof target === "number") window.scrollTo({ top: target, behavior: "instant" });
+  else target.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 // Tell the smoother the page changed height (a brief opened, a filter applied).

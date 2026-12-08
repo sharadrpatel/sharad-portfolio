@@ -1669,6 +1669,34 @@
   color: var(--accent);
 }
 
+/* The mismatched helix under the message (NotFound.jsx) */
+.not-found__figure {
+  justify-self: stretch;
+  margin: clamp(2.5rem, 2rem + 3vw, 4.5rem) 0 0;
+}
+
+.not-found__helix {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 110px + 8vw, 230px);
+  /* the band fades out at both ends, like the homepage dividers */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.not-found__note {
+  margin-top: 0.75rem;
+  font-family: var(--f-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.not-found__pair {
+  margin-right: 0.6em;
+  color: var(--accent);
+}
+
 .not-found__links {
   display: flex;
   flex-wrap: wrap;

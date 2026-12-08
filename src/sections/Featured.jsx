@@ -96,11 +96,15 @@ export default function Featured() {
                     <FigureArt name={figure ?? w.figure} />
                   </span>
                   <span className="fcard__meta">
-                    <span className="fcard__code">{w.index}</span>
+                    <span className="fcard__code" data-morph-code={w.slug}>
+                      {w.index}
+                    </span>
                     <span>{w.area[0]}</span>
                     {w.badge && <Badge>{w.badge}</Badge>}
                   </span>
-                  <span className="fcard__title">{w.title}</span>
+                  <span className="fcard__title" data-morph={w.slug}>
+                    {w.title}
+                  </span>
                   <span className="fcard__more">
                     Case study
                     <Arrow />

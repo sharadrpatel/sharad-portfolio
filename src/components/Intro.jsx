@@ -335,7 +335,7 @@ export default function Intro() {
   // The footer's replay mark: back to the top of the homepage, and play it
   useEffect(() => {
     const replay = () => {
-      if (window.location.pathname.replace(/\/+$/, "") !== "") navigate("/");
+      if (window.location.pathname.replace(/\/+$/, "") !== "") navigate("/", { animate: false });
       jumpTo(0);
       start.current = null;
       setPhase("idle");
