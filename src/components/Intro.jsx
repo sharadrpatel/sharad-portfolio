@@ -65,17 +65,9 @@ const WIND = { stiff: 120, damp: 9 };
 // damped spring on its turn and on its place, per second.
 const FOLLOW = { stiff: 22, damp: 5.5 };
 
-// Flicking the pointer fast across the molecule makes it flinch: a shiver
-// runs out both ways from where the pointer crossed. px per ms, seconds.
-const FLINCH = { speed: 1.6, rest: 0.9 };
-
-// The light that travels along the molecule drifts to wherever the pointer
-// is, as if it were paying attention, and wanders off again without one.
-const ATTEND = { rate: 1.2 };
-
 // Left alone long enough, it dozes: it slows, the light dims, and every so
-// often it stretches (it loosens, then winds back). Any movement wakes it
-// with a start. Seconds.
+// often it stretches (it loosens, then winds back). Any movement wakes it.
+// Seconds.
 const DOZE = { after: 14, over: 3, yawn: [8, 11] };
 
 // Every so often, left alone, one base pair goes wrong (it shows in the
@@ -114,31 +106,17 @@ function Helix({ opening, start, onDone, onPick, wound }) {
     // The pointer itself, for the melt bubble, and the bubble following it
     const pointer = { x: 0, y: 0, in: false };
     const melt = { u: 0, amount: 0 };
-    let lastMove = null;
     const onMove = (e) => {
       if (e.pointerType === "touch") return;
       wake();
-      // A fast flick across the molecule makes it flinch
-      if (lastMove && !openingRef.current) {
-        const ms = Math.max(1, e.timeStamp - lastMove.t);
-        const v = Math.hypot(e.clientX - lastMove.x, e.clientY - lastMove.y) / ms;
-        const off = helix.vertical ? e.clientX - window.innerWidth / 2 : e.clientY - window.innerHeight / 2;
-        if (v > FLINCH.speed && Math.abs(off) < helix.radius * 2.2 && idle - flinchAt > FLINCH.rest) {
-          flinchAt = idle;
-          const p = helix.vertical ? e.clientY : e.clientX;
-          startle(helix.axisAt(p - look.x, p - look.y), Math.min(0.5, 0.16 + v * 0.06));
-        }
-      }
-      lastMove = { x: e.clientX, y: e.clientY, t: e.timeStamp };
       aim.x = (e.clientX / window.innerWidth) * 2 - 1;
       aim.y = (e.clientY / window.innerHeight) * 2 - 1;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.in = true;
     };
-    // Any movement wakes it; if it had dozed off, it starts awake
+    // Any movement wakes it
     function wake() {
-      if (doze > 0.5 && !ripple) startle(0, 0.32);
       lastInput = idle;
     }
     const onLeave = (e) => {
@@ -179,8 +157,8 @@ function Helix({ opening, start, onDone, onPick, wound }) {
     };
     layout();
 
-    // The springs (WIND, FOLLOW), the flinch, attention, dozing and the
-    // repair (see the constants above)
+    // The springs (WIND, FOLLOW), dozing and the repair (see the constants
+    // above)
     let wind = 0;
     let windV = 0;
     let idle = 0; // seconds the gate has been up
@@ -191,16 +169,9 @@ function Helix({ opening, start, onDone, onPick, wound }) {
     // the model's turn and place, chasing the body's
     const model = { a: 0, va: 0, x: 0, vx: 0, y: 0, vy: 0 };
     let bodyA = 0;
-    let ripple = null; // { u, age, amp }
-    let flinchAt = -9;
-    let attn = 0;
-    let followU = 0;
     let doze = 0;
     let nextYawn = 0;
     let yawnUntil = 0;
-    const startle = (u, amp) => {
-      ripple = { u, age: 0, amp };
-    };
 
     let frame;
     let finished = false;
@@ -316,10 +287,7 @@ function Helix({ opening, start, onDone, onPick, wound }) {
       model.vy += (FOLLOW.stiff * (look.y - model.y) - FOLLOW.damp * model.vy) * dt;
       model.y += model.vy * dt;
       const lag = Math.max(-0.7, Math.min(0.7, bodyA - model.a));
-      if (ripple) {
-        ripple.age += dt;
-        if (ripple.age > 2) ripple = null;
-      }
+
 
       // Repair: starts only while nobody is touching the molecule
       if (!repair && idle > nextRepair && !openingRef.current && melt.amount < 0.2 && Math.abs(wind) < 0.1) {
@@ -371,22 +339,13 @@ function Helix({ opening, start, onDone, onPick, wound }) {
         if (r > REPAIR.len || out <= 0) repair = null;
       }
 
-      // The pulse sweeps back and forth, easing at each end; while the
-      // pointer is about, it drifts over to it instead
-      const sweep = helix.half * 0.9 * Math.sin(clock * 0.42);
-      const watching = pointer.in && !openingRef.current && doze < 0.5;
-      attn += ((watching ? 1 : 0) - attn) * Math.min(1, dt * ATTEND.rate);
-      if (pointer.in) {
-        const p = helix.vertical ? pointer.y - look.y : pointer.x - look.x;
-        followU += (helix.axisAt(p, p) - followU) * Math.min(1, dt * 2.2);
-      }
-      const pulse = sweep + (followU - sweep) * easeInOut(attn);
+      // The pulse sweeps back and forth, easing at each end
+      const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
       helix.draw(clock, pulse, zip, look, origin, melt, mark, {
         wind,
         nodes: true,
         lag,
         trail: { x: model.x - look.x, y: model.y - look.y },
-        ripple,
         clamp,
         callout,
         translate: true,

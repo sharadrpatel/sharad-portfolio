@@ -62,13 +62,10 @@ scripts/       Build step that writes per-route HTML and the sitemap
   letters and the translation is set under the gene, codon by codon (`GENE` in `helix.js`). The two
   strands behave differently: the first is a smooth tube, the second is "the model", beads on a
   thread (the points it is computed at) that follows the first a beat behind, catching up with a
-  little overshoot whenever something moves it. It has a few moods. The light that travels along it
-  drifts over to the pointer. A fast flick across it makes it flinch, a shiver running out both
-  ways. Pointing at Enter winds it up (the twist tightens and it nearly stops), and opening lets it
+  little overshoot whenever something moves it. It has a few moods. Pointing at Enter winds it up (the twist tightens and it nearly stops), and opening lets it
   go. Left alone, a base pair now and then goes wrong (labelled, say, "C·A" in the accent colour)
   and a sliding clamp runs along to it, sets it right ("C·G"), and moves on. Left alone for longer,
-  it dozes: it slows, the light dims, it stretches now and then, and any movement wakes it with a
-  start. The timings are at the top of `Intro.jsx`. It
+  it dozes: it slows, the light dims, it stretches now and then, and any movement wakes it. The timings are at the top of `Intro.jsx`. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.

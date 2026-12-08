@@ -225,7 +225,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
   //   lag: how far the second strand's turn trails the first's, radians (the
   //     model following the body a beat behind); the rungs stretch to suit
   //   trail: { x, y } how far the second strand sits from the first, px
-  //   ripple: { u, age, amp } a shiver running out both ways from u
   //   wind: how wound up the molecule is (1 = tight, below 0 = loosened)
   //   clamp: { u, fade } a sliding clamp, a ring around the molecule
   //   translate: true sets the amino acids under the gene where it is open
@@ -253,15 +252,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
       shiftY = baseY + (s && trail ? trail.y : 0);
     };
     const nodes = !!life?.nodes;
-    // A ripple: a short wave packet running out from where it started,
-    // dying away as it goes
-    const rp = life?.ripple && life.ripple.age < 2 ? life.ripple : null;
-    const shiver = (u) => {
-      if (!rp) return 0;
-      const x = Math.abs(u - rp.u);
-      const head = rp.age * 7;
-      return rp.amp * Math.exp(-rp.age * 1.6) * Math.exp(-((x - head) ** 2) / 4) * Math.sin(x * 2.4 - rp.age * 17);
-    };
     const spin = t * 0.55 + (look ? look.spin : 0);
     const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
     const ring = 14;
@@ -312,7 +302,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
         const th = twist(u) + spin + phase;
         const cy = Math.cos(th);
         const cz = Math.sin(th);
-        const dv = sign * sep(u) + shiver(u);
+        const dv = sign * sep(u);
         const heat = heatAt(u);
         // The tube around the backbone, swept as circles across the axis.
         // (A true tube would be perpendicular to the strand; at this
@@ -347,7 +337,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
       const by = Math.cos(t2);
       const bz = Math.sin(t2);
       const d = sep(u);
-      const sh = shiver(u);
       // A marked pair (the 404 page) is the one rung in the accent colour
       const n = Math.round(u / BP);
       const hit = !!mark && n === mark.n;
@@ -377,7 +366,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           const nz = ey * sn;
           const rod = glow > 0.3 ? ROD * 2 : ROD;
           side(f < 0.5 ? 0 : 1);
-          splat(u + nx * rod, py + sh + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, 0.42 + 0.58 * glow);
+          splat(u + nx * rod, py + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, 0.42 + 0.58 * glow);
         }
       }
       // Where the molecule is melted open, the tip of each base reads as its
@@ -396,7 +385,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           const py = ay + (by - ay) * f + own;
           const pz = az + (bz - az) * f;
           // nudged toward the viewer so the letter wins its cell
-          splat(u, py + sh, pz + (hit ? 0.3 : 0.12), 0, -ez, ey, hit ? Math.max(glow, heat) : heat, 1, chr.charCodeAt(0));
+          splat(u, py, pz + (hit ? 0.3 : 0.12), 0, -ez, ey, hit ? Math.max(glow, heat) : heat, 1, chr.charCodeAt(0));
         }
       }
     }
