@@ -31,24 +31,46 @@ const erf = (x) => {
 // part, and how much of the twist comes out at its centre.
 const BUBBLE = { width: 1.15, part: 0.85, untwist: 0.75 };
 
+// Base pairs per radius along the axis: 3.4 radii per turn, 10.5 per turn
+export const BP = 3.4 / 10.5;
+
 // The bases shown where the molecule is melted open, and their partners
 const BASES = "ATGC";
 const PAIR = { A: "T", T: "A", G: "C", C: "G" };
 // A wrong partner for each base, for a marked mismatch (see draw)
 const MISMATCH = { A: "C", T: "G", G: "T", C: "A" };
 // A fixed, varied sequence: base pair n always reads the same
-const baseAt = (n) => {
+const randomBase = (n) => {
   let x = Math.imul(n ^ 0x2c1b3c6d, 0x297a2d39);
   x ^= x >>> 15;
   return BASES[(x >>> 0) % 4];
 };
+
+// With { gene: true } (the opening screen), the middle of the molecule
+// carries a real reading frame: eleven codons, one per letter of the name,
+// each a codon for that amino acid's one-letter code (S H A R A D P A T E L).
+// The fork reads it as it opens, and the translation is set under it.
+export const GENE = {
+  start: -16, // base pair index of the first base
+  codons: ["TCC", "CAC", "GCC", "CGC", "GCC", "GAC", "CCC", "GCC", "ACC", "GAG", "CTG"],
+  protein: "SHARADPATEL",
+};
+const GENE_SEQ = GENE.codons.join("");
+
+// The model strand's working figures: digits from light to heavy, so a
+// flickering cell keeps roughly the weight of the character it stands for.
+const DIGITS = "1742359608";
 
 const smooth = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
+export function createHelix(canvas, colors, { strip = false, size = 7, gene = false } = {}) {
+  const baseAt = (n) => {
+    const g = n - GENE.start;
+    return gene && g >= 0 && g < GENE_SEQ.length ? GENE_SEQ[g] : randomBase(n);
+  };
   let { ink, accent } = colors;
   const ctx = canvas.getContext("2d");
   let W = 0;
@@ -66,6 +88,9 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
   let depth = null; // nearest depth per cell
   let hot = null; // pulse strength per cell
   let letter = null; // a base letter to show in this cell, if any
+  let kind = null; // which strand a cell belongs to (0, 1), or 2 for the clamp
+  let resid = null; // how unsettled the model strand is here (0 = fitted)
+  let sq = 1; // how much the molecule is drawn in (winding, see draw)
   let midX = 0; // where the molecule's middle sits, px
   let midY = 0;
 
@@ -78,7 +103,6 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
   const OFFSET = Math.PI;
   const TUBE = 0.17;
   const ROD = 0.05;
-  const BP = PITCH / 10.5;
 
   // Light from the upper left, in front
   const lx = -0.45;
@@ -122,6 +146,8 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
     depth = new Float32Array(cols * rows);
     hot = new Float32Array(cols * rows);
     letter = new Uint8Array(cols * rows);
+    kind = new Uint8Array(cols * rows);
+    resid = new Float32Array(cols * rows);
     const across = vertical ? W : H;
     const along = vertical ? H : W;
     if (strip) {
@@ -141,7 +167,10 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
   // the viewer, all in units of R; n: its surface normal.
   // code: a base letter (its char code) to show here if this point is
   // the nearest in its cell.
-  function splat(u0, v, w0, nx0, ny, nz0, heat, dim = 1, code = 0) {
+  function splat(u0, v0, w1, nx0, ny, nz0, heat, dim = 1, code = 0, who = 0, res = 0) {
+    // wound up, the molecule draws in a little about its axis
+    const v = v0 * sq;
+    const w0 = w1 * sq;
     // turn the molecule (about the screen's vertical axis)
     const u = u0 * cyF + w0 * syF;
     const w = -u0 * syF + w0 * cyF;
@@ -171,6 +200,18 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
     lum[i] = Math.min(1, (0.22 + 0.78 * front) * (0.62 + 0.38 * far) * shade * dim * 1.35);
     hot[i] = heat;
     letter[i] = code;
+    kind[i] = who;
+    resid[i] = res;
+  }
+
+  // Where a point on the axis lands on screen, px (as splat projects it)
+  function project(u, v) {
+    const uu = u * cyF;
+    const w = -u * syF;
+    const p = 1 / (1 - w * 0.032);
+    const a = uu * R * p;
+    const b = v * sq * R * p;
+    return [(vertical ? midX - b : midX + a) + shiftX, (vertical ? midY + a : midY - b) + shiftY];
   }
 
   // One frame. t: seconds; pulse: position of the colour pulse along the
@@ -181,8 +222,19 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
   // starts, in units of R (0 = the middle). melt: { u, amount } where the
   // cursor is unwinding the molecule (amount 0 → 1; `show`, optional, is how
   // open it must be for the letters to appear), or null. mark: { n } makes
-  // base pair n a mismatch, the one rung in the accent colour (the 404 page).
-  function draw(t, pulse, zip, look = null, origin = 0, melt = null, mark = null) {
+  // base pair n a mismatch, the one rung in the accent colour (the 404 page);
+  // optional: glow (0 → 1, how strongly it is marked), wrong (false once it
+  // is repaired), letters (show its bases even where it isn't melted), open
+  // (a small bubble the mismatch pushes open).
+  // life (the opening screen only), all optional:
+  //   model(u): how unsettled the second strand is at u, 0 → 1; unsettled
+  //     cells flicker through digits, like a solver still iterating
+  //   wind: how wound up the molecule is (1 = tight, below 0 = loosened)
+  //   clamp: { u, fade } a sliding clamp, a ring around the molecule
+  //   translate: true sets the amino acids under the gene where it is open
+  //   callout: { alpha } labels the marked pair above the molecule, "G·T"
+  //     while it is wrong (accent), "G·C" once it is right
+  function draw(t, pulse, zip, look = null, origin = 0, melt = null, mark = null, life = null) {
     const yaw = YAW + (look ? look.yaw : 0);
     cyF = Math.cos(yaw);
     syF = Math.sin(yaw);
@@ -192,6 +244,9 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
     lum.fill(0);
     hot.fill(0);
     letter.fill(0);
+    const wind = life?.wind ?? 0;
+    sq = 1 - 0.06 * wind;
+    const model = life?.model ?? null;
     const spin = t * 0.55 + (look ? look.spin : 0);
     const du = Math.max(0.02, (0.45 * Math.min(cw, ch)) / R);
     const ring = 14;
@@ -206,11 +261,18 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
     // the turns either side stay where they were.
     const sigma = BUBBLE.width * Math.SQRT2;
     const relax = m ? K * BUBBLE.untwist * m.amount * BUBBLE.width * Math.sqrt(Math.PI / 2) : 0;
-    const twist = (u) => K * u - (m ? relax * erf((u - m.u) / sigma) : 0);
+    // Wound up, the twist tightens (and the ends turn as it does)
+    const kw = K * (1 + 0.2 * wind);
+    const twist = (u) => kw * u - (m ? relax * erf((u - m.u) / sigma) : 0);
+    // A marked pair (a mismatch) pushes a small bubble open around itself
+    const markU = mark ? mark.n * BP : 0;
+    const markOpen = mark?.open ?? 0;
+    const markBell = (u) => markOpen * Math.exp(-((u - markU) ** 2) / 0.5);
+    const opened = (u) => (zip > 0 ? smooth(-2.2, 0, front - Math.abs(u - origin)) : 0);
     const sep = (u) => {
-      const bubble = bell(u) * BUBBLE.part;
+      const bubble = Math.max(bell(u) * BUBBLE.part, markBell(u) * 0.5);
       if (zip <= 0) return bubble;
-      const local = smooth(-2.2, 0, front - Math.abs(u - origin));
+      const local = opened(u);
       // Once apart, the strands drift a little further out; the two halves
       // of the screen then carry them the rest of the way (see Intro.jsx).
       return Math.max(bubble, local * (1.3 + smooth(0.55, 1, zip) * 0.5));
@@ -221,7 +283,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
     // The middle of the melt bubble takes the colour too.
     const heatAt = (u) =>
       Math.max(
-        Math.exp(-((u - pulse) ** 2) / 1.6),
+        (life?.pulse ?? 1) * Math.exp(-((u - pulse) ** 2) / 1.6),
         zip > 0 ? Math.exp(-((Math.abs(u - origin) - front + 0.8) ** 2) / 2.2) : 0,
         mark ? 0 : bell(u) * 0.6
       );
@@ -235,6 +297,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
         const cz = Math.sin(th);
         const dv = sign * sep(u);
         const heat = heatAt(u);
+        const res = s === 1 && model ? model(u) : 0;
         // The tube around the backbone, swept as circles across the axis.
         // (A true tube would be perpendicular to the strand; at this
         // resolution the difference doesn't show.)
@@ -242,7 +305,7 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
           const ps = (k / ring) * TAU;
           const ny = Math.cos(ps);
           const nz = Math.sin(ps);
-          splat(u, cy + TUBE * ny + dv, cz + TUBE * nz, 0, ny, nz, heat);
+          splat(u, cy + TUBE * ny + dv, cz + TUBE * nz, 0, ny, nz, heat, 1, 0, s, res);
         }
       }
     }
@@ -260,8 +323,11 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
       const d = sep(u);
       // A marked pair (the 404 page) is the one rung in the accent colour
       const n = Math.round(u / BP);
-      const wrong = !!mark && n === mark.n;
-      const heat = wrong ? 1 / 0.8 : heatAt(u);
+      const hit = !!mark && n === mark.n;
+      const glow = hit ? (mark.glow ?? 1) : 0;
+      const wrong = hit && mark.wrong !== false;
+      const heat = hit ? Math.max(heatAt(u), glow / 0.8) : heatAt(u);
+      const res2 = model ? model(u) : 0;
       const len = Math.hypot(by - ay, bz - az);
       const steps = Math.max(6, Math.ceil((len * R) / (0.5 * Math.min(cw, ch))));
       // rod direction and two normals around it
@@ -283,14 +349,17 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
           const nx = c;
           const ny = -ez * sn;
           const nz = ey * sn;
-          const rod = wrong ? ROD * 2 : ROD;
-          splat(u + nx * rod, py + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, wrong ? 1 : 0.42);
+          const rod = glow > 0.3 ? ROD * 2 : ROD;
+          const side = f < 0.5 ? 0 : 1;
+          splat(u + nx * rod, py + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, 0.42 + 0.58 * glow, 0, side, side ? res2 : 0);
         }
       }
       // Where the molecule is melted open, the tip of each base reads as its
       // letter, facing its partner across the gap (A with T, G with C).
       // A marked pair gets the wrong partner (A with C, G with T...).
-      if (bell(u) > (m?.show ?? 0.45)) {
+      // Opened by the fork, every base shows its letter: the sequence being
+      // read. A marked pair can show its letters on its own.
+      if (bell(u) > (m?.show ?? 0.45) || opened(u) > 0.6 || (mark?.letters && markBell(u) > 0.3 && (!hit || glow > 0.15))) {
         const b1 = baseAt(n);
         const tips = [
           [0.3, d, b1],
@@ -300,12 +369,35 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
           const py = ay + (by - ay) * f + own;
           const pz = az + (bz - az) * f;
           // nudged toward the viewer so the letter wins its cell
-          splat(u, py, pz + (wrong ? 0.3 : 0.12), 0, -ez, ey, wrong ? 1 : heat, 1, chr.charCodeAt(0));
+          splat(u, py, pz + (hit ? 0.3 : 0.12), 0, -ez, ey, hit ? Math.max(glow, heat) : heat, 1, chr.charCodeAt(0));
         }
       }
     }
 
-    // Paint: ordinary characters, then the coloured ones on top.
+    // The sliding clamp: a ring around both strands that runs along the
+    // molecule (mismatch repair, see Intro.jsx)
+    const clamp = life?.clamp;
+    if (clamp && clamp.fade > 0.04) {
+      const RC = 1.45;
+      const dphi = Math.max(0.03, (0.4 * Math.min(cw, ch)) / (R * RC));
+      for (let phi = 0; phi < TAU; phi += dphi) {
+        const cy = Math.cos(phi);
+        const cz = Math.sin(phi);
+        for (let k = 0; k < 6; k++) {
+          const ps = (k / 6) * TAU;
+          const a = Math.cos(ps);
+          const b = Math.sin(ps);
+          // a torus: the tube's normal mixes the axis and the radius
+          const r = RC + 0.09 * b;
+          splat(clamp.u + 0.08 * a, cy * r, cz * r, a, cy * b, cz * b, 0, clamp.fade, 0, 2, 0);
+        }
+      }
+    }
+
+    // Paint: ordinary characters, then the coloured ones on top. Cells of
+    // the model strand that haven't settled show a working digit instead,
+    // which changes a few times a second.
+    const tick = Math.floor(t * 7.5 / 0.55);
     ctx.clearRect(0, 0, W, H);
     const last = RAMP.length - 1;
     for (let r = 0; r < rows; r++) {
@@ -320,7 +412,17 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
           warm += " ";
           continue;
         }
-        const chr = letter[i] ? String.fromCharCode(letter[i]) : RAMP[Math.max(1, Math.round(lum[i] * last))];
+        let chr = letter[i] ? String.fromCharCode(letter[i]) : RAMP[Math.max(1, Math.round(lum[i] * last))];
+        if (!letter[i] && resid[i] > 0 && lum[i] > 0.26) {
+          // each cell keeps its own beat, so the flicker doesn't strobe
+          let h = Math.imul(i ^ 0x5bd1e995, 0x27d4eb2d);
+          const beat = tick + ((h >>> 0) % 5);
+          h = Math.imul(h ^ beat, 0x165667b1) >>> 0;
+          if ((h & 1023) / 1023 < resid[i]) {
+            const j = Math.round(lum[i] * (DIGITS.length - 1)) + ((h >>> 10) % 3) - 1;
+            chr = DIGITS[Math.max(0, Math.min(DIGITS.length - 1, j))];
+          }
+        }
         if (hot[i] > 0.35) {
           warm += chr;
           line += " ";
@@ -340,6 +442,82 @@ export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
         ctx.fillText(warm, 0, r * ch);
       }
     }
+
+    // The marked pair's label, with a fine tick down to the molecule
+    if (life?.callout && mark && life.callout.alpha > 0.02) {
+      const b1 = baseAt(mark.n);
+      const wrongNow = mark.wrong !== false;
+      const text = `${b1}·${wrongNow ? MISMATCH[b1] : PAIR[b1]}`;
+      const u = mark.n * BP;
+      const a = life.callout.alpha;
+      const top = 1 + TUBE + sep(u);
+      const [x0, y0] = project(u, top + 0.25);
+      const [x1, y1] = project(u, top + 0.85);
+      const big = Math.round(fs * 1.45);
+      ctx.font = `500 ${big}px "DM Mono", ui-monospace, Menlo, monospace`;
+      ctx.textBaseline = "middle";
+      ctx.globalAlpha = a * 0.45;
+      ctx.fillStyle = ink;
+      if (vertical) ctx.fillRect(x1, y1, x0 - x1, 1);
+      else ctx.fillRect(x1, y1, 1, y0 - y1);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = wrongNow ? accent : ink;
+      ctx.textAlign = vertical ? "right" : "center";
+      ctx.fillText(text, vertical ? x1 - big * 0.3 : x1, vertical ? y1 : y1 - big * 0.6);
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "start";
+      ctx.textBaseline = "top";
+      ctx.font = `400 ${fs}px "DM Mono", ui-monospace, Menlo, monospace`;
+    }
+
+    // A codon's amino acid appears once the fork has read past all three of
+    // its bases, or, faintly, while the cursor holds it melted open.
+    if (life?.translate && gene) {
+      annotate((c) => {
+        const n0 = GENE.start + c * 3;
+        let read = 1;
+        for (let k = 0; k < 3; k++) read = Math.min(read, smooth(0.6, 0.95, opened((n0 + k) * BP)));
+        const held = smooth(m?.show ?? 0.45, 0.8, bell((n0 + 1) * BP));
+        return Math.max(read, held * 0.7);
+      }, sep);
+    }
+  }
+
+  // The translation, set under the gene: each amino acid under its codon,
+  // with a fine bracket spanning the three bases. `amount(c)` gives how far
+  // codon c is shown (0 → 1).
+  function annotate(amount, sepAt) {
+    const big = Math.round(fs * 1.45);
+    ctx.font = `500 ${big}px "DM Mono", ui-monospace, Menlo, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    GENE.codons.forEach((_, c) => {
+      const a = amount(c);
+      if (a < 0.02) return;
+      const n0 = GENE.start + c * 3;
+      const uc = (n0 + 1) * BP;
+      // just outside the second strand, wherever it has been moved to
+      const off = -(1 + TUBE + sepAt(uc) + 0.55);
+      const [x, y] = project(uc, off);
+      const [x0, y0] = project((n0 - 0.4) * BP, off + 0.28);
+      const [x1, y1] = project((n0 + 2.4) * BP, off + 0.28);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = a * 0.45;
+      if (vertical) {
+        ctx.fillRect(x0, y0, 1, y1 - y0);
+      } else {
+        ctx.fillRect(x0, y0, x1 - x0, 1);
+      }
+      ctx.globalAlpha = a;
+      ctx.fillStyle = accent;
+      const lift = (1 - a) * 6;
+      ctx.fillText(GENE.protein[c], vertical ? x + big * 0.4 + lift : x, vertical ? y : y + big * 0.4 + lift);
+    });
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "start";
+    ctx.textBaseline = "top";
+    ctx.font = `400 ${fs}px "DM Mono", ui-monospace, Menlo, monospace`;
   }
 
   resize();

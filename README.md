@@ -56,7 +56,15 @@ scripts/       Build step that writes per-route HTML and the sitemap
   font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" first slows the
   turning to a near stop, then unzips the helix from the middle outward with a
   glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
-  the dark screen part along the seam, each carrying a strand away, and the site rises in between. It
+  the dark screen part along the seam, each carrying a strand away, and the site rises in between.
+  The middle of the molecule is a real reading frame: eleven codons for S H A R A D P A T E L, every
+  letter of the name being a one-letter amino acid code. As the fork opens it, the bases show as
+  letters and the translation is set under the gene, codon by codon (`GENE` in `helix.js`). The two
+  strands behave differently: the first turns smoothly, the second is "the model", whose characters
+  work through digits and settle to match whenever a fit sweeps along it. Pointing at Enter winds the
+  molecule up (the twist tightens and it nearly stops), and opening lets it go. Left alone, a base
+  pair now and then goes wrong (labelled, say, "C·A" in the accent colour) and a sliding clamp runs
+  along to it, sets it right ("C·G"), and moves on. The timings are at the top of `Intro.jsx`. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.
