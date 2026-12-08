@@ -9,13 +9,11 @@ import { PROFILE } from "../data/profile.js";
 // slowly on a dark field while a pulse of light travels along it. It waits
 // for the visitor, and leans a little toward the mouse while it does; where
 // the mouse rests on it, the strands melt apart and the twist relaxes.
-// "Enter" unzips the helix from the middle outward, the way a replication
-// fork opens, with the fork glowing as it runs; clicking the molecule itself
-// starts the fork where you clicked, and scrolling or swiping up opens it
-// too. On phones that allow it, tilting the phone leans the molecule the way
-// the mouse does. A fine rule traces the seam behind
-// it, and then the two halves of the dark field part along that seam, each
-// carrying its own strand away, and the site comes up in between.
+// "Enter" (or clicking the molecule, or scrolling or swiping up) slides the
+// whole screen up and away like a cover, the molecule still turning on it,
+// and the site is there underneath, rising the last few px into place. On
+// phones that allow it, tilting the phone leans the molecule the way the
+// mouse does.
 //
 // It follows the site's theme: dark ink on paper in light mode, bone on
 // near-black in dark mode (the colours are CSS custom properties on .gate).
@@ -25,11 +23,14 @@ import { PROFILE } from "../data/profile.js";
 // skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
-const OPEN_MS = 1600;
-// After Enter, the molecule eases almost to a stop for a beat before the fork
-// starts, so the opening reads as deliberate rather than a spin-up.
-const SETTLE_MS = 240;
-const SETTLE_SPEED = 0.12;
+// The cover slides away over SLIDE_MS along a scroll-like curve (quick to
+// get going, long to settle); the page underneath rises LIFT px into place
+// as it goes, and its own entrance (the name rising) starts at RELEASE, a
+// share of the slide.
+const SLIDE_MS = 950;
+const SLIDE_EASE = [0.62, 0, 0.18, 1];
+const LIFT = 56;
+const RELEASE = 0.2;
 // The canvas can't read CSS variables directly, so take them from the gate
 const readColors = (el) => {
   const cs = getComputedStyle(el);
@@ -40,15 +41,22 @@ const readColors = (el) => {
 };
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// A CSS-style cubic-bezier(x1, y1, x2, y2) timing curve, as a function of t
+function bezier([x1, y1, x2, y2]) {
+  const at = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+  return (x) => {
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(x1, x2, mid) < x) lo = mid;
+      else hi = mid;
+    }
+    return at(y1, y2, (lo + hi) / 2);
+  };
+}
+const slide = bezier(SLIDE_EASE);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
-
-// Timeline, as shares of OPEN_MS: the fork runs over the first half; the
-// halves start to part a little before it reaches the edges.
-const ZIP_END = 0.5;
-const PART_START = 0.36;
-// The page's own entrance starts a little after, so the name is still rising
-// as the top half uncovers it.
-const RELEASE = 0.5;
 
 // How far the molecule leans toward the cursor: yaw and spin in radians,
 // shift in px. The lean eases in and out rather than following exactly.
@@ -75,31 +83,23 @@ const DOZE = { after: 14, over: 3, yawn: [8, 11] };
 // molecule to it, sets it right, and carries on. Seconds.
 const REPAIR = { first: 6.5, every: [15, 20], len: 4.4 };
 
-function Helix({ opening, start, onDone, onPick, wound }) {
+function Helix({ opening, onDone, onPick, wound }) {
   const field = useRef(null);
-  const canvasA = useRef(null);
-  const canvasB = useRef(null);
+  const canvas = useRef(null);
   const openedAt = useRef(0);
   const openingRef = useRef(opening);
   openingRef.current = opening;
 
   useEffect(() => {
     const el = field.current;
-    const [halfA, halfB] = el.querySelectorAll(".helix__half");
-    const [seamA, seamB] = el.querySelectorAll(".helix__seam");
-    // The helix is drawn once, into the first half's canvas; the second
-    // half shows a copy of the same frame, offset so the two line up.
-    const helix = createHelix(canvasA.current, readColors(el), { gene: true });
+    const gate = el.parentElement;
+    const main = document.getElementById("main");
+    const helix = createHelix(canvas.current, readColors(el), { gene: true });
     // If the theme changes while the gate is up (say, the system setting
     // flips), follow it
     const themeWatch = new MutationObserver(() => helix.setColors(readColors(el)));
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    const copy = canvasB.current.getContext("2d");
     const html = document.documentElement;
-    let split = 0;
-    let span = 0;
-    let origin = 0; // where along the axis the fork starts (units of R)
-    let originPx = 0; // ...and where that is on screen, px along the axis
     // The cursor, -1..1 across the screen, and the lean that follows it
     const aim = { x: 0, y: 0 };
     const look = { yaw: 0, spin: 0, x: 0, y: 0 };
@@ -142,18 +142,6 @@ function Helix({ opening, start, onDone, onPick, wound }) {
 
     const layout = () => {
       helix.resize();
-      const a = canvasA.current;
-      canvasB.current.width = a.width;
-      canvasB.current.height = a.height;
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      // A whole-pixel seam, so the halves meet without a hairline
-      split = Math.round((helix.vertical ? W : H) / 2);
-      span = helix.vertical ? H : W;
-      el.classList.toggle("is-vertical", helix.vertical);
-      el.style.setProperty("--split", `${split}px`);
-      el.style.setProperty("--w", `${W}px`);
-      el.style.setProperty("--h", `${H}px`);
     };
     layout();
 
@@ -181,8 +169,6 @@ function Helix({ opening, start, onDone, onPick, wound }) {
     const tick = (now) => {
       const dt = Math.min(64, now - last) / 1000;
       last = now;
-      let zip = 0;
-      let speed = 1;
       idle += dt;
       // Dozing: comes on slowly after a spell without input, goes at once
       const drowsy = openingRef.current ? 0 : clamp01((idle - lastInput - DOZE.after) / DOZE.over);
@@ -228,40 +214,13 @@ function Helix({ opening, start, onDone, onPick, wound }) {
       melt.u += (at - melt.u) * Math.min(1, dt * 7);
       melt.amount += (target - melt.amount) * Math.min(1, dt * (target ? 5 : 3));
       if (openingRef.current) {
-        if (!openedAt.current) {
-          openedAt.current = now;
-          const p = start.current;
-          origin = p ? helix.axisAt(p.x - look.x, p.y - look.y) : 0;
-          originPx = helix.axisPx(origin) + (helix.vertical ? look.y : look.x);
-        }
-        const since = now - openedAt.current;
-        const u = clamp01((since - SETTLE_MS) / OPEN_MS);
-        // Slow to a near stop over the settle, then turn gently as it opens
-        const calm = easeInOut(clamp01(since / SETTLE_MS));
-        speed = 1 - (1 - SETTLE_SPEED) * calm + u * 0.25;
-        zip = easeInOut(clamp01(u / ZIP_END));
-        const part = easeInOut(clamp01((u - PART_START) / (1 - PART_START)));
-        // The seam is ruled behind the fork, as far as it has run each
-        // way; each half keeps its edge as they part, fading as they go
-        const d = helix.forkPx(zip, origin);
-        const near = Math.max(0, originPx - d).toFixed(1);
-        const far = Math.max(0, span - originPx - d).toFixed(1);
-        const clip = helix.vertical ? `inset(${near}px 0 ${far}px 0)` : `inset(0 ${far}px 0 ${near}px)`;
-        const line = clamp01(zip * 4) * (1 - clamp01(part * 1.6));
-        const away = helix.vertical ? "X" : "Y";
-        const sizeB = (helix.vertical ? window.innerWidth : window.innerHeight) - split;
-        const moveA = `translate${away}(${(-part * split).toFixed(1)}px)`;
-        const moveB = `translate${away}(${(part * sizeB).toFixed(1)}px)`;
-        halfA.style.transform = moveA;
-        halfB.style.transform = moveB;
-        seamA.style.transform = moveA;
-        seamB.style.transform = moveB;
-        seamA.style.clipPath = clip;
-        seamB.style.clipPath = clip;
-        el.style.setProperty("--line", line.toFixed(3));
-        el.style.setProperty("--parting", clamp01(part * 4).toFixed(3));
+        if (!openedAt.current) openedAt.current = now;
+        const u = clamp01((now - openedAt.current) / SLIDE_MS);
+        // The cover goes up and off the top; the page comes up the last bit
+        const k = slide(u);
+        gate.style.transform = `translate3d(0, ${(-k * window.innerHeight).toFixed(1)}px, 0)`;
+        if (main) main.style.transform = `translate3d(0, ${(LIFT * (1 - k)).toFixed(1)}px, 0)`;
         // The page's own entrance (the name rising, the rest fading in)
-        // plays in the opening as the halves part
         if (!released && u >= RELEASE) {
           released = true;
           html.classList.remove("is-loading");
@@ -273,7 +232,7 @@ function Helix({ opening, start, onDone, onPick, wound }) {
         }
       }
       // Wound tight, it all but stops turning; dozing, it turns slowly
-      clock += dt * speed * (1 - 0.75 * clamp01(wind)) * (1 - 0.6 * doze);
+      clock += dt * (1 - 0.75 * clamp01(wind)) * (1 - 0.6 * doze);
 
       // The model follows the body: the body's turn (as draw works it out)
       // and its drift toward the pointer, chased by a damped spring
@@ -341,7 +300,7 @@ function Helix({ opening, start, onDone, onPick, wound }) {
 
       // The pulse sweeps back and forth, easing at each end
       const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
-      helix.draw(clock, pulse, zip, look, origin, melt, mark, {
+      helix.draw(clock, pulse, 0, look, 0, melt, mark, {
         wind,
         nodes: true,
         lag,
@@ -353,8 +312,6 @@ function Helix({ opening, start, onDone, onPick, wound }) {
         // dims while it dozes
         pulse: (1 - 0.85 * (repair?.glow ?? 0)) * (1 - 0.7 * doze),
       });
-      copy.clearRect(0, 0, canvasB.current.width, canvasB.current.height);
-      copy.drawImage(canvasA.current, 0, 0);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -389,21 +346,16 @@ function Helix({ opening, start, onDone, onPick, wound }) {
       window.removeEventListener("touchstart", wake);
       if (tilt) window.removeEventListener("deviceorientation", onTilt);
       themeWatch.disconnect();
+      // the page keeps no trace of the slide
+      if (main) main.style.transform = "";
     };
   }, []);
 
-  // Clicking the molecule opens from that point. (The Enter button is the
-  // control for keyboards and screen readers; this is a pointer extra.)
+  // Clicking the molecule opens it too. (The Enter button is the control
+  // for keyboards and screen readers; this is a pointer extra.)
   return (
-    <div className="helix" ref={field} onClick={(e) => onPick({ x: e.clientX, y: e.clientY })}>
-      <div className="helix__half helix__half--a">
-        <canvas ref={canvasA} className="helix__canvas" />
-      </div>
-      <div className="helix__half helix__half--b">
-        <canvas ref={canvasB} className="helix__canvas" />
-      </div>
-      <span className="helix__seam helix__seam--a" />
-      <span className="helix__seam helix__seam--b" />
+    <div className="helix" ref={field} onClick={() => onPick()}>
+      <canvas ref={canvas} className="helix__canvas" />
     </div>
   );
 }
@@ -411,11 +363,10 @@ function Helix({ opening, start, onDone, onPick, wound }) {
 export default function Intro() {
   const [phase, setPhase] = useState(INTRO ? "idle" : "done");
   const dialog = useRef(null);
-  const start = useRef(null); // where a click on the molecule landed, if any
   const wound = useRef(false); // Enter is pointed at or focused (see WIND)
   const active = phase !== "done";
 
-  // Hold the page's own entrance until the halves start to part (the helix
+  // Hold the page's own entrance until the cover starts to move (the helix
   // lets it go partway through opening); make sure it is free once done.
   useLayoutEffect(() => {
     const html = document.documentElement;
@@ -440,9 +391,8 @@ export default function Intro() {
     };
   }, [active]);
 
-  const open = (point = null) => {
+  const open = () => {
     if (phase !== "idle") return;
-    start.current = point;
     markIntroSeen();
     setPhase("opening");
   };
@@ -496,7 +446,6 @@ export default function Intro() {
     const replay = () => {
       if (window.location.pathname.replace(/\/+$/, "") !== "") navigate("/", { animate: false });
       jumpTo(0);
-      start.current = null;
       setPhase("idle");
     };
     window.addEventListener(REPLAY_EVENT, replay);
@@ -515,7 +464,6 @@ export default function Intro() {
     >
       <Helix
         opening={phase === "opening"}
-        start={start}
         onPick={open}
         onDone={() => setPhase("done")}
         wound={wound}

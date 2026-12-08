@@ -53,13 +53,13 @@ scripts/       Build step that writes per-route HTML and the sitemap
   again. The same renderer draws the thin helix dividers between homepage sections
   (`HelixRule.jsx`), which turn as you scroll and melt open under the mouse to show their bases, and the link-preview image (`public/og.png`); the tab
   icon (`public/favicon.svg`) is a dot-matrix helix in the same style. The helix waits for its mono
-  font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" first slows the
-  turning to a near stop, then unzips the helix from the middle outward with a
-  glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
-  the dark screen part along the seam, each carrying a strand away, and the site rises in between.
+  font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" (or a click on the
+  molecule, or scrolling or swiping up) slides the whole screen up and off like a cover, the
+  molecule still turning on it, and the page is there underneath, rising the last few px into
+  place (timings in `SLIDE_MS`, `SLIDE_EASE` and `LIFT` at the top of `Intro.jsx`).
   The middle of the molecule is a real reading frame: eleven codons for S H A R A D P A T E L, every
-  letter of the name being a one-letter amino acid code, then a stop codon. As the fork opens it,
-  the bases show as letters and the translation is set under the gene, codon by codon, read 5′ to
+  letter of the name being a one-letter amino acid code, then a stop codon. Where the mouse melts
+  it open, the bases show as letters and the translation is set under the gene, codon by codon, read 5′ to
   3′ and ending in "end" under the stop (`GENE` in `helix.js`). The two
   strands behave differently: the first is a smooth tube, the second is "the model", beads on a
   thread (the points it is computed at) that follows the first a beat behind, catching up with a
