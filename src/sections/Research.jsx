@@ -23,7 +23,9 @@ export function ExternalLinks({ links }) {
 function PlateMeta({ w }) {
   return (
     <p className="plate__meta">
-      <span className="plate__index">{w.index}</span>
+      <span className="plate__index" data-morph-code={w.caseStudy ? w.slug : undefined}>
+        {w.index}
+      </span>
       <span>{w.lab}</span>
       {w.period && <span className="plate__period">{w.period}</span>}
     </p>
@@ -36,7 +38,7 @@ export function FeaturedStudy({ w, figN, idPrefix = "research", heading: Heading
   return (
     <Reveal as="article" className="plate" id={`${idPrefix}-${w.slug}`} aria-labelledby={`t-${w.slug}`}>
       <PlateMeta w={w} />
-      <Heading id={`t-${w.slug}`} className="h3 plate__title">
+      <Heading id={`t-${w.slug}`} className="h3 plate__title" data-morph={w.caseStudy ? w.slug : undefined}>
         {w.title}
         {w.badge && <Badge>{w.badge}</Badge>}
       </Heading>
@@ -122,7 +124,7 @@ function CompactStudy({ w }) {
   return (
     <Reveal as="article" className="plate plate--compact" id={`research-${w.slug}`} aria-labelledby={`t-${w.slug}`}>
       <PlateMeta w={w} />
-      <h4 id={`t-${w.slug}`} className="h4 plate__title">
+      <h4 id={`t-${w.slug}`} className="h4 plate__title" data-morph={w.caseStudy ? w.slug : undefined}>
         {w.title}
       </h4>
       <p className="plate__role">{w.role}</p>

@@ -202,9 +202,11 @@ function Row({ e, open, active, onToggle, onActivate, index }) {
           onMouseEnter={onActivate}
           onFocus={onActivate}
         >
-          <span className="work-row__code">{e.code}</span>
+          <span className="work-row__code" data-morph-code={e.href ? e.key : undefined}>
+            {e.code}
+          </span>
           <span className="work-row__main">
-            <span className="work-row__title">
+            <span className="work-row__title" data-morph={e.href ? e.key : undefined}>
               {e.title}
               {e.badge && <Badge>{e.badge}</Badge>}
             </span>

@@ -432,6 +432,94 @@ html.is-loading .phase__line {
   font-variant-numeric: tabular-nums;
 }
 
+/* ── Page transitions (lib/transition.js) ──────────────────────────────── */
+
+/* Between the homepage and a case study, the project's title grows from its
+   row or card into the heading (and back), its code moves into the
+   breadcrumb, and the rest of the page dips to paper while the new one
+   rises in. The nav holds still. Scoped to .is-paging (set for the length
+   of a page transition), so the theme switch's own transition is untouched. */
+.is-paging .site-nav {
+  view-transition-name: site-nav;
+}
+
+.is-paging::view-transition {
+  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
+}
+
+.is-paging::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: vt-out 200ms var(--ease) both;
+}
+
+.is-paging::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: vt-in 460ms var(--ease-out) 120ms both;
+}
+
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.is-paging::view-transition-group(case-title),
+.is-paging::view-transition-group(case-code) {
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* The two titles are snapshots with different sizes and line breaks, so they
+   never cross-fade (that reads as a double image). Each is scaled by height,
+   left-aligned. Opening, the heading itself grows out of the row and the
+   row's text hands over at once; closing, the heading shrinks into the row
+   and hands over as it lands. */
+.is-paging::view-transition-old(case-title),
+.is-paging::view-transition-new(case-title) {
+  height: 100%;
+  width: auto;
+  mix-blend-mode: normal;
+}
+
+.is-paging-open::view-transition-old(case-title) {
+  height: auto; /* not scaled: it only has to get out of the way */
+  animation: vt-out 100ms var(--ease) both;
+}
+
+.is-paging-open::view-transition-new(case-title) {
+  animation: none;
+}
+
+.is-paging-close::view-transition-old(case-title) {
+  animation: vt-out 90ms var(--ease) 470ms both;
+}
+
+.is-paging-close::view-transition-new(case-title) {
+  height: auto;
+  animation: vt-fade 90ms var(--ease) 470ms both;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+}
+
+/* While the new page is captured, everything already on screen is shown as
+   it will be: no scroll entrances or page fade fighting the transition. */
+.vt-landing .reveal,
+.vt-landing .reveal .st {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* (A zero duration rather than none, so the fade doesn't start over when
+   the transition ends.) */
+.vt-landing .page {
+  animation-duration: 0s;
+}
+
 /* ── Reduced motion: everything lands in place ─────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {

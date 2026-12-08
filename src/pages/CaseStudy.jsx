@@ -57,13 +57,15 @@ export default function CaseStudy({ work: w }) {
               <Arrow dir="left" /> {isResearch ? "Research" : "Projects"}
             </Link>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">{w.index}</span>
+            <span aria-current="page" data-case-code>
+              {w.index}
+            </span>
           </nav>
           <p className="case__area">
             {w.area.join(", ")}
             {w.badge && <span className="badge">{w.badge}</span>}
           </p>
-          <h1 id="case-title" className="case__title">
+          <h1 id="case-title" className="case__title" data-case-title>
             {w.title}
           </h1>
           {w.question && (
@@ -257,7 +259,9 @@ export default function CaseStudy({ work: w }) {
             </TextLink>
             <Link to={`/work/${next.slug}`} className="next-card">
               <span className="label label--muted">Next case study</span>
-              <span className="next-card__title">{next.title}</span>
+              <span className="next-card__title" data-morph={next.slug}>
+                {next.title}
+              </span>
               <Arrow />
             </Link>
           </nav>

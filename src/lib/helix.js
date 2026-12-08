@@ -34,6 +34,8 @@ const BUBBLE = { width: 1.15, part: 0.85, untwist: 0.75 };
 // The bases shown where the molecule is melted open, and their partners
 const BASES = "ATGC";
 const PAIR = { A: "T", T: "A", G: "C", C: "G" };
+// A wrong partner for each base, for a marked mismatch (see draw)
+const MISMATCH = { A: "C", T: "G", G: "T", C: "A" };
 // A fixed, varied sequence: base pair n always reads the same
 const baseAt = (n) => {
   let x = Math.imul(n ^ 0x2c1b3c6d, 0x297a2d39);
@@ -46,7 +48,7 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-export function createHelix(canvas, colors, { strip = false } = {}) {
+export function createHelix(canvas, colors, { strip = false, size = 7 } = {}) {
   let { ink, accent } = colors;
   const ctx = canvas.getContext("2d");
   let W = 0;
@@ -108,7 +110,7 @@ export function createHelix(canvas, colors, { strip = false } = {}) {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     vertical = !strip && H > W * 1.1;
-    fs = strip ? 7 : Math.max(7, Math.min(11, Math.round(Math.min(W, H * 1.6) / 140)));
+    fs = strip ? size : Math.max(7, Math.min(11, Math.round(Math.min(W, H * 1.6) / 140)));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font = `400 ${fs}px "DM Mono", ui-monospace, Menlo, monospace`;
     ctx.textBaseline = "top";
@@ -177,8 +179,10 @@ export function createHelix(canvas, colors, { strip = false } = {}) {
   // turns one end of the molecule toward the viewer, spin turns it about its
   // own axis, x and y shift it in px. origin: where along the axis the fork
   // starts, in units of R (0 = the middle). melt: { u, amount } where the
-  // cursor is unwinding the molecule (amount 0 → 1), or null.
-  function draw(t, pulse, zip, look = null, origin = 0, melt = null) {
+  // cursor is unwinding the molecule (amount 0 → 1; `show`, optional, is how
+  // open it must be for the letters to appear), or null. mark: { n } makes
+  // base pair n a mismatch, the one rung in the accent colour (the 404 page).
+  function draw(t, pulse, zip, look = null, origin = 0, melt = null, mark = null) {
     const yaw = YAW + (look ? look.yaw : 0);
     cyF = Math.cos(yaw);
     syF = Math.sin(yaw);
@@ -219,7 +223,7 @@ export function createHelix(canvas, colors, { strip = false } = {}) {
       Math.max(
         Math.exp(-((u - pulse) ** 2) / 1.6),
         zip > 0 ? Math.exp(-((Math.abs(u - origin) - front + 0.8) ** 2) / 2.2) : 0,
-        bell(u) * 0.6
+        mark ? 0 : bell(u) * 0.6
       );
 
     for (let s = 0; s < 2; s++) {
@@ -254,7 +258,10 @@ export function createHelix(canvas, colors, { strip = false } = {}) {
       const by = Math.cos(t2);
       const bz = Math.sin(t2);
       const d = sep(u);
-      const heat = heatAt(u);
+      // A marked pair (the 404 page) is the one rung in the accent colour
+      const n = Math.round(u / BP);
+      const wrong = !!mark && n === mark.n;
+      const heat = wrong ? 1 / 0.8 : heatAt(u);
       const len = Math.hypot(by - ay, bz - az);
       const steps = Math.max(6, Math.ceil((len * R) / (0.5 * Math.min(cw, ch))));
       // rod direction and two normals around it
@@ -276,22 +283,24 @@ export function createHelix(canvas, colors, { strip = false } = {}) {
           const nx = c;
           const ny = -ez * sn;
           const nz = ey * sn;
-          splat(u + nx * ROD, py + ny * ROD, pz + nz * ROD, nx, ny, nz, heat * 0.8, 0.42);
+          const rod = wrong ? ROD * 2 : ROD;
+          splat(u + nx * rod, py + ny * rod, pz + nz * rod, nx, ny, nz, heat * 0.8, wrong ? 1 : 0.42);
         }
       }
       // Where the molecule is melted open, the tip of each base reads as its
       // letter, facing its partner across the gap (A with T, G with C).
-      if (bell(u) > 0.45) {
-        const b1 = baseAt(Math.round(u / BP));
+      // A marked pair gets the wrong partner (A with C, G with T...).
+      if (bell(u) > (m?.show ?? 0.45)) {
+        const b1 = baseAt(n);
         const tips = [
           [0.3, d, b1],
-          [0.7, -d, PAIR[b1]],
+          [0.7, -d, wrong ? MISMATCH[b1] : PAIR[b1]],
         ];
         for (const [f, own, chr] of tips) {
           const py = ay + (by - ay) * f + own;
           const pz = az + (bz - az) * f;
           // nudged toward the viewer so the letter wins its cell
-          splat(u, py, pz + 0.12, 0, -ez, ey, heat, 1, chr.charCodeAt(0));
+          splat(u, py, pz + (wrong ? 0.3 : 0.12), 0, -ez, ey, wrong ? 1 : heat, 1, chr.charCodeAt(0));
         }
       }
     }

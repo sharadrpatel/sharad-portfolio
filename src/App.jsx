@@ -57,7 +57,10 @@ export default function App() {
   // Scroll after each route renders: hash target, restored position, or top.
   useLayoutEffect(() => {
     if (loc.hash) {
-      requestAnimationFrame(() => scrollToHash(loc.hash) || jumpTo(0));
+      // Inside a page transition the new page is captured as soon as this
+      // returns, so land on the section at once; otherwise glide to it.
+      if (document.documentElement.classList.contains("vt-landing")) scrollToHash(loc.hash, { instant: true }) || jumpTo(0);
+      else requestAnimationFrame(() => scrollToHash(loc.hash) || jumpTo(0));
     } else if (loc.restoreY != null) {
       jumpTo(loc.restoreY);
     } else {

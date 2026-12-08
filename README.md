@@ -61,6 +61,15 @@ scripts/       Build step that writes per-route HTML and the sitemap
 - Selected work (`src/sections/Featured.jsx`) is a strip of picture-led cards at the top of Projects.
   On wide screens it pins and vertical scrolling moves it sideways; on phones it is a swipeable row.
   Edit the `FEATURED` list there to change which projects appear or which figure leads.
+- Page transitions (`src/lib/transition.js`, styles at the end of `motion.css`): opening a case
+  study from a project row, a Selected work card, a research plate or "Next case study", the
+  project's title grows into the page heading and its catalog code moves into the breadcrumb, while
+  the rest of the page dips to paper and the new one rises in; going back, the heading shrinks into
+  its row. Browser back and forward do the same. Titles opt in with `data-morph="<slug>"` and codes
+  with `data-morph-code="<slug>"`. Browsers without view transitions, and reduced motion, change
+  pages instantly.
+- The 404 page (`src/pages/NotFound.jsx`) draws a band of the helix melted open in the middle, with
+  one mismatched base pair in the accent colour (T across from G, where a C belongs).
 - Smooth scrolling: `src/lib/scrolling.js` runs Lenis for wheel and trackpad scrolling (touch stays
   native). The router's in-page links glide through it.
 - Numbers are rendered as their real values. `CountUp.jsx` only plays on a figure arriving from below
