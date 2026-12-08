@@ -54,12 +54,6 @@ export const CURRENTLY = [
     href: "/work/distal-biceps-repair",
   },
   {
-    what: "Modeling restenosis in leg stents (Quantitative Physiology)",
-    where: "Class project, team of 5",
-    since: "2026",
-    href: "/work/in-stent-restenosis",
-  },
-  {
     what: "A tabletop chaos demo (Duffing oscillator) for teaching",
     where: "Built for the MAP 4314 professor",
     since: "2026",

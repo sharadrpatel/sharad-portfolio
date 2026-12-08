@@ -287,89 +287,100 @@ export const RESEARCH = [
   },
 ];
 
-// Class modeling project, featured at the top of "Modeling & computation".
+// Class modeling project, finished Dec 2026. Source: the team's final industry white paper (Milestone 4,
+// Dec 2, 2026) and its contribution matrix.
 export const MODELING_FEATURE = {
   slug: "in-stent-restenosis",
   index: "M.01",
   tier: "featured",
   caseStudy: true,
   title: "How oversized can a leg stent be? Modeling restenosis in nitinol stents",
-  area: ["Mechanobiology", "PDE modeling"],
+  area: ["Mechanobiology", "Computational modeling"],
   lab: "Quantitative Physiology class project, team of 5",
   org: "University of Florida",
-  period: "Aug 2026 – Present",
-  role: "Led problem definition and built the outward-force module",
+  period: "Aug – Dec 2026",
+  role: "Clinical problem, physiology, and the methods",
   question:
-    "How far can a self-expanding nitinol stent be oversized before its constant outward push makes the artery narrow again, and how does the stent's design change that limit?",
+    "How far can a self-expanding nitinol stent be oversized before its constant outward push makes the artery narrow again, and how does the stent's stiffness change that limit?",
   summary:
-    "Restenosis is when an artery narrows again after a stent goes in, mostly because smooth muscle cells move in, multiply, and lay down new tissue. Our team adapted a published model built for balloon-expandable coronary stents (Escuer et al., 2019) to self-expanding nitinol stents in the femoral artery, which keep pushing on the wall long after they're placed. Without retuning, the adapted model predicted the regrowth seen in oversized pig stents (69% area stenosis, against 64% measured). It puts the start of the risk at about 1.3 times the vessel diameter, and earlier with high blood pressure.",
+    "Restenosis is when an artery narrows again after a stent goes in, as smooth muscle cells multiply and lay down new tissue. Our team adapted a published model of coronary artery healing (Escuer et al., 2019) to self-expanding nitinol stents in the leg, which keep pushing on the artery wall for months after they're placed. Fit only to normally sized pig stents, the model predicted the regrowth in oversized ones (69% of the artery filled, against 64% measured). It puts the start of extra growth at about 1.3 times the artery's diameter, and shows that the stent's stiffness, not a fixed ratio, sets that limit. We wrote it up as a white paper for a stent maker's design team, using Medtronic's EverFlex stent as the case.",
   problem:
-    "Within 6–12 months, restenosis shows up in 35–65% of long femoral lesions treated with nitinol stents. In pigs, stents 1.31 times the vessel diameter led to 39% area stenosis at 4 weeks, and stents 1.63 times the diameter led to 64%. Patients' arteries taper, so a long straight stent sized for the top of the vessel ends up about 1.5 times too big at its lower end. Nitinol stents keep pushing outward for as long as they're in place, but the original model only covers the one-time injury from a balloon-expanded stent.",
+    "Peripheral artery disease narrows the arteries to the legs and affected an estimated 237 million adults worldwide in 2015. In the thigh's superficial femoral artery, self-expanding nitinol stents hold the artery open, but about a year later new tissue has narrowed it again in 19–37% of cases. These stents are made slightly larger than the artery and keep pushing outward after placement. The artery also tapers, so a long stent sized for its upper end is oversized at its lower end: in one study the stent-to-artery ratio averaged 1.30 at the top and 1.53 at the bottom, and the bottom narrowed more by about 10 months (49.5% against 36.9%). The published model we started from only covers the one-time injury from a balloon-expanded coronary stent.",
   approach: [
     {
       label: "Base model",
-      text: "We re-implemented the Escuer model, which tracks growth factors, MMP-2, extracellular matrix, and two types of smooth muscle cells (contractile and synthetic), and left its healing kinetics unchanged. The starting injury came from the injury scores measured in the pig study, and we fit a single growth gain to the normally sized control pigs only.",
+      text: "We re-implemented the Escuer model, which tracks injury, growth factors, the collagen-cutting enzyme MMP, collagen, quiet and growth-mode smooth muscle cells, and the endothelium across the artery wall. We simplified it to a 1D slice of the wall split into 40 rings, which comes to 241 coupled ODEs solved with SciPy's stiff BDF solver, and kept all 29 of its healing rate constants.",
     },
     {
-      label: "Physiology",
-      text: "I led the problem definition and worked out how the stent's outward force should connect to smooth muscle cell switching and growth, matrix buildup, and neointimal hyperplasia.",
+      label: "Injury",
+      text: "Instead of Escuer's stress-based injury, the starting injury comes from the Schwartz injury score measured in the pig study, which grades how deep the stent struts tear into the wall. It starts at 1 at the inner surface and falls linearly to 0 at a depth set by the score.",
     },
     {
       label: "Outward force",
-      text: "I added a module that treats the stent's push like a spring, so the more oversized the stent, the more pressure on the wall. Together with blood pressure, that sets the hoop stress in the artery. Above three times normal stress, a push signal starts switching smooth muscle cells to the type that multiplies. We also tested treating the push as extra injury and rejected it.",
+      text: "The stent is treated as a spring whose push vanishes at its nominal diameter. Laplace's law turns the stent's push plus blood pressure into wall stress, and a push signal rises from 0 at three times normal stress to 1 at 8.1 times, averaged over each 120/80 heartbeat. Because the stent keeps opening as the artery remodels (a 240-day time constant, fit to stent diameters measured in patients), its push fades over months.",
     },
     {
-      label: "Refinements",
-      text: "In the final milestone, blood pressure pulses at 120/80 instead of holding steady, and the stent keeps opening slowly after it's placed (a 240-day time constant, fit to stent diameters measured in patients), so its push fades over months.",
+      label: "Where the push acts",
+      text: "We tried the push signal two ways. Treating it as extra injury predicted only 26% narrowing, so we rejected it. Feeding it into the switch that turns quiet smooth muscle cells into the growth mode matched the data, and that's the version we kept.",
+    },
+    {
+      label: "Calibration",
+      text: "New tissue is the added volume of smooth muscle cells and collagen. One gain on the collagen term was fit so the normally sized control pigs matched their measured 5.37 mm² of new tissue at 30 days, then held fixed for every other case.",
     },
     {
       label: "Checking",
-      text: "We compared our version of the base model to the published results, made a blind prediction for the oversized pigs, repeated it in a 2D model of a single stent strut, and ran 999 Monte Carlo simulations over 13 uncertain inputs to see how far the answer could move.",
+      text: "We compared our version of the base model to the published coronary result, made a blind prediction for the oversized pigs, repeated it in a 2D model with injury under each stent strut, checked the patient data, and ran 999 Monte Carlo simulations over 13 uncertain inputs, refitting the gain each time.",
     },
   ],
   contributions: [
-    "Problem definition and the physiological reasoning",
-    "The chronic outward force module",
-    "Checking the base model against published results",
-    "Presented the background and the stakeholder recommendations at our design review",
+    "Conceptualization, with the clinical problem and the physiology behind it",
+    "How the stent's outward force connects to smooth muscle cell switching and new tissue growth",
+    "Wrote and led the methods section of the final white paper",
+    "Reviewed and edited the full report",
   ],
   outcomes: [
     {
       value: "24.8%",
       label: "Base model check",
-      text: "Our re-implementation predicted 24.8% restenosis at 300 days. The published model reports about 25%.",
+      text: "For Escuer's coronary case, our re-implementation gives 24.8% narrowing at 300 days. The published model reports about 25%.",
     },
     {
       value: "69%",
       label: "Blind prediction",
-      text: "Fit only to the normally sized pigs, the model predicted 69% area stenosis for the oversized ones. The pigs measured 64%, and the prediction falls inside its 95% confidence interval. Across the Monte Carlo runs, the 90% range was 39–81%.",
+      text: "Fit only to the normally sized pigs, the model predicted that new tissue would fill 69% of the artery in the oversized pigs at 4 weeks. Li et al. measured 64% (95% confidence interval 53–76%). With the stent's push turned off, the model predicts 40%, the same as the normally sized pigs, so the push, not the slightly deeper injury, drives the difference. Across the Monte Carlo runs, 90% of predictions fell between 39% and 81%.",
     },
     {
-      value: "1.3×",
-      label: "Where risk begins",
-      text: "Extra growth starts once the stent is about 1.3 times the vessel diameter, below the usual 1.4× guideline (90% range 1.16–1.52×). The stent's force stiffness was by far the biggest source of that uncertainty.",
+      value: "1.30×",
+      label: "Where extra growth begins",
+      text: "For a 120 kPa stent at normal blood pressure, extra growth starts once the stent is 1.30 times the artery's diameter. Across all the uncertain inputs the limit ranges from 1.16× to 1.52×, and it falls below the usual 1.4× guideline in 76% of runs.",
     },
     {
-      value: "1.5×",
+      value: "1.52×",
       label: "With a softer stent",
-      text: "Halving the stent's outward-force stiffness moves the safe limit out to about 1.5×. Doubling it pulls the limit in to 1.2×.",
+      text: "Halving the stent's stiffness raises the limit to 1.52×, and doubling it lowers the limit to 1.21×. A stent about a third softer would make 1.4× safe.",
     },
     {
+      value: "1.22×",
       label: "High blood pressure",
-      text: "At 160/100 the limit drops from 1.30× to 1.22×, because the systolic peaks cross the stress threshold first. Heart rate doesn't matter, since the tissue only responds to the average over each beat.",
+      text: "Higher blood pressure lowers the limit, to 1.26× at 140/90 and 1.22× at 160/100.",
     },
     {
       label: "Growth levels off",
-      text: "Once the stent finishes opening, extra tissue levels off at about 10 mm² by around 3 months, instead of rising all year as it did in our earlier version. The more oversized lower end of patients' stents still ends up worse at 10 months, as observed.",
+      text: "Because a self-expanding stent keeps opening, its push fades to zero by about day 154, and new tissue levels off near 10 mm² after 3 months instead of climbing past 14 mm². Most of the extra growth happens in the first 3 months, so early follow-up matters most.",
+    },
+    {
+      label: "Patients and the 2D check",
+      text: "The 2D model with injury under each strut predicts more narrowing (87%) but the same sizing limit, so we kept the simpler one. For patients, the model correctly predicts that the narrower lower end of a long stent re-narrows more, but it underestimates how much, because it represents a healthy pig artery without plaque.",
     },
     {
       label: "What we recommended",
-      text: "Surgeons should measure the artery at both ends, size to the narrower lower end, and stay at or below 1.3× (about 1.2× with high blood pressure). Stent designers should measure outward force across vessel sizes and test tapered stents. The limit still needs clinical validation before it can guide real sizing.",
+      text: "Measure the outward force of the company's self-expanding femoral stents (4.5–7.5 mm) to replace our assumed stiffness. Then run a three-arm pig study at 1.2×, 1.35×, and 1.5× oversizing, with histology at 4 weeks and 3 months, to test the limit. If both confirm it, explore a lower-force or tapered stent for long lesions, and build a 3D model of diseased arteries documented to ASME V&V 40. Clinical sizing shouldn't change until the pig study is done.",
     },
   ],
-  tools: ["PDE modeling", "Numerical simulation", "Parameter calibration", "Monte Carlo simulation", "Sensitivity analysis"],
+  status: "Finished in December 2026 with a final white paper.",
+  tools: ["Python (SciPy)", "ODE modeling", "Parameter calibration", "Monte Carlo simulation", "Sensitivity analysis", "Technical writing"],
   figure: "isr-sizing-map",
-  secondaryFigure: ["artery", "isr-blind-test", "isr-neointima", "isr-blood-pressure"],
+  secondaryFigure: ["isr-model", "artery", "isr-blind-test", "isr-neointima", "isr-blood-pressure"],
 };
 
 // Teaching demo built for the MAP 4314 instructor, in the planning stage. Source: the team's design and
@@ -639,8 +650,8 @@ export const CANOPY_FEATURE = {
 
 // Engineering design, shown in the Projects section.
 export const DESIGN = [
-  // Sources: public/CV.pdf for my part; the team's final design presentation (Fall 2026) for concepts,
-  // selection, the updated targets, and the prototyping and test plans.
+  // Sources: public/CV.pdf for my part; the team's Design Innovation Summary (the Fall handoff report,
+  // Dec 2, 2026) for the needs, targets, concept history, selection, and the Spring questions.
   {
     slug: "distal-biceps-repair",
     index: "D.01",
@@ -654,51 +665,56 @@ export const DESIGN = [
     question:
       "How can a single-incision distal biceps repair hold the tendon firmly through repeated loading, and keep the drill from plunging toward the nerve behind the radius?",
     summary:
-      "This is my senior design project. Our team of eight is designing a proof-of-concept distal biceps tendon repair system for CONMED, our industry sponsor, which wants to enter this market. It includes the implant, instruments, and sterile packaging, and a sports medicine surgeon will evaluate it in a cadaveric simulated-use setting. This semester we turned the user needs into measurable targets, compared three concepts, and chose a bicortical button with an interference screw, drilled with a clutch drill bit that stops turning when it breaks through the far cortex. Bench prototyping and testing come next.",
+      "This is my senior design project. Our team of eight is designing a distal biceps tendon repair system for CONMED, which doesn't yet have one. The fall semester ended with our design handoff: a far-cortex button and an interference screw, placed with a drill bit whose clutch stops it turning the moment it breaks through the far side of the radius, so it can't plunge toward the nerve there. The fixation follows published repairs, and the drill is what our team is adding. In the spring we build it and test whether the clutch stops reliably.",
     problem:
-      "When the distal biceps tendon tears away from the radius, the repair has to reattach it and hold through repeated loading without the tendon pulling away from the bone. Fixing it with a button on the far side of the radius means drilling all the way through the bone, and a drill that plunges past the far cortex can injure neurovascular structures there, such as the posterior interosseous nerve (PIN). Our needs statement asks for a way to reliably reattach a torn distal biceps tendon that improves surgical efficacy, withstands postoperative loads, and promotes healing while protecting neurovascular structures.",
+      "When the distal biceps tendon tears away from the radius, the elbow loses flexion and supination strength, and repair reattaches the tendon to the radial tuberosity. In the usual single-incision repair, the drill passes through both walls of the radius and a button deploys beyond the far wall, near the posterior interosseous nerve (PIN). The PIN is injured in about 1.6% of repairs, buttons touched the nerve while deploying in 6 of 12 cadavers in one study, and surgeons plunge past the far cortex at every level of training. The strongest fixation needs that far-cortex button, so the question became how to keep it while controlling how the far cortex is reached.",
     method:
-      "We turned the user needs into a design traceability matrix with marginal and ideal targets, benchmarked current repairs, compared three concepts in a weighted Pugh matrix, and planned bench prototypes and tests for the selected design.",
+      "We ranked the user needs from surgeon interviews, turned them into a design traceability matrix with marginal and ideal targets, benchmarked current repairs, screened seven concepts and then compared three in a weighted decision matrix, and planned the bench tests for the spring.",
     contribution:
       "I co-wrote the needs statement and traceability matrix and reviewed IP and regulatory requirements. That review pointed us to a Class II 510(k) pathway (21 CFR 888.3040) and gave us implant cost targets.",
     approach: [
       {
         label: "Needs",
-        text: "Co-wrote the needs statement and a design traceability matrix of user needs, each with marginal and ideal targets based on the biomechanics literature and on FDA, ISO, and ASTM standards.",
+        text: "From conversations with surgeons who perform the repair, we ranked five priority needs: withstand repeated loading while the tendon heals, minimize the risk of nerve injury, hold the tendon at its anatomic site, reliably confirm the implant is deployed, and minimize bone removal. Each became a row in the design traceability matrix with a metric and marginal and ideal targets.",
       },
       {
         label: "Benchmarking",
-        text: "Compared cortical-button, suture-anchor, and bone-tunnel repairs, including Arthrex's single-incision BicepsButton tension-slide technique with an interference screw, and an all-suture technique that uses two knotless suture anchors.",
+        text: "After cyclic loading, a cortical button held 440 N, a suture anchor 381 N, a bone tunnel 310 N, and an interference screw alone 232 N. Buttons inside the near cortex (unicortical) were safer for the nerve but displaced 4.2 mm and gapped 12.4 mm after cycling, beyond our 3 mm limit.",
       },
       {
         label: "Regulatory and IP",
-        text: "Reviewed IP and regulatory requirements, which pointed to a Class II 510(k) pathway (21 CFR 888.3040) and set implant cost targets.",
+        text: "Reviewed IP and regulatory requirements. The implant would likely be Class II under 21 CFR 888.3040, cleared through a 510(k) with the Arthrex BicepsButton as a predicate. The clutch drill is less certain, since the clutch-type cranial perforator it borrows from went through its own 510(k).",
       },
       {
-        label: "Concepts",
-        text: "We came up with three concepts. One uses two buttons inside the near cortex (unicortical), one uses a single button on the far cortex with an interference screw holding the tendon in the near-cortex tunnel, and one uses two buttons on the far cortex. The two far-cortex designs are drilled with a clutch drill bit that disengages at breakthrough.",
+        label: "Concept history",
+        text: "We screened seven fixation concepts against the current button repair. Every one beat it on nerve safety and none beat it on strength, which moved our innovation from the implant to the drilling instrument: one concept's passive depth stop became an automatic clutch, borrowed from cranial perforators that stop turning when they break through the skull.",
       },
       {
         label: "Selection",
-        text: "Scored the concepts 1–3 on seven weighted criteria in a Pugh matrix: nerve and vessel risk, dual fixation points, ease of placement and tensioning, ease of fabrication, evidence for the fixation approach, adaptability for design improvement (weighted ×3), and speed of the procedure (×2). The bicortical button with a screw and clutch drill ranked first.",
+        text: "The final three were dual unicortical buttons, a far-cortex button with an interference screw, and dual far-cortex buttons. We scored them 1–3 on seven criteria, weighting adaptability for design improvement ×3 and speed of the procedure ×2. The far-cortex button with a screw and the clutch drill scored 26, against 21 and 15.",
       },
       {
-        label: "Prototype plan",
-        text: "There are four parts to make: the clutch drill bit, the far-cortex button, the interference screw, and instructions for use. Each part gets early bench versions refined in build, test, measure, revise cycles, changing one parameter at a time against tolerances agreed before testing. For the drill we'll vary trip torque, feed rate, and operator. With the button it's contact area, thickness, and profile, and with the screw it's thread pitch, diameter, and length.",
+        label: "Preliminary analysis",
+        text: "Published CT data put the far-cortex hole a mean 9.4 mm, and at least 5.7 mm, from the PIN. A typical 4.2 mm freehand plunge would leave 1.5 mm at that minimum, and our ≤ 2 mm target leaves at least 3.7 mm. The clutch can't remove all the risk, though, since the button itself still deploys next to the nerve, so button length and profile became nerve-safety variables too.",
       },
       {
-        label: "Test plan",
-        text: "Drilling through synthetic bone measures plunge as the drilled depth minus the far-cortex depth (mean, standard deviation, and error rate). Button variants are loaded on the far cortex and compared through contact stress, σ = F/A, against the 310 N and 440 N targets. Screw variants are checked for tendon slip, gap, pullout load, insertion torque, and failure mode. The full construct then goes through 3,600 cycles at 50 N and 0.5 Hz (about two hours) before loading to failure.",
+        label: "Spring plan",
+        text: "Three questions, in order. Does the clutch stop at breakthrough across at least three foam densities and several approach angles? Showing a miss rate under 5% with 95% confidence takes at least 59 trials with no misses. Does a clutch-stopped hole still let the button pass and flip every time? And does the full construct survive 3,600 cycles at 50 N and still hold at least 310 N with a gap of 3 mm or less? If the clutch can't stop reliably, the fallback is dual unicortical buttons.",
       },
     ],
     specsIntro:
-      "Six rows from our design traceability matrix, with each target and how we plan to verify it. None of these are results yet, and the tunnel tolerance stays provisional until we choose the screw size and material.",
+      "Seven rows from our design traceability matrix, with each target and how we plan to verify it. None of these are results yet.",
     specsBasisLabel: "Planned verification",
     specs: [
       {
         need: "Controlled drilling",
-        target: "≤ 2 mm plunge past the far cortex (ideal ≤ 1 mm)",
-        basis: "Measure plunge in synthetic bone backed by ballistic gel",
+        target: "≤ 2 mm plunge past the far cortex, every trial (ideal ≤ 1 mm)",
+        basis: "Drill synthetic bone backed by ballistic gel; plunge = drilled depth minus far-cortex depth",
+      },
+      {
+        need: "Clutch reliability",
+        target: "≥ 95% correct stops and no missed stops across ≥ 3 foam densities",
+        basis: "Repeat drilling across densities and approach angles; record early and missed stops",
       },
       {
         need: "Fixation strength",
@@ -708,22 +724,22 @@ export const DESIGN = [
       {
         need: "Tendon position",
         target: "Tendon–bone gap ≤ 3 mm after cycling (ideal ≤ 2 mm)",
-        basis: "Measure the gap after cycling",
+        basis: "Measure the gap with markers or video",
       },
       {
-        need: "Clutch reliability",
-        target: "≥ 95% correct stops and no missed stops, across ≥ 3 foam densities",
-        basis: "Repeat drilling across densities; record early and missed stops",
+        need: "Bone removal",
+        target: "Near hole ≤ 8 mm and far hole ≤ 3.2 mm",
+        basis: "Measure the drilled holes",
       },
       {
-        need: "Tendon and screw fit",
-        target: "8.0 ± 0.2 mm near-cortex tunnel that fits the sized tendon and screw",
-        basis: "Measure the tunnel; test tendon seating and screw insertion",
+        need: "No thermal damage",
+        target: "Peak temperature < 47 °C, 1–2 mm from the tunnel wall (ideal < 44 °C)",
+        basis: "Measure temperature while drilling",
       },
       {
-        need: "Biocompatibility",
-        target: "Biological evaluation per ISO 10993-1 for tissue and bone contact",
-        basis: "Review materials and processes; define the evaluation needed",
+        need: "Cost",
+        target: "≤ $800 single-use kit, with the clutch as a reusable instrument",
+        basis: "Supplier quotes against the market price of competing kits",
       },
     ],
     contributions: [
@@ -736,20 +752,25 @@ export const DESIGN = [
       {
         value: "26 / 30",
         label: "Selected concept",
-        text: "The bicortical button with an interference screw and clutch drill scored 26 of a possible 30 in the weighted Pugh matrix, ahead of dual unicortical buttons (21) and dual bicortical buttons (15). It scored lower on dual fixation points, but highest on adaptability, speed, and ease of placement.",
+        text: "The far-cortex button with an interference screw and clutch drill scored 26 in the weighted decision matrix, ahead of dual unicortical buttons (21) and dual far-cortex buttons (15). It keeps the strongest published fixation and an existing 510(k) predicate.",
       },
       {
-        label: "What gets built",
-        text: "We're building four things. The clutch drill bit stops turning at far-cortex breakthrough to limit plunge toward the PIN. On the far side, the button has to pass through the tunnel, then seat fully and resist pull-through. The interference screw needs to hold the tendon without cutting through or slipping, and the instructions for use walk a surgeon through setup, drilling, and fixation, with warnings and contraindications.",
+        value: "≥ 3.7 mm",
+        label: "Nerve margin with the clutch",
+        text: "At the closest published hole-to-nerve distance, a 2 mm plunge limit leaves at least 3.7 mm to the PIN, against 1.5 mm after a typical freehand plunge.",
       },
       {
-        label: "Next",
-        text: "We already have the parts for the first bench builds: synthetic model radii, a 1.8 mm drill bit, a cortical button with sutures, and a suture anchor with its inserter. Each prototype will be tested against the targets above.",
+        label: "Design handoff",
+        text: "The concept is defined down to its four parts (the clutch drill bit, the far-cortex button, the interference screw, and the instructions for use), and its requirements and test methods are written. Nothing has been built or tested yet, so the central claim, that a clutch makes far-cortex drilling safer, is still a hypothesis.",
+      },
+      {
+        label: "What's still open",
+        text: "Whether the button is commercial or custom, the screw's material and size, how the surgeon confirms the button is seated (fluoroscopy today), and whether the clutch trips on lost axial load or on torque.",
       },
     ],
-    status: "Concept selected. Bench prototyping and testing are next.",
-    tools: ["Design controls", "FDA / ISO / ASTM standards", "Benchmarking", "Regulatory analysis", "Pugh matrix", "Test planning"],
-    figure: "biceps-concepts",
+    status: "Fall design handoff done. Bench prototyping and testing of the clutch drill start in the spring.",
+    tools: ["Design controls", "FDA / ISO / ASTM standards", "Benchmarking", "Regulatory analysis", "Decision matrix", "Test planning"],
+    figure: "biceps-construct",
     secondaryFigure: "biceps-prototype",
   },
   {

@@ -42,7 +42,7 @@ scripts/       Build step that writes per-route HTML and the sitemap
     `--p` custom property (0 → 1) from one shared rAF loop, and `src/styles/scenes.css` is written
     against it: the hero name parting, the Now band opening, section titles gliding in, figures
     drawing themselves, timeline rails filling, the About passage inking in word by word
-    (`ScrollWords.jsx`), the portrait warming to color, and the Selected work strip.
+    (`ScrollWords.jsx`), and the portrait warming to color.
   - Entrances play once when something first comes into view (`Reveal.jsx`, `SectionHead`).
   The opening screen (`Intro.jsx`, drawn by `src/lib/helix.js`) is a DNA double helix in text
   characters, turning while a pulse of light travels along it and leaning a little toward the mouse;
@@ -70,11 +70,11 @@ scripts/       Build step that writes per-route HTML and the sitemap
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.
-- Selected work (`src/sections/Featured.jsx`) is a strip of picture-led cards at the top of Projects.
-  On wide screens it pins and vertical scrolling moves it sideways; on phones it is a swipeable row.
-  Edit the `FEATURED` list there to change which projects appear or which figure leads.
+- Selected work (`src/sections/Featured.jsx`) is three numbered rows at the top of Projects, each
+  with its figure, a one-line pitch and a headline result. It scrolls normally. Edit the `PICKS`
+  list there to change which projects appear, the pitch, the stat, or which figure leads.
 - Page transitions (`src/lib/transition.js`, styles at the end of `motion.css`): opening a case
-  study from a project row, a Selected work card, a research plate or "Next case study", the
+  study from a project row, a Selected work row, a research plate or "Next case study", the
   project's title grows into the page heading and its catalog code moves into the breadcrumb, while
   the rest of the page dips to paper and the new one rises in; going back, the heading shrinks into
   its row. Browser back and forward do the same. Titles opt in with `data-morph="<slug>"` and codes
