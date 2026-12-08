@@ -284,6 +284,7 @@ export default function Projects() {
       <div className="wrap">
         <SectionHead
           id="projects-title"
+          n={2}
           aside={`${ALL.length} projects, ${caseStudies} with full case studies`}
           title="Projects"
           dek="Senior design, a wet lab study, modeling competitions, a teaching demo, and some things I built on my own. Click a row for a quick summary. Most of them also link to a longer write-up."

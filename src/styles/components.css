@@ -234,6 +234,31 @@ a:hover > .arrow--out { transform: translate(2px, -2px); }
   margin-left: -0.04em;
 }
 
+/* § 01 Research: the section's number, set like the catalog codes */
+.section-head__mark {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.9em;
+  margin-bottom: -0.2rem;
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+
+.section-head__mark span {
+  color: var(--accent);
+}
+
+.section-head--night .section-head__mark {
+  color: var(--night-ink-2);
+}
+
+.section-head--night .section-head__mark span {
+  color: var(--night-accent);
+}
+
 .section-head__aside {
   margin-top: 0.9rem;
   font-size: var(--fs-label);
@@ -596,7 +621,7 @@ a:hover > .arrow--out { transform: translate(2px, -2px); }
 }
 
 /* Between the full nav appearing and wide screens, make room for every link. */
-@media (min-width: 1081px) and (max-width: 1379px) {
+@media (min-width: 1081px) and (max-width: 1199px) {
   .wordmark__role {
     display: none;
   }

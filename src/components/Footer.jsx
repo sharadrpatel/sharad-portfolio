@@ -29,6 +29,7 @@ export default function Footer() {
           <li><a href={PROFILE.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
           <li><a href={PROFILE.github} target="_blank" rel="noopener">GitHub</a></li>
           <li><a href={PROFILE.cv} target="_blank" rel="noopener">CV</a></li>
+          <li><Link to="/#experience">Experience</Link></li>
           <li><Link to="/blog">{BLOG.name}</Link></li>
           <li className="site-footer__replay-item">
             <button type="button" className="site-footer__replay" onClick={replayIntro}>

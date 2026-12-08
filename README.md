@@ -52,9 +52,12 @@ scripts/       Build step that writes per-route HTML and the sitemap
   on phones that allow it, tilting the phone leans the molecule. The footer's "Replay intro" plays it
   again. The same renderer draws the thin helix dividers between homepage sections
   (`HelixRule.jsx`), which turn as you scroll, and the link-preview image (`public/og.png`); the tab
-  icon (`public/favicon.svg`) is a dot-matrix helix in the same style. It waits for a click: "Enter" unzips the helix from the middle outward with a
+  icon (`public/favicon.svg`) is a dot-matrix helix in the same style. The helix waits for its mono
+  font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" first slows the
+  turning to a near stop, then unzips the helix from the middle outward with a
   glowing fork (clicking the molecule starts the fork where you clicked), then the two halves of
-  the dark screen part along the seam, each carrying a strand away, and the site rises in between. It
+  the dark screen part along the seam, each carrying a strand away, and the site rises in between.
+  The name in the caption grows into the homepage heading as the halves part. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
   (`Ticker.jsx`) speeds up and turns around with the scroll.
@@ -83,7 +86,12 @@ scripts/       Build step that writes per-route HTML and the sitemap
   correctly. `public/og.png` is the preview image. If the primary domain changes, update `SITE_URL`
   there and the URLs in `index.html` and `public/robots.txt`.
 - Figure plots in `public/images/` are lossless WebP. New plots can be added as PNG or WebP; set the
-  path and pixel size in `src/components/figures.jsx`.
+  path and pixel size in `src/components/figures.jsx`. Exported plots and drawings sit on one light
+  mat in both themes at a capped height; photos (`photo: true`) run edge to edge. Every case-study
+  figure is captioned "Fig. N — …".
+- The nav bar holds five links (Research, Projects, Publications, About, Contact). The phone menu
+  lists every section; Experience and Cross Sections are also linked from the footer. Homepage
+  section heads are numbered (§ 01 … § 06) in the same mono style as the catalog codes.
 - `public/CV.pdf` is the downloadable CV and the factual source for site content.
 
 ## Writing a blog post

@@ -46,6 +46,7 @@ export default function Publications() {
       <div className="wrap">
         <SectionHead
           id="publications-title"
+          n={3}
           aside={`${PUBLICATIONS.length} in total, ${firstAuthor} as first author`}
           title="Publications"
           dek="Mostly posters and talks. About half come out of the surgical simulation team, and the rest are on pediatric MRI, anesthesia monitoring, and AI model collapse."

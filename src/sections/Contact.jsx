@@ -58,6 +58,7 @@ export default function Contact() {
       <div className="wrap">
         <SectionHead
           id="contact-title"
+          n={6}
           aside={PROFILE.location}
           title="Contact"
           dek="Email is the best way to reach me."

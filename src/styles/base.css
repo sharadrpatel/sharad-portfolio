@@ -37,6 +37,10 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--nav-h) + 1.5rem);
+  /* the scrollbar and native controls take the page's own ink and accent */
+  scrollbar-color: var(--rule-strong) transparent;
+  accent-color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -114,8 +118,26 @@ strong {
   font-weight: 600;
 }
 
-p {
+p,
+li,
+dd,
+figcaption {
   text-wrap: pretty;
+}
+
+/* Quotation marks and the opening of a quoted paragraph hang into the margin
+   so the text edge stays straight (Safari; ignored elsewhere). */
+.read,
+.dek,
+blockquote {
+  hanging-punctuation: first allow-end last;
+}
+
+/* Dates, counts and table figures line up in columns */
+time,
+table,
+.tnum {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ── Type roles ─────────────────────────────────────────────────────────── */

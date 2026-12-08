@@ -15,7 +15,7 @@ export default function About() {
   return (
     <section id="about" className="section about-section" aria-labelledby="about-title">
       <div className="wrap">
-        <SectionHead id="about-title" title="About" />
+        <SectionHead id="about-title" n={5} title="About" />
 
         <div className="about">
           <div className="about__portrait">

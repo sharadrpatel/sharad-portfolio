@@ -26,6 +26,10 @@ import { PROFILE } from "../data/profile.js";
 // is inert, so keyboard and screen reader users meet only the button.
 
 const OPEN_MS = 1600;
+// After Enter, the molecule eases almost to a stop for a beat before the fork
+// starts, so the opening reads as deliberate rather than a spin-up.
+const SETTLE_MS = 240;
+const SETTLE_SPEED = 0.12;
 // The canvas can't read CSS variables directly, so take them from the gate
 const readColors = (el) => {
   const cs = getComputedStyle(el);
@@ -134,7 +138,7 @@ function Helix({ opening, start, onDone, onPick }) {
       const dt = Math.min(64, now - last) / 1000;
       last = now;
       let zip = 0;
-      let boost = 0;
+      let speed = 1;
       // Lean toward the cursor: the end nearest it comes forward, the
       // molecule turns a little about its axis, and it drifts a few px.
       const along = helix.vertical ? aim.y : aim.x;
@@ -170,9 +174,11 @@ function Helix({ opening, start, onDone, onPick }) {
           origin = p ? helix.axisAt(p.x - look.x, p.y - look.y) : 0;
           originPx = helix.axisPx(origin) + (helix.vertical ? look.y : look.x);
         }
-        const u = clamp01((now - openedAt.current) / OPEN_MS);
-        // The molecule spins up as the fork runs, then settles
-        boost = Math.sin(clamp01(u / (ZIP_END * 1.3)) * Math.PI) * 2.4;
+        const since = now - openedAt.current;
+        const u = clamp01((since - SETTLE_MS) / OPEN_MS);
+        // Slow to a near stop over the settle, then turn gently as it opens
+        const calm = easeInOut(clamp01(since / SETTLE_MS));
+        speed = 1 - (1 - SETTLE_SPEED) * calm + u * 0.25;
         zip = easeInOut(clamp01(u / ZIP_END));
         const part = easeInOut(clamp01((u - PART_START) / (1 - PART_START)));
         // The seam is ruled behind the fork, as far as it has run each
@@ -206,7 +212,7 @@ function Helix({ opening, start, onDone, onPick }) {
           return;
         }
       }
-      clock += dt * (1 + boost);
+      clock += dt * speed;
       // The pulse sweeps back and forth, easing at each end
       const pulse = helix.half * 0.9 * Math.sin(clock * 0.42);
       helix.draw(clock, pulse, zip, look, origin, melt);
@@ -221,11 +227,24 @@ function Helix({ opening, start, onDone, onPick }) {
       timer = setTimeout(layout, 120);
     };
     window.addEventListener("resize", onResize);
-    // Once the mono font arrives, measure again so the grid matches it
+    // The molecule is held back until its typeface is in, so the first frame
+    // isn't drawn in a stand-in font that then jumps. (A slow font gives up
+    // after a moment and the stand-in is used.)
+    let ready = false;
+    const show = () => {
+      if (ready) return;
+      ready = true;
+      layout();
+      el.classList.add("is-ready");
+    };
+    const fontWait = setTimeout(show, 1500);
+    (document.fonts ? document.fonts.load('400 11px "DM Mono"', "@") : Promise.resolve()).then(show, show);
+    // Once every font is in, measure again so the grid matches
     document.fonts?.ready.then(layout);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
+      clearTimeout(fontWait);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerout", onLeave);
@@ -248,6 +267,65 @@ function Helix({ opening, start, onDone, onPick }) {
       <span className="helix__seam helix__seam--b" />
     </div>
   );
+}
+
+function landName(gate) {
+  const hero = document.querySelector(".hero__name");
+  const from = gate?.querySelector(".gate__name");
+  if (!hero || !from || !hero.getClientRects().length) return undefined;
+  const box = hero.getBoundingClientRect();
+  // The words themselves (the heading's box runs the full measure)
+  const lines = [...hero.querySelectorAll(".hero__name-line")].map((l) => l.getBoundingClientRect());
+  if (!lines.length) return undefined;
+  const text = {
+    left: Math.min(...lines.map((r) => r.left)),
+    right: Math.max(...lines.map((r) => r.right)),
+    top: Math.min(...lines.map((r) => r.top)),
+    bottom: Math.max(...lines.map((r) => r.bottom)),
+  };
+  const cx = (text.left + text.right) / 2;
+  const cy = (text.top + text.bottom) / 2;
+  const cap = from.getBoundingClientRect();
+  // Start at the caption's size: its line height against the heading's
+  const s = (cap.height * 0.9) / (text.bottom - text.top);
+  const tx = cap.left + cap.width / 2 - cx;
+  const ty = cap.top + cap.height / 2 - cy;
+
+  const copy = hero.cloneNode(true);
+  copy.removeAttribute("id");
+  copy.setAttribute("aria-hidden", "true");
+  copy.querySelectorAll(".mask-in").forEach((el) => el.classList.remove("mask-in"));
+  copy.classList.add("gate__flight");
+  Object.assign(copy.style, {
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    color: getComputedStyle(hero).color,
+    transformOrigin: `${cx - box.left}px ${cy - box.top}px`,
+  });
+  gate.appendChild(copy);
+
+  // The real heading waits under the copy, and skips its own entrance
+  hero.classList.add("is-landed");
+  hero.style.visibility = "hidden";
+
+  const total = SETTLE_MS + OPEN_MS - 40;
+  const small = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  const flight = copy.animate(
+    [
+      { transform: small, opacity: 0 },
+      { transform: small, opacity: 1, offset: 0.12 },
+      // rising with the halves as they part
+      { transform: small, opacity: 1, offset: (SETTLE_MS + PART_START * OPEN_MS) / total, easing: "cubic-bezier(0.65, 0, 0.25, 1)" },
+      { transform: "none", opacity: 1 },
+    ],
+    { duration: total, fill: "both" }
+  );
+  return () => {
+    flight.cancel();
+    copy.remove();
+    hero.style.visibility = "";
+  };
 }
 
 export default function Intro() {
@@ -332,6 +410,15 @@ export default function Intro() {
     };
   }, [active, phase]);
 
+  // As it opens, the caption's name becomes the homepage's: a copy of the
+  // big heading appears in the caption's place at the caption's size, waits
+  // while the fork runs, then rises and grows into the heading as the halves
+  // part. The real heading stays hidden until the copy lands on it.
+  useLayoutEffect(() => {
+    if (phase !== "opening") return;
+    return landName(dialog.current);
+  }, [phase]);
+
   // The footer's replay mark: back to the top of the homepage, and play it
   useEffect(() => {
     const replay = () => {
@@ -363,7 +450,8 @@ export default function Intro() {
       <div className="gate__controls">
         {/* The dialog's label already says this, so it's not read twice */}
         <p className="gate__caption" aria-hidden="true">
-          {PROFILE.name} <span className="gate__dot">·</span> Biomedical Engineering
+          <span className="gate__name">{PROFILE.name}</span> <span className="gate__dot">·</span> Biomedical
+          Engineering
         </p>
         <button type="button" className="gate__button" onClick={() => open()}>
           Enter
