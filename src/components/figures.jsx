@@ -531,6 +531,12 @@ export const FIGURES = {
     caption:
       "A Hill-type muscle–tendon unit. The three highlighted parameters come from ultrasound, and they're the ones I tested in the sensitivity analysis.",
   },
+  "isr-model": {
+    img: { src: "/images/isr-model.webp", width: 878, height: 326 },
+    alt: "Flow diagram. On the left, a new stent-push module: inputs (stent and artery size, stent stiffness, blood pressure) feed wall stress, which feeds a push signal from 0 to 1. On the right, the original Escuer wall-healing model: starting injury, growth signals, collagen breakdown, cell switch, tissue building, and tissue growth. Pathway A, the push as extra injury, is marked rejected; pathway B, the push into the cell switch, is adopted.",
+    caption:
+      "How the model fits together. The published wall-healing model is on the right, with the parts we adapted in thick boxes, and our new stent-push module is on the left. We kept pathway B, where the push signal feeds the switch that turns smooth muscle cells to the growth mode, and rejected pathway A, which treated it as extra injury. From our final white paper.",
+  },
   "isr-sizing-map": {
     img: { src: "/images/isr-sizing-map.webp", width: 1107, height: 704 },
     alt: "Heatmap of extra neointimal area at 6 months against oversizing ratio from 1.0 to 1.9 and stent outward-force stiffness from 40 to 320 kPa. A white safe zone at the lower left has no stimulus. A solid curve marks where the stimulus starts at 120/80 mmHg and a dashed curve, further left, where it starts at 160/100. The Li control pigs sit near the solid curve and the oversized pigs well inside the blue region. A dotted line marks the 1.4 guideline.",
@@ -686,11 +692,11 @@ export const FIGURES = {
     alt: "Multiview engineering drawing of the left upper frame with an overall height of 926.89 mm, 172.1 degree bends, a 19 mm tube diameter, and 10 mm pin holes toleranced at plus or minus 0.01 mm.",
     caption: "Multiview drawing of the left upper frame, one of the drawings in the report. Pin holes are held to ±0.01 mm.",
   },
-  "biceps-concepts": {
-    img: { src: "/images/biceps-concepts.webp", width: 1670, height: 941 },
-    alt: "Three illustrations of the proximal radius with a torn biceps tendon brought in from the left. Concept 1 holds the tendon with two buttons inside the near cortex. Concept 2, the selected one, seats the tendon in a tunnel with an interference screw and ties it to a button on the far cortex, drilled with a clutch drill that stops turning at breakthrough. Concept 3 uses two buttons outside the far cortex, also drilled with the clutch.",
+  "biceps-construct": {
+    img: { src: "/images/biceps-construct.webp", width: 2048, height: 1032 },
+    alt: "Two-panel schematic. Panel A is an axial cross-section of the radius at the tuberosity: the whipstitched biceps tendon enters from the left into an 8 mm near-cortex socket, where an interference screw locks it; sutures run across the medullary canal through a 3.2 mm far hole to a button seated on the dorsal cortex. The posterior interosseous nerve sits just beyond, with the plunge zone marked at a 2 mm target. Panel B shows the clutch drill bit in three states: engaged and turning while the tip is loaded against bone, the axial load dropping at breakthrough, and the clutch open with the bit stopped, plunge at most 2 mm.",
     caption:
-      "We compared dual unicortical buttons, a bicortical button with an interference screw, and dual bicortical buttons. Concepts 2 and 3 use a clutch drill bit that stops turning when it breaks through the far cortex. Concept illustrations from our final presentation, not to scale.",
+      "The selected design. (A) The repair in cross-section: the tendon is held in the near-cortex socket by an interference screw and tied to a button on the far cortex, near the posterior interosseous nerve. (B) The clutch drill bit turns only while its tip is pressed against bone, and stops when it breaks through. From our fall design report. Schematic, not to scale; the mechanism is a concept, not a built design.",
   },
   "biceps-prototype": {
     img: { src: "/images/biceps-prototype.webp", width: 1400, height: 1050 },
