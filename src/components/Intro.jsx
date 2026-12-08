@@ -26,10 +26,10 @@ import { PROFILE } from "../data/profile.js";
 // skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
-const OPEN_MS = 2600;
+const OPEN_MS = 1500;
 // After Enter, the molecule eases almost to a stop for a beat before the fork
 // starts, so the opening reads as deliberate rather than a spin-up.
-const SETTLE_MS = 240;
+const SETTLE_MS = 140;
 const SETTLE_SPEED = 0.12;
 // The canvas can't read CSS variables directly, so take them from the gate
 const readColors = (el) => {
@@ -47,17 +47,17 @@ const span01 = (t, [a, b]) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
 // Timeline, as shares of OPEN_MS. The fork runs over the first part. The
-// camera starts moving in almost at once, gently, and speeds up as it goes
-// through the opened molecule (to `scale` times nearer, easing in, so it
-// keeps accelerating past the strands); the molecule fades as it rushes
+// camera starts in while the fork is still running and gathers speed fast,
+// punching through the opened molecule (to `scale` times nearer, easing in
+// by `power`, so it keeps accelerating past the strands); the molecule fades as it rushes
 // past, the dark field dissolves, and the site, drawn a touch large, settles
 // to its size behind it. The page's own entrance (the name rising) starts
 // as the field begins to clear.
-const ZIP_END = 0.42;
-const DIVE = { from: 0.04, to: 0.92, scale: 9 };
-const FADE = { helix: [0.58, 0.9], field: [0.48, 0.98] };
-const ARRIVE = 0.045; // how much larger the site starts
-const RELEASE = 0.52;
+const ZIP_END = 0.34;
+const DIVE = { from: 0.14, to: 0.8, scale: 30, power: 2.2 };
+const FADE = { helix: [0.46, 0.76], field: [0.4, 0.82] };
+const ARRIVE = 0.06; // how much larger the site starts
+const RELEASE = 0.38;
 
 // How far the molecule leans toward the cursor: yaw and spin in radians,
 // shift in px. The lean eases in and out rather than following exactly.
@@ -267,14 +267,14 @@ function Helix({ opening, start, onDone, onPick, wound }) {
         // The camera: toward the point where the fork started, on the axis
         // between the strands, accelerating all the way (an ease-in on the
         // log of the scale, so each moment it closes the same share faster)
-        const scale = Math.exp(Math.log(DIVE.scale) * dive * dive * dive);
+        const scale = Math.exp(Math.log(DIVE.scale) * Math.pow(dive, DIVE.power));
         const ox = helix.vertical ? split : originPx;
         const oy = helix.vertical ? originPx : split;
         el.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
         el.style.transform = `scale(${scale.toFixed(4)})`;
         const gone = easeInOut(span01(u, FADE.helix));
         el.style.opacity = (1 - gone).toFixed(3);
-        if (soft) el.style.filter = scale > 1.4 ? `blur(${Math.min(6, (scale - 1.4) * 0.9).toFixed(2)}px)` : "";
+        if (soft) el.style.filter = scale > 1.4 ? `blur(${Math.min(10, (scale - 1.4) * 0.8).toFixed(2)}px)` : "";
         // The field dissolves and the site settles to its size behind it
         const clear = easeInOut(span01(u, FADE.field));
         gate.style.setProperty("--field", (1 - clear).toFixed(3));

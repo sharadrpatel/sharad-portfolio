@@ -55,8 +55,8 @@ scripts/       Build step that writes per-route HTML and the sitemap
   icon (`public/favicon.svg`) is a dot-matrix helix in the same style. The helix waits for its mono
   font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" first slows the
   turning to a near stop, then unzips the helix from the middle outward with a
-  glowing fork (clicking the molecule starts the fork where you clicked), then the camera moves in,
-  slowly and then faster, through the gap between the parted strands so they sweep out past the
+  glowing fork (clicking the molecule starts the fork where you clicked), then the camera punches in,
+  quickly gathering speed, through the gap between the parted strands so they sweep out past the
   edges, while the dark field dissolves and the site settles in behind it (timings in `DIVE` and
   `FADE` at the top of `Intro.jsx`).
   The middle of the molecule is a real reading frame: eleven codons for S H A R A D P A T E L, every
