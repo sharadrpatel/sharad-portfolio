@@ -322,6 +322,12 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
           const ps = (k / n) * TAU;
           const ny = Math.cos(ps);
           const nz = Math.sin(ps);
+          // The far half of the ring can be skipped: each far point has a
+          // twin on the near half at the same height (the ring is
+          // symmetric), which lands in the same cell and is always nearer,
+          // so the far one could never show. Saves a third of the work in
+          // the strip, which is redrawn on every scrolled frame.
+          if (strip && nz < -1e-6) continue;
           splat(u, cy + tube * ny + dv, cz + tube * nz, 0, ny, nz, heat, dim);
         }
       }

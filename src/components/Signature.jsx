@@ -31,7 +31,9 @@ export default function Signature() {
     const ctx = cvs.getContext("2d");
     ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
     ctx.clearRect(0, 0, s.w, s.h);
-    ctx.fillStyle = getComputedStyle(cvs).color;
+    // the ink is read once per theme (in build and on a theme flip), not per
+    // frame: reading a style mid-scroll would lay the page out again
+    ctx.fillStyle = s.color;
     for (const q of s.pts) {
       const k = ease(Math.max(0, Math.min(1, (p - q.d) / 0.55)));
       const x = q.sx + (q.tx - q.sx) * k;
@@ -90,7 +92,7 @@ export default function Signature() {
           }
         }
       }
-      state.current = { pts, w, h, dpr, size: step * 0.5, p: state.current.p };
+      state.current = { pts, w, h, dpr, size: step * 0.5, p: state.current.p, color: cs.color };
       paint(prefersReducedMotion() ? 1 : state.current.p);
     };
 
@@ -103,7 +105,10 @@ export default function Signature() {
     };
     window.addEventListener("resize", onResize);
     // Repaint in the new ink when the theme flips.
-    const mo = new MutationObserver(() => paint(state.current.p));
+    const mo = new MutationObserver(() => {
+      if (canvas.current) state.current.color = getComputedStyle(canvas.current).color;
+      paint(state.current.p);
+    });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
       window.removeEventListener("resize", onResize);

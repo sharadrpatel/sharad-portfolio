@@ -3,6 +3,12 @@
 // rewinds when you scroll back. One shared rAF loop does all the measuring,
 // and elements far from the viewport are skipped.
 //
+// Everything else that follows the scroll (the nav, the helix dividers, the
+// portrait's drift) joins the same loop with onScrollFrame, which runs every
+// job's read before any job's write. Reading a position after a style write
+// makes the browser lay out the page again on the spot, so interleaving the
+// two costs a layout per element on every scrolled frame.
+//
 // CSS treats a missing --p as the finished state, e.g. var(--p, 1): under
 // reduced motion nothing registers and every scene simply rests.
 import { useEffect, useRef } from "react";
@@ -35,21 +41,31 @@ const MODES = {
 };
 
 const items = new Set();
+const jobs = new Set();
 let frame = 0;
 let listening = false;
+const changed = [];
 
 function measure() {
   frame = 0;
   const vh = window.innerHeight;
+  // Reads: every position this frame needs, before anything is written
+  changed.length = 0;
   for (const it of items) {
     const r = it.el.getBoundingClientRect();
     if (r.bottom < -vh || r.top > vh * 2) continue; // far away: leave as is
     const p = MODES[it.mode](r, vh, it.opts);
     if (Math.abs(p - it.last) < 0.0005) continue;
     it.last = p;
-    it.el.style.setProperty("--p", p.toFixed(4));
-    it.opts.onProgress?.(p);
+    changed.push(it);
   }
+  for (const job of jobs) job.read?.(vh);
+  // Writes
+  for (const it of changed) {
+    it.el.style.setProperty("--p", it.last.toFixed(4));
+    it.opts.onProgress?.(it.last);
+  }
+  for (const job of jobs) job.write?.();
 }
 
 function schedule() {
@@ -62,6 +78,19 @@ function listen() {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
 }
+
+// Join the shared scroll loop: `read` (given the viewport height) may measure
+// the page, `write` may change it. Both run on each frame the page scrolls or
+// resizes, and once straight away. Returns a function that leaves the loop.
+export function onScrollFrame(job) {
+  jobs.add(job);
+  listen();
+  schedule();
+  return () => jobs.delete(job);
+}
+
+// Ask for a frame of the shared loop without a scroll (an animation of one's own)
+export const requestScrollFrame = () => schedule();
 
 export function useScrub(mode = "enter", opts = {}) {
   const ref = useRef(null);

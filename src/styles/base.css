@@ -6,25 +6,11 @@
   box-sizing: border-box;
 }
 
-/* Smooth scrolling: Lenis drives wheel scrolling (src/lib/scrolling.js);
-   without it (touch, or before it starts), anchor jumps still glide natively. */
+/* Scrolling is the browser's own (src/lib/scrolling.js); in-page links glide. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.lenis) {
+  html {
     scroll-behavior: smooth;
   }
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
 }
 
 /* While the intro or the mobile menu owns the screen (src/lib/scrolling.js) */

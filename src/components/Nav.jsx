@@ -5,6 +5,7 @@ import { BLOG } from "../data/blog.js";
 import { Arrow } from "./ui.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { holdScroll, releaseScroll } from "../lib/scrolling.js";
+import { onScrollFrame } from "../lib/scroll.js";
 
 // The bar carries the five main stops; the menu on small screens lists
 // everything. Experience is reached by reading down the page (and from About),
@@ -65,28 +66,25 @@ export default function Nav({ path, section }) {
 
   const progressRef = useRef(null);
   useEffect(() => {
-    let frame = 0;
     let lastY = window.scrollY;
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      setScrolled(y > 8);
-      if (Math.abs(y - lastY) > 6) {
-        setTucked(y > 320 && y > lastY);
-        lastY = y;
-      }
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-    };
+    let y = lastY;
+    let max = 0;
+    // On the shared scroll loop (src/lib/scroll.js), so its reads land with
+    // everyone else's before anything on the page is written
+    return onScrollFrame({
+      read(vh) {
+        y = window.scrollY;
+        max = document.documentElement.scrollHeight - vh;
+      },
+      write() {
+        setScrolled(y > 8);
+        if (Math.abs(y - lastY) > 6) {
+          setTucked(y > 320 && y > lastY);
+          lastY = y;
+        }
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      },
+    });
   }, [path]);
 
   useEffect(() => setOpen(false), [path]);
