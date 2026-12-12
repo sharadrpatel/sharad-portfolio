@@ -82,8 +82,10 @@ scripts/       Build step that writes per-route HTML and the sitemap
   pages instantly.
 - The 404 page (`src/pages/NotFound.jsx`) draws a band of the helix melted open in the middle, with
   one mismatched base pair in the accent colour (T across from G, where a C belongs).
-- Smooth scrolling: `src/lib/scrolling.js` runs Lenis for wheel and trackpad scrolling (touch stays
-  native). The router's in-page links glide through it.
+- Scrolling is the browser's own; `src/lib/scrolling.js` only glides in-page links and holds the page
+  still under the intro and the mobile menu. Everything that follows the scroll (scenes, the nav, the
+  helix dividers) runs in one loop in `src/lib/scroll.js` (`useScrub`, `onScrollFrame`) that does all
+  its reads before any writes. Add new scroll effects there rather than with a scroll listener.
 - Numbers are rendered as their real values. `CountUp.jsx` only plays on a figure arriving from below
   the fold, and never leaves a placeholder on the page.
 - Themes: white (default) and black. Dark values live under `:root[data-theme="dark"]` in

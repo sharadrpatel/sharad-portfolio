@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createHelix } from "../lib/helix.js";
 import { prefersReducedMotion } from "../lib/motion.js";
+import { onScrollFrame, requestScrollFrame } from "../lib/scroll.js";
 
 // A thin band of the opening screen's double helix, used as a divider
 // between homepage sections. It doesn't animate on its own: scrolling turns
@@ -35,6 +36,12 @@ export default function HelixRule() {
     const melt = { u: 0, amount: 0, show: 0.3 };
     const hover = { on: false, u: 0 };
     let last = 0;
+    // How far this band has travelled up the screen, in px. Measured in the
+    // shared scroll loop's read phase while scrolling (see src/lib/scroll.js).
+    let travel = 0;
+    const measure = () => {
+      travel = still ? 0 : window.innerHeight - el.getBoundingClientRect().top;
+    };
 
     const paint = (now = performance.now()) => {
       frame = 0;
@@ -43,8 +50,6 @@ export default function HelixRule() {
       if (hover.on && melt.amount < 0.02) melt.u = hover.u;
       melt.u += (hover.u - melt.u) * Math.min(1, dt * 7);
       melt.amount += ((hover.on ? OPEN : 0) - melt.amount) * Math.min(1, dt * (hover.on ? 5 : 3));
-      // How far this band has travelled up the screen, in px
-      const travel = still ? 0 : window.innerHeight - el.getBoundingClientRect().top;
       const span = 2 * helix.half;
       const pulse = ((((travel * 0.03) % span) + span) % span) - helix.half;
       // Turned square to the viewer, so the band reads evenly end to end
@@ -53,9 +58,36 @@ export default function HelixRule() {
       if (Math.abs((hover.on ? OPEN : 0) - melt.amount) > 0.005) request();
       else last = 0;
     };
+    // the bubble's own frames, while the page is still
     const request = () => {
-      if (visible && !frame) frame = requestAnimationFrame(paint);
+      if (visible && !frame)
+        frame = requestAnimationFrame((now) => {
+          measure();
+          paint(now);
+        });
     };
+    // Scrolling turns the band: drawn from the shared loop, only while it is
+    // on screen and has actually moved, and at most about 30 times a second.
+    // Its characters change a cell at a time, so faster doesn't read as
+    // smoother, and each drawing is a few ms of work.
+    let drawnAt = NaN;
+    let drawnTime = 0;
+    const leave = still
+      ? () => {}
+      : onScrollFrame({
+          read() {
+            if (visible) measure();
+          },
+          write() {
+            if (!visible || frame || travel === drawnAt) return;
+            const now = performance.now();
+            // too soon: come back next frame, so where the scroll stops is drawn
+            if (now - drawnTime < 30) return requestScrollFrame();
+            drawnAt = travel;
+            drawnTime = now;
+            paint(now);
+          },
+        });
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       request();
@@ -63,10 +95,12 @@ export default function HelixRule() {
     seen.observe(el);
     const onResize = () => {
       helix.resize();
+      measure();
       paint();
     };
     const themeWatch = new MutationObserver(() => {
       helix.setColors(readColors(el));
+      measure();
       paint();
     });
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -82,18 +116,18 @@ export default function HelixRule() {
       request();
     };
     if (!still) {
-      window.addEventListener("scroll", request, { passive: true });
       el.addEventListener("pointermove", onMove);
       el.addEventListener("pointerleave", onLeave);
     }
     window.addEventListener("resize", onResize);
     document.fonts?.ready.then(onResize);
+    measure();
     paint();
     return () => {
       cancelAnimationFrame(frame);
+      leave();
       seen.disconnect();
       themeWatch.disconnect();
-      window.removeEventListener("scroll", request);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("resize", onResize);

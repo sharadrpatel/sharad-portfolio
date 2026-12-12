@@ -1,5 +1,6 @@
 // Small motion helpers. Everything here backs off under prefers-reduced-motion.
 import { useEffect, useRef, useState } from "react";
+import { onScrollFrame } from "./scroll.js";
 
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -48,25 +49,16 @@ export function useParallax(factor = 0.08) {
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const r = el.parentElement.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
-      const offset = r.top + r.height / 2 - window.innerHeight / 2;
-      el.style.transform = `translate3d(0, ${(-offset * factor).toFixed(1)}px, 0)`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    let offset = null;
+    return onScrollFrame({
+      read(vh) {
+        const r = el.parentElement.getBoundingClientRect();
+        offset = r.bottom < -200 || r.top > vh + 200 ? null : r.top + r.height / 2 - vh / 2;
+      },
+      write() {
+        if (offset !== null) el.style.transform = `translate3d(0, ${(-offset * factor).toFixed(1)}px, 0)`;
+      },
+    });
   }, [factor]);
   return ref;
 }
