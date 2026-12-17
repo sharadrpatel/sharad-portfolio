@@ -561,8 +561,10 @@ export const SCUDEM_FEATURE = {
   secondaryFigure: ["scudem-kl", "ouroboros-volume", "ouroboros-estimator", "scudem-task-space"],
 };
 
-// SCUDEM XI 2026, Problem B. Sources: the team's slides (public/papers/) and
-// our written guide to the model. Every result below comes from simulation.
+// SCUDEM XI 2026, Problem B (Outstanding award, given to 12 of the 71 teams,
+// as reported by the team in Dec 2026). Sources: the team's slides
+// (public/papers/) and our written guide to the model. Every result below
+// comes from simulation.
 export const CANOPY_FEATURE = {
   slug: "canopy-foraging",
   index: "M.07",
@@ -574,10 +576,11 @@ export const CANOPY_FEATURE = {
   org: "University of Florida team",
   period: "2026",
   role: "Team member, with Yansheng Luo and Pranav Kulkarni",
+  badge: "Outstanding award",
   question:
     "When two animals forage together and can call to each other, what matters most: how far apart they are, whether they talk, how much they say, or whether it's true?",
   summary:
-    "For Problem B of SCUDEM XI, our team built CANOPY, a simulation of two spider monkeys foraging in a forest of fruiting trees. Each monkey runs on differential equations for its gut, energy, memory, and movement. It calls to its partner with a set level of detail and honesty, and it checks every tip it follows. We ran ten experiments on the model and then reduced it to three ODEs to check that it behaves the way we think it does. The main result was that where the two monkeys are matters a lot more than what they say to each other.",
+    "For Problem B of SCUDEM XI, our team built CANOPY, a simulation of two spider monkeys foraging in a forest of fruiting trees. Each monkey runs on differential equations for its gut, energy, memory, and movement. It calls to its partner with a set level of detail and honesty, and it checks every tip it follows. We ran ten experiments on the model and then reduced it to three ODEs to check that it behaves the way we think it does. The main result was that where the two monkeys are matters a lot more than what they say to each other. CANOPY received an Outstanding award, the competition's highest level, given to 12 of the 71 teams that entered.",
   problem:
     "The prompt asked us to model two animals that search for food together and can communicate. We had to vary how much they talk, how much detail a call carries, and how accurate it is, including deliberate lies, then rank those factors and say how they trade off, for example distance against accuracy. Talking also has a cost, since a call can bring your partner to a tree you'd rather keep, which gives the caller a reason to lie or stay quiet, and spreading out covers more forest but makes calls harder to hear. We tied the model to a 2026 study of spider monkeys at Punta Laguna, Mexico (Ramos-Fernandez et al., *npj Complexity*), which found that a pair shares information best when their core ranges overlap by about a third.",
   approach: [
@@ -612,6 +615,11 @@ export const CANOPY_FEATURE = {
     "Co-authored the presentation",
   ],
   outcomes: [
+    {
+      value: "Outstanding",
+      label: "SCUDEM XI 2026",
+      text: "The highest award level, given to 12 of the 71 teams that entered.",
+    },
     {
       value: "+3%",
       label: "What talking adds",
