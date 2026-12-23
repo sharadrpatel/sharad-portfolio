@@ -39,7 +39,6 @@ function Rail({ children }) {
 }
 
 export default function Publications() {
-  const firstAuthor = PUBLICATIONS.filter((p) => p.authors[0] === SELF).length;
   const years = [...new Set(PUBLICATIONS.map((p) => p.date.slice(0, 4)))];
   return (
     <section id="publications" className="section" aria-labelledby="publications-title">
@@ -47,7 +46,6 @@ export default function Publications() {
         <SectionHead
           id="publications-title"
           n={3}
-          aside={`${PUBLICATIONS.length} in total, ${firstAuthor} as first author`}
           title="Publications"
           dek="Mostly posters and talks. About half come out of the surgical simulation team, and the rest are on pediatric MRI, anesthesia monitoring, and AI model collapse."
         />

@@ -89,9 +89,6 @@ export function onScrollFrame(job) {
   return () => jobs.delete(job);
 }
 
-// Ask for a frame of the shared loop without a scroll (an animation of one's own)
-export const requestScrollFrame = () => schedule();
-
 export function useScrub(mode = "enter", opts = {}) {
   const ref = useRef(null);
   const optsRef = useRef(opts);

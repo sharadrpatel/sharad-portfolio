@@ -1,6 +1,5 @@
-import { EDUCATION, INTERESTS, TOOLKIT } from "../data/profile.js";
+import { INTERESTS } from "../data/profile.js";
 import { SectionHead } from "../components/ui.jsx";
-import Reveal from "../components/Reveal.jsx";
 import ScrollWords from "../components/ScrollWords.jsx";
 import { useParallax } from "../lib/motion.js";
 import { useScrub } from "../lib/scroll.js";
@@ -44,51 +43,16 @@ export default function About() {
               <p>Long term, I'd like a career that mixes clinical medicine with computational research.</p>
             </div>
 
-            <dl className="about__lists">
-              <div>
-                <dt className="label">Research interests</dt>
-                <dd>
-                  <ul>
-                    {INTERESTS.map((i) => (
-                      <li key={i}>{i}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-              <div>
-                <dt className="label">Selected coursework</dt>
-                <dd>
-                  <ul className="about__courses">
-                    {EDUCATION.coursework.map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            </dl>
+            <div className="about__interests">
+              <h3 className="label">Research interests</h3>
+              <ul>
+                {INTERESTS.map((i) => (
+                  <li key={i}>{i}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
-
-        <Reveal as="section" className="toolkit has-st" aria-labelledby="toolkit-title">
-          <div className="toolkit__head">
-            <h3 id="toolkit-title" className="h3">Toolkit</h3>
-            <p className="toolkit__note">What I use for the work above.</p>
-          </div>
-          <dl className="toolkit__grid">
-            {TOOLKIT.map((g, i) => (
-              <div key={g.group} className="st" style={{ "--si": i }}>
-                <dt>{g.group}</dt>
-                <dd>
-                  <ul>
-                    {g.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
       </div>
     </section>
   );

@@ -1,7 +1,5 @@
 // Research studies, design work, and the featured modeling project.
 //
-// tier: "featured"  → large row on the homepage (with figure)
-//       "secondary" → compact row on the homepage
 // caseStudy: true   → gets a dedicated page at /work/:slug
 //
 // Every claim here should be traceable to public/CV.pdf. Where the CV gives no
@@ -11,7 +9,6 @@ export const RESEARCH = [
   {
     slug: "thumb-musculoskeletal-modeling",
     index: "R.01",
-    tier: "featured",
     caseStudy: true,
     title: "Personalized models of the thumb in osteoarthritis",
     area: ["Biomechanics", "Musculoskeletal modeling"],
@@ -78,7 +75,6 @@ export const RESEARCH = [
   {
     slug: "holt-lab",
     index: "R.02",
-    tier: "featured",
     caseStudy: true,
     title: "Evolution, dispersal, and plant disease in the Holt Lab",
     area: ["Evolutionary modeling", "Computational ecology", "Computer vision"],
@@ -171,7 +167,6 @@ export const RESEARCH = [
   {
     slug: "lung-transplant-pgd",
     index: "R.03",
-    tier: "featured",
     caseStudy: false,
     title: "Modeling primary graft dysfunction after lung transplant",
     area: ["Mechanistic modeling", "Pulmonary"],
@@ -203,7 +198,6 @@ export const RESEARCH = [
   {
     slug: "caudal-block-simulator",
     index: "R.04",
-    tier: "featured",
     caseStudy: true,
     title: "Does a mixed-reality simulator improve infant caudal blocks?",
     area: ["Simulation-based training", "Clinical study design"],
@@ -273,7 +267,6 @@ export const RESEARCH = [
   {
     slug: "parkinsons-immunotherapy",
     index: "R.05",
-    tier: "secondary",
     caseStudy: false,
     title: "Immunotherapy and inflammation in Parkinson's disease",
     area: ["Neuroimmunology", "Translational"],
@@ -292,7 +285,6 @@ export const RESEARCH = [
 export const MODELING_FEATURE = {
   slug: "in-stent-restenosis",
   index: "M.01",
-  tier: "featured",
   caseStudy: true,
   title: "How oversized can a leg stent be? Modeling restenosis in nitinol stents",
   area: ["Mechanobiology", "Computational modeling"],
@@ -388,7 +380,6 @@ export const MODELING_FEATURE = {
 export const DUFFING_FEATURE = {
   slug: "duffing-oscillator",
   index: "M.02",
-  tier: "featured",
   caseStudy: true,
   title: "Building a tabletop Duffing oscillator to show chaos in class",
   area: ["Nonlinear dynamics", "Hardware prototyping"],
@@ -459,7 +450,6 @@ export const DUFFING_FEATURE = {
 export const SCUDEM_FEATURE = {
   slug: "ai-model-collapse",
   index: "M.03",
-  tier: "featured",
   caseStudy: true,
   title: "Modeling AI model collapse when many models share the same data",
   area: ["Stochastic modeling", "Markov chains"],
@@ -568,7 +558,6 @@ export const SCUDEM_FEATURE = {
 export const CANOPY_FEATURE = {
   slug: "canopy-foraging",
   index: "M.07",
-  tier: "featured",
   caseStudy: true,
   title: "CANOPY: what matters when two foragers can talk",
   area: ["Agent-based modeling", "Differential equations"],
@@ -868,7 +857,6 @@ export const DESIGN = [
 export const MCM_FEATURE = {
   slug: "smartphone-battery",
   index: "M.04",
-  tier: "featured",
   caseStudy: true,
   title: "Why phone batteries drain unevenly",
   area: ["ODE modeling", "Uncertainty quantification"],
@@ -935,7 +923,6 @@ export const MCM_FEATURE = {
 export const SEATROUT_FEATURE = {
   slug: "seatrout",
   index: "M.05",
-  tier: "featured",
   caseStudy: true,
   title: "Modeling Florida's Gulf spotted seatrout to test fishing rules",
   area: ["Population modeling", "Parameter estimation"],
@@ -1002,7 +989,6 @@ export const SEATROUT_FEATURE = {
 export const SHOT_DNA_FEATURE = {
   slug: "shot-dna",
   index: "M.06",
-  tier: "featured",
   caseStudy: true,
   title: "Shot DNA: describing NBA players by the shots they take",
   area: ["Sports analytics", "Statistical modeling"],
@@ -1078,7 +1064,6 @@ export const SHOT_DNA_FEATURE = {
 export const COLLAGEN_FEATURE = {
   slug: "collagen-fibroblasts",
   index: "L.01",
-  tier: "featured",
   caseStudy: true,
   title: "Does a collagen coating push fibroblasts toward myofibroblasts?",
   area: ["Cell culture", "Tissue engineering"],

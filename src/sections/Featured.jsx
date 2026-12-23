@@ -1,13 +1,11 @@
 import { MODELING_FEATURE, SCUDEM_FEATURE, DESIGN } from "../data/work.js";
 import { Link } from "../lib/router.jsx";
 import { Arrow } from "../components/ui.jsx";
-import { FigureArt } from "../components/figures.jsx";
 import Reveal from "../components/Reveal.jsx";
 
-// The few projects worth opening first, each as a full-width row: what it
-// is in a sentence, the one number that shows it worked, and its best
-// figure. Everything else is in the index below. `figure` overrides the
-// project's lead figure where another one says more at this size.
+// The few projects worth opening first, as numbered text cards: what it is
+// in a sentence and the one number that shows it worked. Figures wait on the
+// case study. Everything else is in the index below.
 const BICEPS = DESIGN.find((w) => w.slug === "distal-biceps-repair");
 const PICKS = [
   {
@@ -22,7 +20,6 @@ const PICKS = [
   },
   {
     w: SCUDEM_FEATURE,
-    figure: "ouroboros-volume",
     line: "Two models of AI model collapse when many models share the same data, then a follow-up paper that found what really drove the competition result.",
     stat: { value: "Outstanding", label: "SCUDEM 2025, the highest award level" },
   },
@@ -42,12 +39,9 @@ export default function Featured() {
         </div>
 
         <ol className="selected__list">
-          {PICKS.map(({ w, figure, line, stat }, i) => (
+          {PICKS.map(({ w, line, stat }, i) => (
             <Reveal as="li" key={w.slug} className="pick">
               <Link to={`/work/${w.slug}`} className="pick__link">
-                <span className="pick__plate" aria-hidden="true">
-                  <FigureArt name={figure ?? w.figure} />
-                </span>
                 <span className="pick__text">
                   <span className="pick__meta">
                     <span className="pick__num">{pad(i + 1)}</span>

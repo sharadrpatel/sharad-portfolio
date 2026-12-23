@@ -1,7 +1,7 @@
 import { useState, useId } from "react";
 import { DESIGN, MODELING_FEATURES, WETLAB_FEATURES } from "../data/work.js";
 import { PROJECTS } from "../data/projects.js";
-import { SectionHead, FilterBar, Tags, TextLink, Arrow, Badge, shortPeriod, isOngoing } from "../components/ui.jsx";
+import { SectionHead, Tags, TextLink, Arrow, Badge, shortPeriod, isOngoing } from "../components/ui.jsx";
 import { FigureArt } from "../components/figures.jsx";
 import Reveal from "../components/Reveal.jsx";
 import Featured from "./Featured.jsx";
@@ -68,11 +68,6 @@ const GROUPS = [
 ];
 
 const ALL = GROUPS.flatMap((g) => g.items);
-const GROUP_LABEL = Object.fromEntries(GROUPS.map((g) => [g.id, g.label]));
-const FILTERS = [
-  { id: "all", label: "All", count: ALL.length },
-  ...GROUPS.map((g) => ({ id: g.id, label: g.label, count: g.items.length })),
-];
 
 // A project named in the URL (e.g. arriving back from its case study) starts open.
 function keyFromHash() {
@@ -89,7 +84,6 @@ function Brief({ e, showFigure }) {
         {e.question}
       </p>
 
-      {/* The sticky preview shows the figure on wide screens; below that it sits here. */}
       {e.figure && showFigure && (
         <div className="brief__figure">
           <FigureArt name={e.figure} />
@@ -178,7 +172,7 @@ function Brief({ e, showFigure }) {
   );
 }
 
-function Row({ e, open, active, onToggle, onActivate, index }) {
+function Row({ e, open, onToggle, index }) {
   const uid = useId();
   // The figure is only mounted once a row has been opened, so closed rows
   // never fetch their images.
@@ -188,7 +182,7 @@ function Row({ e, open, active, onToggle, onActivate, index }) {
   return (
     <li
       id={`project-${e.key}`}
-      className={`work-item st ${open ? "is-open" : ""} ${active ? "is-active" : ""}`}
+      className={`work-item st ${open ? "is-open" : ""}`}
       style={{ "--si": index }}
     >
       <h4 className="work-item__head">
@@ -199,8 +193,6 @@ function Row({ e, open, active, onToggle, onActivate, index }) {
           aria-expanded={open}
           aria-controls={`${uid}-panel`}
           onClick={onToggle}
-          onMouseEnter={onActivate}
-          onFocus={onActivate}
         >
           <span className="work-row__code" data-morph-code={e.href ? e.key : undefined}>
             {e.code}
@@ -233,42 +225,10 @@ function Row({ e, open, active, onToggle, onActivate, index }) {
   );
 }
 
-// A visual companion to the list: it follows hover and keyboard focus. Its
-// contents repeat what the rows and briefs already say, so it is hidden from
-// assistive technology.
-function Preview({ e }) {
-  return (
-    <div className="work__preview" aria-hidden="true">
-      <div className="preview" key={e.key}>
-        {e.figure && (
-          <div className="preview__art">
-            <FigureArt name={e.figure} />
-          </div>
-        )}
-        <p className="preview__meta">
-          <span>{GROUP_LABEL[e.group]}</span>
-          <span className="preview__code">{e.code}</span>
-        </p>
-        <p className={`preview__blurb ${e.figure ? "" : "preview__blurb--solo"}`}>{e.question}</p>
-        {e.status && <p className="preview__status">{e.status}</p>}
-      </div>
-    </div>
-  );
-}
-
 export default function Projects() {
-  const [filter, setFilter] = useState("all");
   const [opened, setOpened] = useState(() => new Set([keyFromHash()].filter(Boolean)));
-  const [activeKey, setActiveKey] = useState(() => keyFromHash() ?? ALL[0].key);
-  const active = ALL.find((e) => e.key === activeKey) ?? ALL[0];
-
-  const choose = (id) => {
-    setFilter(id);
-    setActiveKey((id === "all" ? GROUPS[0] : GROUPS.find((g) => g.id === id)).items[0].key);
-  };
 
   const toggle = (key) => {
-    setActiveKey(key);
     setOpened((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -277,17 +237,14 @@ export default function Projects() {
     });
   };
 
-  const caseStudies = ALL.filter((e) => e.href).length;
-
   return (
     <section id="projects" className="section work" aria-labelledby="projects-title">
       <div className="wrap">
         <SectionHead
           id="projects-title"
           n={2}
-          aside={`${ALL.length} projects, ${caseStudies} with full case studies`}
           title="Projects"
-          dek="Senior design, a wet lab study, modeling competitions, a teaching demo, and some things I built on my own. Click a row for a quick summary. Most of them also link to a longer write-up."
+          dek="Senior design, a wet lab study, modeling competitions, a teaching demo, and a few things I built on my own. Open any row for the details and its figure."
         />
       </div>
 
@@ -295,33 +252,27 @@ export default function Projects() {
 
       <div className="wrap work__index">
         <h3 className="work__index-title">Every project</h3>
-        <FilterBar label="Filter projects by type" options={FILTERS} value={filter} onChange={choose} />
 
-        <div className="work__layout">
-          <div className="work__list">
-            {GROUPS.map((g) => (
-              <div key={g.id} className="work-group" hidden={filter !== "all" && filter !== g.id}>
-                <div className="work-group__head">
-                  <h3 className="label">{g.label}</h3>
-                  <p className="work-group__note">{g.note}</p>
-                </div>
-                <Reveal as="ol" className="work-group__rows has-st">
-                  {g.items.map((e, i) => (
-                    <Row
-                      key={e.key}
-                      e={e}
-                      index={i}
-                      open={opened.has(e.key)}
-                      active={e.key === active.key}
-                      onToggle={() => toggle(e.key)}
-                      onActivate={() => setActiveKey(e.key)}
-                    />
-                  ))}
-                </Reveal>
+        <div className="work__list">
+          {GROUPS.map((g) => (
+            <div key={g.id} className="work-group">
+              <div className="work-group__head">
+                <h3 className="label">{g.label}</h3>
+                <p className="work-group__note">{g.note}</p>
               </div>
-            ))}
-          </div>
-          <Preview e={active} />
+              <Reveal as="ol" className="work-group__rows has-st">
+                {g.items.map((e, i) => (
+                  <Row
+                    key={e.key}
+                    e={e}
+                    index={i}
+                    open={opened.has(e.key)}
+                    onToggle={() => toggle(e.key)}
+                  />
+                ))}
+              </Reveal>
+            </div>
+          ))}
         </div>
       </div>
     </section>

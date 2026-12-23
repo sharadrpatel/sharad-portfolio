@@ -334,26 +334,6 @@ html.is-loading .phase__line {
   transform: rotate(-180deg);
 }
 
-.phase__readout {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: var(--ink-3);
-}
-
-.phase__params {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.9rem;
-}
-
-.phase__regime {
-  color: var(--accent);
-  text-align: right;
-}
-
 /* Scrolling runs the simulation clock: a comet moves along the trajectory */
 .phase__tail {
   fill: none;
@@ -367,11 +347,6 @@ html.is-loading .phase__line {
   fill: var(--accent);
   stroke: var(--paper);
   stroke-width: 2;
-}
-
-.phase__clock {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── Page transitions (lib/transition.js) ──────────────────────────────── */

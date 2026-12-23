@@ -34,28 +34,6 @@ export function SectionHead({ id, n, title, dek, aside, night = false }) {
   );
 }
 
-// A row of toggle buttons that narrows a list. Each shows how many entries it
-// holds, so the bar doubles as a summary of what the section contains.
-export function FilterBar({ label, options, value, onChange }) {
-  return (
-    <div className="filters" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          className="filter"
-          aria-pressed={value === o.id}
-          onClick={() => onChange(o.id)}
-        >
-          {o.label}
-          <span className="filter__count">{o.count}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// Tools and methods, set as an inline run of mono text rather than chips.
 export function Tags({ items, label = "Tools and methods" }) {
   return (
     <ul className="tags" aria-label={label}>

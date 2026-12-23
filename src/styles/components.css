@@ -294,59 +294,6 @@ a:hover > .arrow--out { transform: translate(2px, -2px); }
   color: var(--night-ink);
 }
 
-/* ── Filters (Projects, Experience) ─────────────────────────────────────── */
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
-}
-
-.filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1px solid var(--rule-strong);
-  background: transparent;
-  font-family: var(--f-display);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease),
-    color var(--dur) var(--ease);
-}
-
-.filter:hover {
-  border-color: var(--ink);
-}
-
-.filter:active {
-  transform: translateY(1px);
-}
-
-.filter__count {
-  font-family: var(--f-mono);
-  font-size: 0.7rem;
-  color: var(--ink-3);
-  transition: color var(--dur) var(--ease);
-}
-
-.filter[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.filter[aria-pressed="true"] .filter__count {
-  color: var(--paper);
-  opacity: 0.7;
-}
-
 /* A group the filter has just brought back fades in */
 .work-group:not([hidden]),
 .cv__group:not([hidden]) {
@@ -356,23 +303,6 @@ a:hover > .arrow--out { transform: translate(2px, -2px); }
 @keyframes group-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
-}
-
-.subhead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin: clamp(3.5rem, 2.5rem + 3vw, 6rem) 0 var(--s-5);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--ink);
-}
-
-.subhead__note {
-  font-family: var(--f-display);
-  font-size: var(--fs-sm);
-  color: var(--ink-3);
 }
 
 /* ── Navigation ─────────────────────────────────────────────────────────── */
@@ -751,21 +681,4 @@ a:hover > .arrow--out { transform: translate(2px, -2px); }
   .site-footer__note {
     grid-column: 1 / -1;
   }
-}
-
-/* ── Helix divider (HelixRule.jsx) ─────────────────────────────────────────
-   A band of the opening screen's molecule between homepage sections, fading
-   out at both ends. */
-.helix-rule {
-  height: 88px;
-  margin-block: clamp(1.5rem, 1rem + 2vw, 3rem);
-  opacity: 0.8;
-}
-
-.helix-rule__canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
 }

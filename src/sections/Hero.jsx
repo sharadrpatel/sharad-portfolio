@@ -2,17 +2,17 @@ import { PROFILE, EDUCATION } from "../data/profile.js";
 import { Link } from "../lib/router.jsx";
 import { Button, Arrow } from "../components/ui.jsx";
 import PhasePortrait from "../components/PhasePortrait.jsx";
-import CountUp from "../components/CountUp.jsx";
 import Magnetic from "../components/Magnetic.jsx";
 import { useScrub } from "../lib/scroll.js";
 
 const [FIRST, ...REST] = PROFILE.name.split(" ");
 
+// School, degree, graduation and GPA, as one quiet line under the intro
 const FACTS = [
-  { label: "School", value: EDUCATION.school, note: EDUCATION.location },
-  { label: "Degree", value: EDUCATION.degree, note: EDUCATION.minor },
-  { label: "Graduation", value: EDUCATION.graduation, note: "Expected" },
-  { label: "GPA", value: EDUCATION.gpa, note: "Out of 4.00", numeric: true },
+  EDUCATION.school,
+  `${EDUCATION.degree}, ${EDUCATION.minor.replace(/^Minor in /, "minor in ")}`,
+  `Class of ${EDUCATION.graduation.replace(/^\D+/, "")}`,
+  `GPA ${EDUCATION.gpa}`,
 ];
 
 export default function Hero() {
@@ -33,17 +33,14 @@ export default function Hero() {
         <div className="hero__grid">
           <div className="hero__intro load-in" style={{ "--i": 2 }}>
             <p className="hero__lead">{PROFILE.lead}</p>
-            <ul className="tags hero__disciplines" aria-label="Areas of work">
-              {PROFILE.disciplines.map((d) => (
-                <li key={d} className="tag">{d}</li>
+            <ul className="hero__facts" aria-label="Education">
+              {FACTS.map((f) => (
+                <li key={f}>{f}</li>
               ))}
             </ul>
             <div className="hero__actions">
               <Magnetic>
                 <Button to="/#research" icon="down">Research</Button>
-              </Magnetic>
-              <Magnetic>
-                <Button to="/#projects" variant="outline">Projects</Button>
               </Magnetic>
               <Button to={PROFILE.cv} variant="ghost" icon="out" target="_blank" rel="noopener">
                 CV<span className="visually-hidden"> (PDF, opens in a new tab)</span>
@@ -54,27 +51,14 @@ export default function Hero() {
           <figure className="hero__figure load-in" style={{ "--i": 3 }}>
             <PhasePortrait />
             <figcaption>
-              A forced Duffing oscillator, solved live on this page. Scrolling moves time forward, and
-              raising the forcing makes it jump between the two wells. It's the equation behind the{" "}
+              A forced Duffing oscillator, solved live as you scroll. It's the equation behind our{" "}
               <Link to="/work/duffing-oscillator" className="hero__fig-link">
                 tabletop chaos demo
                 <Arrow />
-              </Link>{" "}
-              my team is building.
+              </Link>
+              .
             </figcaption>
           </figure>
-
-          <dl className="facts load-in" style={{ "--i": 4 }} aria-label="Education">
-            {FACTS.map((f) => (
-              <div key={f.label}>
-                <dt>{f.label}</dt>
-                <dd>
-                  <span className="facts__value">{f.numeric ? <CountUp value={f.value} /> : f.value}</span>
-                  <span className="facts__note">{f.note}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </section>

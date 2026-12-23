@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useId } from "react";
-import { DELTA, OMEGA, DT, GAMMA_DEFAULT, SIZE, PAD, sx, sy, trace } from "../lib/duffing.js";
+import { GAMMA_DEFAULT, SIZE, PAD, sx, sy, trace } from "../lib/duffing.js";
 import { useScrub } from "../lib/scroll.js";
 
 // The hero's plate: a forced Duffing oscillator integrated in the browser and
@@ -19,7 +19,6 @@ export default function PhasePortrait() {
 
   const head = useRef(null);
   const tail = useRef(null);
-  const clock = useRef(null);
   const last = useRef(0);
   const xyRef = useRef(xy);
   xyRef.current = xy;
@@ -36,7 +35,6 @@ export default function PhasePortrait() {
       "d",
       i > 0 ? "M" + pts.slice(from, i + 1).map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join("L") : ""
     );
-    if (clock.current) clock.current.textContent = `t = ${(i * DT).toFixed(1)}`;
   };
 
   const plate = useScrub("page", { span: 1.1, onProgress: place });
@@ -116,14 +114,6 @@ export default function PhasePortrait() {
           Replay
         </button>
       </div>
-      <p className="phase__readout" aria-hidden="true">
-        <span className="phase__params">
-          <span ref={clock} className="phase__clock">t = 0.0</span>
-          <span>δ = {DELTA}</span>
-          <span>ω = {OMEGA}</span>
-        </span>
-        <span className="phase__regime">{regime}</span>
-      </p>
     </div>
   );
 }

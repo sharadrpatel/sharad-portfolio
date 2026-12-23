@@ -15,20 +15,20 @@ npm run dev
 ```
 src/
   data/        Content — edit these to update the site (profile, research, projects, publications, experience)
-  sections/    Homepage sections (Hero, Now, Research, Projects, Publications, Experience, About, Contact)
+  sections/    Homepage sections (Hero, Research, Projects, Publications, Experience, About, Contact)
   pages/       Home, case-study page (/work/:slug), 404
-  components/  Nav, Footer, figures, intro, small UI primitives (section heads, filters, buttons)
+  components/  Nav, Footer, figures, intro, small UI primitives (section heads, buttons)
   lib/         Minimal History-API router, page metadata, scroll helpers
   styles/      Design tokens and styles (fonts → tokens → base → components → sections → figures → case → motion → theme)
 scripts/       Build step that writes per-route HTML and the sitemap
 ```
 
-- Research entries live in `src/data/work.js`. `tier: "featured"` gives a full plate with a figure;
-  `caseStudy: true` generates a page at `/work/<slug>`.
+- Research entries live in `src/data/work.js`. Each shows on the homepage as its
+  title, question and a short summary. `caseStudy: true` generates a page at `/work/<slug>`, which
+  holds the figures, methods and numbers.
 - Design, wet lab, and modeling entries (also in `work.js`) and the smaller projects in
-  `src/data/projects.js` all feed the one filterable Projects index. Entries with a case study link to
+  `src/data/projects.js` all feed the one Projects index. Entries with a case study link to
   it; the rest expand in place.
-- "Now" on the homepage lists `CURRENTLY` from `src/data/profile.js`.
 - Every project row in the Projects index opens a short brief in place (question, what was built, the
   approach, my part, headline results, tools); entries with a case study link on to it from there. The
   brief is generated from the same fields the case-study page uses, so there is nothing extra to write.
@@ -40,7 +40,7 @@ scripts/       Build step that writes per-route HTML and the sitemap
 - Motion has two layers, both off under `prefers-reduced-motion`:
   - Scrubbed scenes follow the scroll both ways. `src/lib/scroll.js` gives a registered element a
     `--p` custom property (0 → 1) from one shared rAF loop, and `src/styles/scenes.css` is written
-    against it: the hero name parting, the Now band opening, section titles gliding in, figures
+    against it: the hero name parting, section titles gliding in, figures
     drawing themselves, timeline rails filling, the About passage inking in word by word
     (`ScrollWords.jsx`), and the portrait warming to color.
   - Entrances play once when something first comes into view (`Reveal.jsx`, `SectionHead`).
@@ -50,8 +50,7 @@ scripts/       Build step that writes per-route HTML and the sitemap
   theme (ink on paper in light mode, bone on near-black in dark mode), and the melted-open bases read
   as paired letters (A with T, G with C). Scrolling, swiping up, or the arrow keys also open it, and
   on phones that allow it, tilting the phone leans the molecule. The footer's "Replay intro" plays it
-  again. The same renderer draws the thin helix dividers between homepage sections
-  (`HelixRule.jsx`), which turn as you scroll and melt open under the mouse to show their bases, and the link-preview image (`public/og.png`); the tab
+  again. The same renderer draws the band on the 404 page and the link-preview image (`public/og.png`); the tab
   icon (`public/favicon.svg`) is a dot-matrix helix in the same style. The helix waits for its mono
   font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" (or a click on the
   molecule, or scrolling or swiping up) slides the whole screen up and off like a cover, the
@@ -68,11 +67,11 @@ scripts/       Build step that writes per-route HTML and the sitemap
   and a sliding clamp runs along to it, sets it right ("C·G"), and moves on. Left alone for longer,
   it dozes: it slows, the light dims, it stretches now and then, and any movement wakes it. The timings are at the top of `Intro.jsx`. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
-  `?intro=show` to the address to see it every time, or `?intro=off` to turn it off. The tools marquee
-  (`Ticker.jsx`) speeds up and turns around with the scroll.
-- Selected work (`src/sections/Featured.jsx`) is three numbered rows at the top of Projects, each
-  with its figure, a one-line pitch and a headline result. It scrolls normally. Edit the `PICKS`
-  list there to change which projects appear, the pitch, the stat, or which figure leads.
+  `?intro=show` to the address to see it every time, or `?intro=off` to turn it off.
+- Selected work (`src/sections/Featured.jsx`) is three numbered text cards at the top of Projects,
+  each with a one-line pitch and a headline result. Edit the `PICKS` list there to change them.
+- The homepage shows no project figures until asked: they appear when a project row or "Show figure"
+  is opened, and on the case studies.
 - Page transitions (`src/lib/transition.js`, styles at the end of `motion.css`): opening a case
   study from a project row, a Selected work row, a research plate or "Next case study", the
   project's title grows into the page heading and its catalog code moves into the breadcrumb, while
