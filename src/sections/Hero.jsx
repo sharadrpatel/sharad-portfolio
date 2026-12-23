@@ -1,28 +1,17 @@
 import { PROFILE } from "../data/profile.js";
-import { Link } from "../lib/router.jsx";
 
+// The name set as wide as the page, and under it what the person does.
 export default function Hero() {
   return (
-    <section className="hero panel-wash" aria-labelledby="hero-title">
-      <div className="shell hero__grid">
-        <div className="hero__text">
-          <h1 id="hero-title" className="hero__name">{PROFILE.name}</h1>
-          <p className="hero__lead">{PROFILE.lead}</p>
-          <div className="hero__actions">
-            <Link to="/#research" className="btn">See my research</Link>
-            <a href={PROFILE.cv} className="btn btn--quiet" target="_blank" rel="noopener">
-              Open my CV<span className="visually-hidden"> (PDF, opens in a new tab)</span>
-            </a>
-          </div>
-        </div>
-        <img
-          className="hero__portrait"
-          src="/headshot.jpg"
-          alt="Portrait of Sharad Patel in a suit, in front of the University of Florida College of Medicine."
-          width="676"
-          height="733"
-          decoding="async"
-        />
+    <section className="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" className="hero__name">{PROFILE.name}</h1>
+      <div className="hero__foot">
+        <ul className="hero__links label">
+          <li><a href={`mailto:${PROFILE.email}`}>Email</a></li>
+          <li><a href={PROFILE.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href={PROFILE.github} target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+        <p className="hero__lead">{PROFILE.lead}</p>
       </div>
     </section>
   );

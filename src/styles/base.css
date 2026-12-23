@@ -33,9 +33,10 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--f-ui);
-  font-size: var(--t-ui);
-  line-height: 1.55;
+  font-family: var(--f-text);
+  font-size: var(--t-read);
+  font-weight: var(--light);
+  line-height: var(--lh-body);
   font-feature-settings: "kern", "liga";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -100,7 +101,7 @@ a:hover {
 }
 
 strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 p,
@@ -149,32 +150,31 @@ time {
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 
-.shell {
+/* The shell every part of a page shares */
+.hero,
+.sec,
+.page-head,
+.case__lead,
+.site-nav__inner,
+.site-footer__inner {
   width: min(var(--shell), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 
-/* A tinted panel, inset from the edges of the window or its container */
-.panel-wash {
-  background: var(--wash);
-  border-radius: var(--r-panel);
+/* Small tracked capitals, for dates and names of things in the margin */
+.label {
+  font-family: var(--f-text);
+  font-size: var(--t-label);
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
-/* One centred column. Children sit in it; .is-wide ones may reach past it. */
-.col {
-  display: grid;
-  grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--column)) minmax(var(--gutter), 1fr);
-}
-
-.col > * {
-  grid-column: 2;
-  min-width: 0;
-}
-
-.col > .is-wide {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(var(--wide), 100% - 2 * var(--gutter));
+.label a {
+  text-decoration: none;
 }
 
 #root {

@@ -17,7 +17,7 @@ src/
   data/        Content: edit these to update the site (profile, research, projects, publications, experience)
   sections/    Homepage sections (Hero, Research, Projects, Publications, Experience, About, Contact)
   pages/       Home, case study (/work/:slug), blog, post, 404
-  components/  Nav, Footer, Intro, figures, and the few shared pieces (Section, Card, Fold, Art)
+  components/  Nav, Footer, Intro, figures, and the few shared pieces (Section, Entry, Fold)
   lib/         Minimal History-API router, page metadata, scroll helpers
   styles/      fonts, tokens, base, site (everything on the page), figures, blog, intro, motion
 scripts/       Build step that writes per-route HTML and the sitemap
@@ -25,28 +25,27 @@ scripts/       Build step that writes per-route HTML and the sitemap
 
 ## Design
 
-- Two inks on white: cobalt (from the opening screen) for buttons, links and line drawings, brick
-  (from the portrait) only for the point of a drawing or a small mark. Quiet surfaces are tints of
-  the cobalt. Colours, type and sizes are defined once in `src/styles/tokens.css`.
-- STIX Two sets names, titles and long reading; Hanken Grotesk sets everything else.
-- Every project has a small drawing in `src/components/Art.jsx`, keyed by its slug (or `id` in
-  `projects.js`). It appears on the card or row, the case study header and "Next project". Groups
-  named `m-*` move while the card is pointed at; the motion is in `src/styles/motion.css` and is off
-  for visitors who ask for reduced motion. A new project needs a drawing here.
-- `Card` is a piece of work as a card: it links to its case study, or opens a sheet over the page when
-  it has none. `Fold` is a row that opens in place. Project figures only show once something is
-  opened.
+- The page is the same paper as the opening screen, so the animation lifts straight into it. The design
+  is scale and space: very large, fine Libre Caslon against small, light Hanken Grotesk, with hairlines
+  between things. No boxes, fills, shadows, badges, icons or illustrations. Colours, type and widths
+  are defined once in `src/styles/tokens.css`; cobalt marks only what a visitor is pointing at, the
+  current page in the nav, and what matters in a figure.
+- Everything hangs on one grid: a margin column (`--margin`) for dates and labels, and a wide one for
+  the rest. `Entry` is a piece of work with its years, title, lab and a sentence. `Fold` is a row that
+  opens in place. On phones the margin column folds in above each title.
+- The name on the first screen is sized in container units so it runs edge to edge. If the name or its
+  typeface changes, adjust `.hero__name` in `src/styles/site.css`.
 - The homepage shows no figures. They appear when a row is opened, and on the case studies.
-- Case studies (`src/pages/CaseStudy.jsx`) open with a tinted header (title, drawing, where, role,
-  when), then read in one text column. Figures and tables may reach wider than it (`is-wide`).
+- Case studies (`src/pages/CaseStudy.jsx`) use the same grid: facts and section names in the margin, text
+  beside them, figures and tables wider than the text.
 - Nothing on the page moves by itself. After the opening screen, things move only when a visitor
-  points at a drawing, opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
+  opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
 
 ## Content
 
 - Research entries live in `src/data/work.js`. Each shows on the homepage as its title and one
   sentence (`line`). `caseStudy: true` generates a page at `/work/<slug>`; entries without one open
-  in a sheet over the page.
+  in place.
 - Projects opens with three picks: edit the `PICKS` list in `src/sections/Projects.jsx` to change
   them. The rest of the design, wet lab and modeling entries, and the smaller projects in
   `src/data/projects.js`, are the rows below.

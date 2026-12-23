@@ -1,67 +1,60 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens
 
-   Two inks on white. Cobalt comes from the opening screen's molecule and does
-   the work: buttons, links, line drawings. Brick comes from the building in
-   the portrait and is only ever the point of a drawing or a small mark.
-   Everything quiet is a tint of the cobalt, never a neutral grey.
+   The page is the same paper as the opening screen, so the animation lifts
+   straight into it. There is one ink in three strengths, and cobalt, which
+   marks only what a visitor is pointing at and what matters in a figure.
 
-   Two typefaces: STIX Two (the face journals use) for names, titles and long
-   reading; Hanken Grotesk for the interface and anything read at a glance.
-   (DM Mono belongs to the opening screen's molecule and to code.)
+   The design is scale and space: very large, fine Libre Caslon against small,
+   light Hanken Grotesk, hung on one grid with a margin column, and hairlines.
+   No boxes, fills, shadows, badges or icons.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --paper: #ffffff;
-  --surface: #ffffff;
-  --wash: #f0f2fc;
-  --wash-2: #e4e8fa;
-  --rule: #dfe2f2;
-  --rule-strong: #aeb4d6;
+  --paper: #f3f2ee; /* the opening screen's, in intro.css */
+  --surface: #f3f2ee;
+  --wash: #e9e7e0;
+  --rule: #d9d6cc;
+  --rule-strong: #b3afa3;
 
-  --ink: #14162b;
-  --ink-2: #41455f;
-  --ink-3: #666a85;
+  --ink: #1b1a17;
+  --ink-2: #4b4943;
+  --ink-3: #69665e;
 
   /* Cobalt */
   --accent: #2b39c4;
   --accent-ink: #1f2a99;
-  --accent-soft: #cdd3f7;
-  --accent-wash: #eceefa;
-  --on-accent: #ffffff;
-  --panel: #2b39c4; /* the filled contact panel */
+  --accent-soft: #d3d6ee;
+  --accent-wash: #e4e5ef;
 
-  /* Brick; also reference values in figures */
-  --brick: #e2553a;
+  /* Oxide: reference values in figures */
   --data: #b4441c;
-  --data-soft: #f7dfd8;
+  --data-soft: #ecd8ce;
 
-  --art-blend: multiply;
-  --nav-glass: rgb(255 255 255 / 0.86);
-  --lift: 0 18px 40px -18px rgb(31 42 153 / 0.28);
+  --nav-glass: rgb(243 242 238 / 0.94);
 
-  --f-text: "STIX Two Text", "STIX Two", "Times New Roman", Times, serif;
-  --f-ui: "Hanken Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --f-display: "Libre Caslon", "Libre Caslon Text", Georgia, serif;
+  --f-text: "Hanken Grotesk", "STIX Two Text", "Helvetica Neue", Arial, sans-serif;
   --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --light: 350; /* running text; a shade heavier in small sizes */
 
   /* Type scale */
-  --t-title: clamp(2.2rem, 1.5rem + 2.6vw, 3.5rem);
-  --t-section: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
-  --t-card: clamp(1.4rem, 1.3rem + 0.4vw, 1.625rem);
-  --t-read: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
-  --t-ui: 1.0625rem;
+  --t-title: clamp(2.5rem, 1.4rem + 4.4vw, 5rem);
+  --t-section: clamp(3rem, 1.9rem + 4.4vw, 5.5rem);
+  --t-entry: clamp(1.75rem, 1.45rem + 1.2vw, 2.4rem);
+  --t-row: clamp(1.375rem, 1.27rem + 0.4vw, 1.625rem);
+  --t-read: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem);
   --t-small: 0.9375rem;
+  --t-label: 0.75rem;
+  --lh-body: 1.65;
 
-  /* Shape and space */
-  --r-panel: clamp(20px, 2.2vw, 32px);
-  --r-card: 20px;
-  --r-tile: 12px;
-  --gap: clamp(1rem, 0.7rem + 1vw, 1.5rem);
-  --shell: 70rem;
-  --column: 42.5rem;
-  --wide: 60rem;
-  --gutter: clamp(1.25rem, 0.4rem + 3.4vw, 3.5rem);
+  /* Layout: a margin column and a wide one */
+  --shell: 72rem;
+  --margin: 11rem;
+  --gap: 3rem;
+  --measure: 41rem;
+  --gutter: clamp(1.25rem, 0.2rem + 4.6vw, 4.5rem);
   --nav-h: 72px;
-  --gap-section: clamp(5rem, 3.5rem + 5vw, 8.5rem);
+  --gap-section: clamp(7rem, 5rem + 8vw, 13rem);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
@@ -76,31 +69,25 @@
    Set on <html data-theme="dark"> by the theme switch, or from the system
    preference before first paint (index.html). */
 :root[data-theme="dark"] {
-  --paper: #0e0f1a;
-  --surface: #0e0f1a;
-  --wash: #181a2c;
-  --wash-2: #22253d;
-  --rule: #2a2d47;
-  --rule-strong: #535879;
+  --paper: #09090b;
+  --surface: #09090b;
+  --wash: #1a1a1c;
+  --rule: #2a2a2b;
+  --rule-strong: #55544f;
 
-  --ink: #eff0fa;
-  --ink-2: #c3c6dc;
-  --ink-3: #9599b6;
+  --ink: #f1efe8;
+  --ink-2: #c2bfb6;
+  --ink-3: #96938a;
 
   --accent: #9aa5ff;
   --accent-ink: #c3c9ff;
-  --accent-soft: #2c3266;
+  --accent-soft: #2a2f63;
   --accent-wash: #191c3a;
-  --on-accent: #0e0f1a;
-  --panel: #252f9c;
 
-  --brick: #f27a5f;
   --data: #f0875a;
   --data-soft: #3a2117;
 
-  --art-blend: normal;
-  --nav-glass: rgb(14 15 26 / 0.86);
-  --lift: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --nav-glass: rgb(9 9 11 / 0.92);
 
   color-scheme: dark;
 }

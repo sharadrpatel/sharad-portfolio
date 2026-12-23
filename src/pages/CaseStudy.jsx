@@ -3,11 +3,9 @@ import { Link } from "../lib/router.jsx";
 import { OutLinks, Rich } from "../components/ui.jsx";
 import { WorkFigure } from "../components/figures.jsx";
 import Section from "../components/Section.jsx";
-import Art, { hasArt } from "../components/Art.jsx";
-import Icon from "../components/Icon.jsx";
 import SpecTable from "../components/SpecTable.jsx";
 
-// What was done, in order, each step with a run-in heading as in a paper.
+// What was done, in order, each step under its own small heading.
 function Steps({ items }) {
   return (
     <ol className="steps">
@@ -23,16 +21,6 @@ function Steps({ items }) {
   );
 }
 
-function Tools({ items }) {
-  return (
-    <ul className="chips" aria-label="Tools and methods">
-      {items.map((t) => (
-        <li key={t} className="chip">{t}</li>
-      ))}
-    </ul>
-  );
-}
-
 export default function CaseStudy({ work: w }) {
   const isResearch = RESEARCH.includes(w);
   const backHref = isResearch ? `/#research-${w.slug}` : `/#project-${w.slug}`;
@@ -41,40 +29,33 @@ export default function CaseStudy({ work: w }) {
 
   return (
     <article className="case" aria-labelledby="case-title">
-      <header className="page-head panel-wash">
-        <div className={`shell page-head__grid ${hasArt(w.slug) ? "has-art" : ""}`}>
-          <div>
-            <p className="page-head__back">
-              <Link to={backHref}>
-                <Icon name="left" />
-                {isResearch ? "Research" : "Projects"}
-              </Link>
-            </p>
-            <h1 id="case-title" className="page-head__title" data-case-title>{w.title}</h1>
-            {w.badge && <p><span className="chip chip--brick">{w.badge}</span></p>}
-          </div>
-          <Art name={w.slug} />
+      <header className="page-head">
+        <p className="page-head__back label">
+          <Link to={backHref}>{isResearch ? "Research" : "Projects"}</Link>
+        </p>
+        <h1 id="case-title" className="page-head__title" data-case-title>{w.title}</h1>
+        <div className="page-head__body">
           <dl className="page-head__facts">
-            <div><dt>Where</dt><dd>{w.lab}, {w.org}</dd></div>
-            <div><dt>Role</dt><dd>{w.role}</dd></div>
-            {w.period && <div><dt>When</dt><dd>{w.period}</dd></div>}
+            <div><dt className="label">Where</dt><dd>{w.lab}, {w.org}</dd></div>
+            <div><dt className="label">Role</dt><dd>{w.role}</dd></div>
+            {w.period && <div><dt className="label">When</dt><dd>{w.period}</dd></div>}
+            {w.badge && <div><dt className="label">Result</dt><dd>{w.badge}</dd></div>}
           </dl>
+          <div className="page-head__abstract">
+            <p>{w.summary}</p>
+            {w.links && <OutLinks links={w.links} />}
+          </div>
         </div>
       </header>
 
-      <div className="col case__abstract">
-        <p>{w.summary}</p>
-        {w.links && <OutLinks links={w.links} />}
-      </div>
-
       {w.figure && (
-        <div className="col case__lead">
+        <div className="case__lead">
           <WorkFigure name={w.figure} n={++fig} wide />
         </div>
       )}
 
       {(w.question || w.problem) && (
-        <Section reading id="problem" title={w.question ? "Question" : "Problem"}>
+        <Section id="problem" title={w.question ? "Question" : "Problem"}>
           {w.question && <p className="case__question">{w.question}</p>}
           {w.problem && (
             <p>
@@ -85,25 +66,23 @@ export default function CaseStudy({ work: w }) {
       )}
 
       {w.subprojects?.map((sp) => (
-        <Section reading key={sp.id} id={sp.id} title={sp.title}>
+        <Section key={sp.id} id={sp.id} title={sp.title}>
           <p className="case__question">{sp.question}</p>
           <p>{sp.background}</p>
           <Steps items={sp.approach} />
           {sp.finding && (
             <div className="steps">
-              <div>
-                <h3>Early results</h3>
-                <p>{sp.finding}</p>
-              </div>
+              <h3>Early results</h3>
+              <p>{sp.finding}</p>
             </div>
           )}
           <p className="case__note">{sp.status}</p>
-          <Tools items={sp.tools} />
+          <p className="case__note">Tools: {sp.tools.join(", ")}</p>
         </Section>
       ))}
 
       {w.approach && (
-        <Section reading id="approach" title="Approach">
+        <Section id="approach" title="Approach">
           <Steps items={w.approach} />
           {[].concat(w.secondaryFigure ?? []).map((name) => (
             <WorkFigure key={name} name={name} n={++fig} wide />
@@ -112,7 +91,7 @@ export default function CaseStudy({ work: w }) {
       )}
 
       {w.specs && (
-        <Section reading id="specifications" title="Specifications">
+        <Section id="specifications" title="Specifications">
           <p>
             {w.specsIntro ??
               "A few of the user needs from our design traceability matrix. Each one has a marginal and an ideal target."}
@@ -122,10 +101,10 @@ export default function CaseStudy({ work: w }) {
       )}
 
       {w.outcomes && (
-        <Section reading id="outcomes" title="Outcomes">
+        <Section id="outcomes" title="Outcomes">
           <dl className="outcomes">
             {w.outcomes.map((o) => (
-              <div key={o.label} className={o.value ? "has-value" : ""}>
+              <div key={o.label}>
                 <dt>
                   {o.value && <span className="outcomes__value">{o.value}</span>}
                   <span>{o.label}</span>
@@ -143,7 +122,7 @@ export default function CaseStudy({ work: w }) {
       )}
 
       {w.contributions && (
-        <Section reading id="contribution" title="My part">
+        <Section id="contribution" title="My part">
           <ul className="plain-list">
             {w.contributions.map((c) => (
               <li key={c}>{c}</li>
@@ -153,19 +132,16 @@ export default function CaseStudy({ work: w }) {
       )}
 
       {!w.subprojects && (
-        <Section reading id="tools" title="Tools">
-          <Tools items={w.tools} />
+        <Section id="tools" title="Tools">
+          <p>{w.tools.join(", ")}</p>
         </Section>
       )}
 
-      <nav className="sec shell" aria-label="More work">
-        <Link to={`/work/${next.slug}`} className="next panel-wash">
-          <span className="next__text">
-            <span className="next__label">Next project</span>
-            <span className="next__title" data-morph={next.slug}>{next.title}</span>
-          </span>
-          <Art name={next.slug} />
-        </Link>
+      <nav className="sec next" aria-label="More work">
+        <p className="label">Next</p>
+        <p className="next__title">
+          <Link to={`/work/${next.slug}`} data-morph={next.slug}>{next.title}</Link>
+        </p>
       </nav>
     </article>
   );

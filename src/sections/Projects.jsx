@@ -4,7 +4,7 @@ import { Link } from "../lib/router.jsx";
 import { OutLinks, shortPeriod } from "../components/ui.jsx";
 import { FigureArt } from "../components/figures.jsx";
 import Section from "../components/Section.jsx";
-import Card from "../components/Card.jsx";
+import Entry from "../components/Entry.jsx";
 import Fold from "../components/Fold.jsx";
 
 // The few worth opening first, each with one sentence that ends on its result.
@@ -37,16 +37,14 @@ export default function Projects() {
   const target = keyFromHash();
   return (
     <Section id="projects" title="Projects">
-      <ul className="cards cards--three">
+      <ul className="entries">
         {PICKS.map(({ w, line }) => (
-          <Card
+          <Entry
             key={w.slug}
             id={`project-${w.slug}`}
-            art={w.slug}
             slug={w.slug}
             title={w.title}
             line={line}
-            badge={w.badge}
             where={w.lab}
             when={shortPeriod(w.period)}
           />
@@ -60,8 +58,7 @@ export default function Projects() {
             id={`project-${w.slug}`}
             slug={w.caseStudy ? w.slug : undefined}
             title={w.title}
-            art={w.slug}
-            badge={w.badge}
+            note={w.badge}
             when={shortPeriod(w.period)}
             defaultOpen={target === w.slug}
           >
@@ -72,13 +69,13 @@ export default function Projects() {
                     <FigureArt name={w.figure} />
                   </div>
                 )}
-                <p className="panel__where">{[w.lab, shortPeriod(w.period)].filter(Boolean).join(", ")}</p>
+                <p className="panel__where">{w.lab}</p>
                 <p>{w.summary ?? w.question ?? w.problem}</p>
                 {!w.caseStudy && w.method && <p>{w.method}</p>}
                 {!w.caseStudy && w.contribution && <p>{w.contribution}</p>}
                 {w.caseStudy && (
                   <p>
-                    <Link to={`/work/${w.slug}`} className="btn btn--small">
+                    <Link to={`/work/${w.slug}`}>
                       Read the case study<span className="visually-hidden">: {w.title}</span>
                     </Link>
                   </p>
@@ -89,7 +86,7 @@ export default function Projects() {
           </Fold>
         ))}
         {PROJECTS.map((p) => (
-          <Fold key={p.id} id={`project-${p.id}`} art={p.id} title={p.title} defaultOpen={target === p.id}>
+          <Fold key={p.id} id={`project-${p.id}`} title={p.title} defaultOpen={target === p.id}>
             <p className="panel__where">{p.context}</p>
             <p>{p.problem}</p>
             <p>{p.method}</p>
