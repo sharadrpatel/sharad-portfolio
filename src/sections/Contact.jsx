@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "../data/profile.js";
-import { SectionHead, Arrow } from "../components/ui.jsx";
-import { useScrub } from "../lib/scroll.js";
+import Section from "../components/Section.jsx";
 
 const CHANNELS = [
-  { label: "LinkedIn", value: "in/patel108", href: PROFILE.linkedin },
-  { label: "GitHub", value: "sharadrpatel", href: PROFILE.github },
-  { label: "CV", value: "PDF, updated 2026", href: PROFILE.cv },
+  { label: "LinkedIn", href: PROFILE.linkedin },
+  { label: "GitHub", href: PROFILE.github },
+  { label: "CV (PDF)", href: PROFILE.cv },
 ];
 
 // Copies the address for visitors whose browser has no mail app set up, and
@@ -38,10 +37,6 @@ function CopyEmail({ email, targetId }) {
 
   return (
     <button type="button" className="copy" onClick={copy} data-state={state}>
-      <svg className="copy__icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-        <path className="copy__sheet" d="M4.5 4.5h7v7h-7z M2.5 9.5v-7h7" />
-        <path className="copy__tick" d="M3 7.5l2.8 2.8L11 4.5" />
-      </svg>
       <span aria-live="polite">
         {state === "copied" ? "Address copied" : state === "failed" ? "Selected. Press Ctrl or ⌘ C" : "Copy address"}
       </span>
@@ -51,43 +46,24 @@ function CopyEmail({ email, targetId }) {
 
 export default function Contact() {
   const [user, domain] = PROFILE.email.split("@");
-  // The address slides in from the right as the band arrives.
-  const slide = useScrub("enter", { end: 0.4 });
   return (
-    <section id="contact" className="section section--night contact" aria-labelledby="contact-title">
-      <div className="wrap">
-        <SectionHead
-          id="contact-title"
-          n={6}
-          aside={PROFILE.location}
-          title="Contact"
-          dek="Email is the best way to reach me."
-          night
-        />
-        <div className="contact__grid">
-          <div className="contact__lead">
-            <a className="contact__email" href={`mailto:${PROFILE.email}`} ref={slide}>
-              <span className="contact__email-text" id="contact-email">
-                {user}
-                <wbr />@{domain}
-              </span>
-              <Arrow />
-            </a>
-            <CopyEmail email={PROFILE.email} targetId="contact-email" />
-          </div>
-          <ul className="contact__channels">
-            {CHANNELS.map((c) => (
-              <li key={c.label}>
-                <a href={c.href} target="_blank" rel="noopener">
-                  <span className="contact__label">{c.label}</span>
-                  <span className="contact__value">{c.value}</span>
-                  <Arrow dir="out" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+    <Section id="contact" title="Contact">
+      <p className="contact__email">
+        <a href={`mailto:${PROFILE.email}`} id="contact-email">
+          {user}
+          <wbr />@{domain}
+        </a>
+      </p>
+      <ul className="contact__links">
+        <li>
+          <CopyEmail email={PROFILE.email} targetId="contact-email" />
+        </li>
+        {CHANNELS.map((c) => (
+          <li key={c.label}>
+            <a href={c.href} target="_blank" rel="noopener">{c.label}</a>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

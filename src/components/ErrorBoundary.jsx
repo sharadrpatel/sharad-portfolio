@@ -17,24 +17,14 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <section className="section not-found" role="alert">
-        <div className="wrap">
-          <h1 className="h2">This page failed to load.</h1>
-          <p className="dek">
-            Reloading usually fixes it. The CV and my email address work either way.
+      <section role="alert">
+        <header className="col page-head">
+          <h1 className="page-head__title">This page failed to load</h1>
+          <p className="page-head__line">
+            <a href={window.location.pathname}>Reloading</a> usually fixes it. <a href={PROFILE.cv}>My CV</a> and{" "}
+            <a href={`mailto:${PROFILE.email}`}>email address</a> work either way.
           </p>
-          <p className="not-found__links">
-            <a className="btn btn--primary" href={window.location.pathname}>
-              <span>Reload the page</span>
-            </a>
-            <a className="text-link" href={PROFILE.cv}>
-              <span>CV (PDF)</span>
-            </a>
-            <a className="text-link" href={`mailto:${PROFILE.email}`}>
-              <span>{PROFILE.email}</span>
-            </a>
-          </p>
-        </div>
+        </header>
       </section>
     );
   }

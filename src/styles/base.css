@@ -31,11 +31,10 @@ html {
 
 body {
   margin: 0;
-  /* the paper colour with a faint grain over it (tokens.css) */
-  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--f-display);
-  font-size: var(--fs-base);
+  font-family: var(--f-text);
+  font-size: var(--t-read);
   line-height: var(--lh-body);
   font-feature-settings: "kern", "liga";
   -webkit-font-smoothing: antialiased;
@@ -74,7 +73,7 @@ button {
 
 ::selection {
   background: var(--accent);
-  color: var(--surface);
+  color: var(--paper);
 }
 
 a {
@@ -111,103 +110,8 @@ figcaption {
   text-wrap: pretty;
 }
 
-/* Quotation marks and the opening of a quoted paragraph hang into the margin
-   so the text edge stays straight (Safari; ignored elsewhere). */
-.read,
-.dek,
-blockquote {
-  hanging-punctuation: first allow-end last;
-}
-
-/* Dates, counts and table figures line up in columns */
-time,
-table,
-.tnum {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* ── Type roles ─────────────────────────────────────────────────────────── */
-
-.h2,
-.h3,
-.h4 {
-  font-family: var(--f-display);
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.h2 {
-  font-size: var(--fs-h2);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-}
-
-.h3 {
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-
-.h4 {
-  font-size: var(--fs-h4);
-  font-weight: 600;
-  line-height: var(--lh-snug);
-  letter-spacing: -0.015em;
-}
-
-/* Reading voice */
-.read,
-.dek {
-  font-family: var(--f-text);
-  font-size: var(--fs-read);
-  line-height: 1.62;
-  color: var(--ink-2);
-  font-optical-sizing: auto;
-}
-
-.dek {
-  font-size: var(--fs-lead);
-  line-height: 1.42;
-  color: var(--ink-2);
-  max-width: 34rem;
-  text-wrap: pretty;
-}
-
-.label {
-  font-family: var(--f-display);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-
-.label--muted {
-  color: var(--ink-3);
-}
-
-.label--accent {
-  color: var(--accent);
-}
-
-/* Digits keep one width while a counter runs. Schibsted's tabular figures
-   also widen the decimal point, so this is on only for the moment it matters. */
-.count.is-counting {
-  font-variant-numeric: tabular-nums;
-}
-
-.meta {
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.01em;
-  color: var(--ink-3);
-  line-height: 1.5;
-}
-
-.prose p + p {
-  margin-top: 1em;
+time {
+  font-variant-numeric: lining-nums;
 }
 
 .visually-hidden {
@@ -230,7 +134,7 @@ table,
   padding: 0.6rem 1rem;
   background: var(--ink);
   color: var(--paper);
-  font-size: var(--fs-sm);
+  font-size: var(--t-small);
   text-decoration: none;
   transform: translateY(calc(-100% - 2rem));
   opacity: 0;
@@ -245,26 +149,21 @@ table,
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 
-.wrap {
-  width: 100%;
-  max-width: calc(var(--max) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.grid {
+/* One centred column. Children sit in it; .is-wide ones may reach past it. */
+.col {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
+  grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--column)) minmax(var(--gutter), 1fr);
 }
 
-.section {
-  padding-block: var(--section-y);
+.col > * {
+  grid-column: 2;
+  min-width: 0;
 }
 
-.section--night {
-  background: var(--night);
-  color: var(--night-ink);
+.col > .is-wide {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(var(--wide), 100% - 2 * var(--gutter));
 }
 
 #root {
@@ -292,16 +191,6 @@ main:focus {
   to { opacity: 1; }
 }
 
-.load-in {
-  animation: rise 900ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -315,9 +204,7 @@ main:focus {
 }
 
 @media print {
-  .site-nav, .skip-link, .hero__actions, .case__toc, .filters, .work__preview, .copy, .gate, .phase__controls { display: none !important; }
-  .section--night { background: none; color: var(--ink); }
-  /* Print every project brief, open or not */
-  .work-detail { grid-template-rows: 1fr !important; visibility: visible !important; }
-  .brief { opacity: 1 !important; transform: none !important; }
+  .site-nav, .skip-link, .copy, .gate, .site-footer__replay-item { display: none !important; }
+  /* Print everything that can be opened, open or not */
+  .panel { grid-template-rows: 1fr !important; visibility: visible !important; }
 }

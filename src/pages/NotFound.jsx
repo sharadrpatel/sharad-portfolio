@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Button } from "../components/ui.jsx";
+import { Link } from "../lib/router.jsx";
 import { createHelix } from "../lib/helix.js";
 import { prefersReducedMotion } from "../lib/motion.js";
 
@@ -78,16 +78,14 @@ function Mutation() {
 
 export default function NotFound() {
   return (
-    <section className="section not-found" aria-labelledby="nf-title">
-      <div className="wrap">
-        <p className="not-found__code">Error 404</p>
-        <h1 id="nf-title" className="h2">This page doesn't exist.</h1>
-        <p className="dek">The link might be out of date. Try starting from the homepage.</p>
-        <Button to="/">Back to the homepage</Button>
-      </div>
-      <div className="wrap">
-        <Mutation />
-      </div>
+    <section className="not-found" aria-labelledby="nf-title">
+      <header className="col page-head">
+        <h1 id="nf-title" className="page-head__title">This page doesn't exist</h1>
+        <p className="page-head__line">
+          The link might be out of date. Try starting from <Link to="/">the homepage</Link>.
+        </p>
+      </header>
+      <Mutation />
     </section>
   );
 }

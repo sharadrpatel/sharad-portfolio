@@ -53,15 +53,15 @@ export default function App() {
     applyMeta(meta);
   }, [route.page, route.work, route.post]);
 
-  // Scroll after each route renders: hash target, restored position, or top.
+  // Scroll after each route renders: restored position, hash target, or top.
   useLayoutEffect(() => {
-    if (loc.hash) {
+    if (loc.restoreY != null) {
+      jumpTo(loc.restoreY);
+    } else if (loc.hash) {
       // Inside a page transition the new page is captured as soon as this
       // returns, so land on the section at once; otherwise glide to it.
       if (document.documentElement.classList.contains("vt-landing")) scrollToHash(loc.hash, { instant: true }) || jumpTo(0);
       else requestAnimationFrame(() => scrollToHash(loc.hash) || jumpTo(0));
-    } else if (loc.restoreY != null) {
-      jumpTo(loc.restoreY);
     } else {
       jumpTo(0);
       if (route.page !== "home") document.getElementById("main")?.focus({ preventScroll: true });

@@ -1,384 +1,31 @@
-/* Motion layer, part one: the intro, the hero name, and the hero figure's
-   controls. Scroll scenes and entrances are in scenes.css. Everything rests
-   in its finished state under reduced motion. */
+/* Motion. Nothing on the page moves by itself. The opening screen (intro.css)
+   aside, things move only when a visitor clicks them: anything that opens in
+   place, a page change, the theme switch. */
 
-/* ── Opening screen (first visit) ──────────────────────────────────────────
-   A double helix in text characters. It follows the site's theme: bone
-   characters on near-black in dark mode, ink on paper in light mode. It
-   waits for the visitor's click; see Intro.jsx and lib/helix.js. The canvas
-   reads --g-ink and --g-accent from here. */
+/* ── Things that open in place (Fold.jsx) ──────────────────────────────── */
 
-.gate {
-  --g-bg: #09090b;
-  --g-ink: rgb(214, 211, 203);
-  --g-accent: rgb(169, 177, 255);
-  --g-text: #8d8b84; /* the button */
-  --g-caption: #807e78;
-  --g-dot: #4a4944;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 420ms var(--ease-out), visibility 0s 420ms;
+}
+
+.panel.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 420ms var(--ease-out), visibility 0s;
+}
+
+.panel__clip {
   overflow: hidden;
-  background: var(--g-bg);
-  color: var(--g-ink);
-  animation: gate-in 900ms var(--ease) both;
-}
-
-/* Entering slides the whole screen up and off like a cover (Intro.jsx), with
-   a soft shadow along its lower edge so it reads as a sheet over the page */
-.gate.is-opening {
-  will-change: transform;
-  box-shadow: 0 28px 70px rgb(0 0 0 / 0.5);
-}
-
-:root[data-theme="light"] .gate.is-opening {
-  box-shadow: 0 24px 60px rgb(18 18 17 / 0.16);
-}
-
-@keyframes gate-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-:root[data-theme="light"] .gate {
-  --g-bg: #f3f2ee;
-  --g-ink: rgb(30, 30, 28);
-  --g-accent: rgb(43, 57, 196);
-  --g-text: #55544f;
-  --g-caption: #64635d;
-  --g-dot: #b9b6ac;
-}
-
-.gate:focus {
-  outline: none;
-}
-
-/* The molecule, full screen */
-.helix {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.helix__canvas {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* The molecule can be clicked to open it */
-.gate:not(.is-opening) .helix {
-  cursor: pointer;
-}
-
-.gate__controls {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(2.5rem, 2rem + 6vh, 6rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
-  pointer-events: none;
-}
-
-/* Whose site this is, quietly, above the button */
-.gate__caption {
-  margin: 0;
-  padding: 0.2rem 0.75rem;
-  background: var(--g-bg);
-  color: var(--g-caption);
-  font-family: var(--f-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  animation: gate-button-in 1.2s var(--ease) 0.6s both;
-}
-
-.gate__dot {
-  margin: 0 0.4em;
-  color: var(--g-dot);
-}
-
-@media (max-width: 400px) {
-  .gate__caption {
-    padding: 0.2rem 0.5rem;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-  }
-  .gate__dot { margin: 0 0.25em; }
-}
-
-.gate__button {
-  position: relative;
-  min-height: 44px;
-  padding: 0 1.25rem;
-  border: 0;
-  background: var(--g-bg);
-  color: var(--g-text);
-  font-family: var(--f-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.32em;
-  text-indent: 0.32em; /* balance the trailing letter-space */
-  cursor: pointer;
-  pointer-events: auto;
-  transition: color 400ms var(--ease);
-  animation: gate-button-in 1.2s var(--ease) 0.9s both;
-}
-
-@keyframes gate-button-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* A hairline that draws out under the word on hover */
-.gate__button::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  width: 2.5rem;
-  height: 1px;
-  background: currentColor;
-  transform: translateX(-50%) scaleX(0.3);
-  opacity: 0.6;
-  transition: transform 500ms var(--ease-out), opacity 400ms var(--ease);
-}
-
-.gate__button:hover,
-.gate__button:focus-visible {
-  color: var(--g-accent);
-}
-
-.gate__button:hover::after,
-.gate__button:focus-visible::after {
-  transform: translateX(-50%) scaleX(1);
-  opacity: 1;
-}
-
-.gate__button:focus-visible {
-  outline: 1px solid var(--g-accent);
-  outline-offset: 2px;
-}
-
-/* The molecule fades in once its typeface is ready (Intro.jsx) */
-.helix__canvas {
-  opacity: 0;
-  transition: opacity 500ms var(--ease);
-}
-
-.helix.is-ready .helix__canvas {
-  opacity: 1;
-}
-
-/* Hold the hero entrance until the visitor opens the page */
-html.is-loading .load-in,
-html.is-loading .mask-in,
-html.is-loading .phase__line {
-  animation-play-state: paused;
-}
-
-/* ── Hero name ──────────────────────────────────────────────────────────── */
-
-/* Each word rises out of its own line box (after the opening screen, if it showed) */
-.hero__name-line {
-  overflow: hidden;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
-  vertical-align: top;
-}
-
-.mask-in {
-  display: inline-block;
-  animation: mask-up 900ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 60ms);
-}
-
-@keyframes mask-up {
-  from { transform: translateY(105%); }
-  to { transform: none; }
-}
-
-/* ── Hero figure controls ───────────────────────────────────────────────── */
-
-.phase__line {
-  stroke-dashoffset: 0;
-  animation: none;
-}
-
-.phase__line.is-drawing {
-  stroke-dashoffset: 1;
-  animation: draw 4.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.6s forwards;
-}
-
-.phase__controls {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.75rem;
-}
-
-.phase__slider {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  min-height: 44px;
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: var(--ink-3);
-}
-
-.phase__key {
-  white-space: nowrap;
-}
-
-.phase__key i {
-  font-family: var(--f-text);
-  font-size: 1rem;
-  color: var(--ink);
-}
-
-.phase__value {
-  min-width: 2.4rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  text-align: right;
-}
-
-.phase__slider input {
-  flex: 1;
-  min-width: 0;
-  height: 20px;
-  margin: 0;
-  background: transparent;
-  -webkit-appearance: none;
-  appearance: none;
-  cursor: pointer;
-}
-
-.phase__slider input::-webkit-slider-runnable-track {
-  height: 2px;
-  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, var(--rule-strong);
-}
-
-.phase__slider input::-moz-range-track {
-  height: 2px;
-  background: var(--rule-strong);
-}
-
-.phase__slider input::-moz-range-progress {
-  height: 2px;
-  background: var(--accent);
-}
-
-.phase__slider input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -6px;
-  background: var(--paper);
-  border: 1.5px solid var(--accent);
-  border-radius: 0;
-  transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
-}
-
-.phase__slider input::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  background: var(--paper);
-  border: 1.5px solid var(--accent);
-  border-radius: 0;
-}
-
-.phase__slider input:hover::-webkit-slider-thumb,
-.phase__slider input:active::-webkit-slider-thumb {
-  background: var(--accent);
-  transform: scale(1.15);
-}
-
-.phase__slider input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.phase__replay {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--rule-strong);
-  background: transparent;
-  font-family: var(--f-display);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-
-.phase__replay:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.phase__replay svg {
-  transition: transform 500ms var(--ease-out);
-}
-
-.phase__replay:hover svg {
-  transform: rotate(-180deg);
-}
-
-.phase__readout {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: var(--ink-3);
-}
-
-.phase__params {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.9rem;
-}
-
-.phase__regime {
-  color: var(--accent);
-  text-align: right;
-}
-
-/* Scrolling runs the simulation clock: a comet moves along the trajectory */
-.phase__tail {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.phase__head {
-  fill: var(--accent);
-  stroke: var(--paper);
-  stroke-width: 2;
-}
-
-.phase__clock {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+  min-height: 0;
 }
 
 /* ── Page transitions (lib/transition.js) ──────────────────────────────── */
 
 /* Between the homepage and a case study, the project's title grows from its
-   row or card into the heading (and back), its code moves into the
-   breadcrumb, and the rest of the page dips to paper while the new one
+   row or card into the heading (and back), and the rest of the page dips to paper while the new one
    rises in. The nav holds still. Scoped to .is-paging (set for the length
    of a page transition), so the theme switch's own transition is untouched. */
 .is-paging .site-nav {
@@ -386,7 +33,7 @@ html.is-loading .phase__line {
 }
 
 .is-paging::view-transition {
-  background: var(--paper-grain) 0 0 / 240px 240px, var(--paper);
+  background: var(--paper);
 }
 
 .is-paging::view-transition-old(root) {
@@ -407,8 +54,7 @@ html.is-loading .phase__line {
   from { opacity: 0; transform: translateY(14px); }
 }
 
-.is-paging::view-transition-group(case-title),
-.is-paging::view-transition-group(case-code) {
+.is-paging::view-transition-group(case-title) {
   animation-duration: 640ms;
   animation-timing-function: var(--ease-out);
 }
@@ -447,29 +93,27 @@ html.is-loading .phase__line {
   from { opacity: 0; }
 }
 
-/* While the new page is captured, everything already on screen is shown as
-   it will be: no scroll entrances or page fade fighting the transition. */
-.vt-landing .reveal,
-.vt-landing .reveal .st {
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
-
-/* (A zero duration rather than none, so the fade doesn't start over when
-   the transition ends.) */
+/* The page fade must not start over once a transition ends */
 .vt-landing .page {
   animation-duration: 0s;
 }
 
-/* ── Reduced motion: everything lands in place ─────────────────────────── */
+/* ── Theme switch (ThemeToggle.jsx) ────────────────────────────────────── */
 
-@media (prefers-reduced-motion: reduce) {
-  .mask-in {
-    transform: none;
-  }
-  .phase__line.is-drawing {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
+/* The new theme grows out of the switch as a circle (see ThemeToggle.jsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Hold transitions still while the page is being swapped */
+html.is-theming *,
+html.is-theming *::before,
+html.is-theming *::after {
+  transition: none !important;
 }

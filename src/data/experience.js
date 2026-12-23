@@ -21,6 +21,9 @@ export const CLINICAL = {
     },
   ],
   credentials: ["CNA", "BLS"],
+  // The one line shown on the homepage; the duties above are the full list
+  summary:
+    "Vital signs, daily care, mobility, blood glucose checks, and post-op care on a busy unit. I chart it all and tell the nurses right away when a patient's condition changes.",
 };
 
 export const TEACHING = [

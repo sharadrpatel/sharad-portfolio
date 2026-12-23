@@ -1,272 +1,142 @@
-import { useEffect, useState } from "react";
 import { CASE_STUDIES, RESEARCH } from "../data/work.js";
 import { Link } from "../lib/router.jsx";
-import { Tags, TextLink, Arrow, Rich } from "../components/ui.jsx";
+import { OutLinks, Rich } from "../components/ui.jsx";
 import { WorkFigure } from "../components/figures.jsx";
+import Section from "../components/Section.jsx";
 import SpecTable from "../components/SpecTable.jsx";
-import DrawOnScroll from "../components/DrawOnScroll.jsx";
-import { ExternalLinks } from "../sections/Research.jsx";
 
-function useActiveHeading(ids) {
-  const [active, setActive] = useState(ids[0]);
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-20% 0px -70% 0px" },
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, [ids.join()]);
-  return active;
+// What was done, in order, each step with a run-in heading as in a paper.
+function Steps({ items }) {
+  return (
+    <ol className="steps">
+      {items.map((a) => (
+        <li key={a.label}>
+          <h3>{a.label}.</h3>{" "}
+          <p>
+            <Rich text={a.text} />
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export default function CaseStudy({ work: w }) {
   const isResearch = RESEARCH.includes(w);
-  const backHref = isResearch
-    ? `/#research-${w.slug}`
-    : `/#project-${w.slug}`;
-  const i = CASE_STUDIES.indexOf(w);
-  const next = CASE_STUDIES[(i + 1) % CASE_STUDIES.length];
-
-  const sections = w.subprojects
-    ? w.subprojects.map((sp) => ({ id: sp.id, label: sp.title }))
-    : [
-        { id: "problem", label: "Problem", show: !!w.problem },
-        { id: "approach", label: "Approach & methods", show: true },
-        { id: "specifications", label: "Specifications", show: !!w.specs },
-        {
-          id: "contribution",
-          label: "My contribution",
-          show: !!w.contributions,
-        },
-        { id: "outcomes", label: "Outcomes", show: !!w.outcomes },
-        { id: "tools", label: "Tools", show: true },
-      ].filter((s) => s.show);
-  const active = useActiveHeading(sections.map((s) => s.id));
+  const backHref = isResearch ? `/#research-${w.slug}` : `/#project-${w.slug}`;
+  const next = CASE_STUDIES[(CASE_STUDIES.indexOf(w) + 1) % CASE_STUDIES.length];
   let fig = 0;
 
   return (
     <article className="case" aria-labelledby="case-title">
-      <header className="case__header">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb" className="breadcrumb">
-            <Link to={backHref}>
-              <Arrow dir="left" /> {isResearch ? "Research" : "Projects"}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page" data-case-code>
-              {w.index}
-            </span>
-          </nav>
-          <p className="case__area">
-            {w.area.join(", ")}
-            {w.badge && <span className="badge">{w.badge}</span>}
-          </p>
-          <h1 id="case-title" className="case__title" data-case-title>
-            {w.title}
-          </h1>
-          {w.question && (
-            <p className="case__question">
-              <span className="label label--muted">{isResearch ? "Research question" : "Question"}</span>
-              {w.question}
-            </p>
-          )}
-          <dl className="case__facts">
-            <div>
-              <dt className="label label--muted">Where</dt>
-              <dd>
-                {w.lab}
-                <span>{w.org}</span>
-              </dd>
-            </div>
-            {w.period && (
-              <div>
-                <dt className="label label--muted">When</dt>
-                <dd>{w.period}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="label label--muted">Role</dt>
-              <dd>{w.role}</dd>
-            </div>
-          </dl>
-          {w.links && <ExternalLinks links={w.links} />}
-        </div>
+      <header className="col page-head">
+        <p className="page-head__back">
+          <Link to={backHref}>{isResearch ? "Research" : "Projects"}</Link>
+        </p>
+        <h1 id="case-title" className="page-head__title" data-case-title>{w.title}</h1>
+        <ul className="page-head__facts">
+          <li>{w.lab}, {w.org}</li>
+          <li>{[w.role, w.period].filter(Boolean).join(", ")}</li>
+          {w.badge && <li>{w.badge}</li>}
+        </ul>
+        {w.links && <OutLinks links={w.links} />}
+        <p className="page-head__abstract">{w.summary}</p>
       </header>
 
-      <div className="wrap case__layout">
-        <aside className="case__toc" aria-label="On this page">
-          <p className="label label--muted">On this page</p>
-          <ol>
-            {sections.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}>
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </aside>
-
-        <div className="case__body">
-          <p className="case__summary">{w.summary}</p>
-
-          {w.figure && (
-            <DrawOnScroll className="case__figure">
-              <WorkFigure name={w.figure} n={++fig} wide />
-            </DrawOnScroll>
-          )}
-
-          {w.problem && (
-            <section className="case__section" aria-labelledby="problem">
-              <h2 id="problem" className="case__h">
-                Problem
-              </h2>
-              <p>
-                <Rich text={w.problem} />
-              </p>
-            </section>
-          )}
-
-          {w.subprojects?.map((sp, n) => (
-            <section key={sp.id} className="case__section subproject" aria-labelledby={sp.id}>
-              <h2 id={sp.id} className="case__h">
-                <span className="case__h-n">Project {n + 1}</span> {sp.title}
-              </h2>
-              <p className="subproject__question">{sp.question}</p>
-              <p>{sp.background}</p>
-              <ol className="steps">
-                {sp.approach.map((a, k) => (
-                  <li key={a.label}>
-                    <span className="steps__n">{k + 1}</span>
-                    <div>
-                      <h3 className="steps__label">{a.label}</h3>
-                      <p>
-                        <Rich text={a.text} />
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              {sp.finding && (
-                <div className="subproject__finding">
-                  <p className="label label--accent">Early results</p>
-                  <p>{sp.finding}</p>
-                </div>
-              )}
-              <p className="status">
-                <span className="status__dot" aria-hidden="true" />
-                {sp.status}
-              </p>
-              <Tags items={sp.tools} />
-            </section>
-          ))}
-
-          {w.approach && (
-            <section className="case__section" aria-labelledby="approach">
-              <h2 id="approach" className="case__h">
-                Approach &amp; methods
-              </h2>
-              <ol className="steps">
-                {w.approach.map((a, n) => (
-                  <li key={a.label}>
-                    <span className="steps__n">{n + 1}</span>
-                    <div>
-                      <h3 className="steps__label">{a.label}</h3>
-                      <p>
-                        <Rich text={a.text} />
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              {[].concat(w.secondaryFigure ?? []).map((name) => (
-                <DrawOnScroll key={name} className="case__figure">
-                  <WorkFigure name={name} n={++fig} wide />
-                </DrawOnScroll>
-              ))}
-            </section>
-          )}
-
-          {w.specs && (
-            <section className="case__section" aria-labelledby="specifications">
-              <h2 id="specifications" className="case__h">
-                Specifications
-              </h2>
-              <p>
-                {w.specsIntro ??
-                  "A few of the user needs from our design traceability matrix. Each one has a marginal and an ideal target."}
-              </p>
-              <SpecTable specs={w.specs} caption="Selected target specifications" basisLabel={w.specsBasisLabel} />
-            </section>
-          )}
-
-          {w.contributions && (
-            <section className="case__section" aria-labelledby="contribution">
-              <h2 id="contribution" className="case__h">
-                My contribution
-              </h2>
-              <ul className="checklist">
-                {w.contributions.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {w.outcomes && (
-            <section className="case__section" aria-labelledby="outcomes">
-              <h2 id="outcomes" className="case__h">
-                Outcomes
-              </h2>
-              <dl className="outcomes">
-                {w.outcomes.map((o) => (
-                  <div key={o.label} className={o.value ? "has-value" : ""}>
-                    <dt>
-                      {o.value && (
-                        <span className="outcomes__value">{o.value}</span>
-                      )}
-                      <span className="label label--muted">{o.label}</span>
-                    </dt>
-                    <dd>{o.text}</dd>
-                  </div>
-                ))}
-              </dl>
-              {!w.outcomes.some((o) => o.value) && (
-                <p className="status">
-                  <span className="status__dot" aria-hidden="true" />
-                  This project is still going, so these are what the work is set up to answer rather than final results.
-                </p>
-              )}
-            </section>
-          )}
-
-          {!w.subprojects && (
-            <section className="case__section" aria-labelledby="tools">
-              <h2 id="tools" className="case__h">
-                Tools
-              </h2>
-              <Tags items={w.tools} />
-            </section>
-          )}
-
-          <nav className="case__next" aria-label="More work">
-            <TextLink to={backHref} icon="left">
-              Back to {isResearch ? "research" : "projects"}
-            </TextLink>
-            <Link to={`/work/${next.slug}`} className="next-card">
-              <span className="label label--muted">Next case study</span>
-              <span className="next-card__title" data-morph={next.slug}>
-                {next.title}
-              </span>
-              <Arrow />
-            </Link>
-          </nav>
+      {w.figure && (
+        <div className="col case__lead">
+          <WorkFigure name={w.figure} n={++fig} wide />
         </div>
-      </div>
+      )}
+
+      {(w.question || w.problem) && (
+        <Section id="problem" title={w.question ? "Question" : "Problem"}>
+          {w.question && <p className="case__question">{w.question}</p>}
+          {w.problem && (
+            <p>
+              <Rich text={w.problem} />
+            </p>
+          )}
+        </Section>
+      )}
+
+      {w.subprojects?.map((sp) => (
+        <Section key={sp.id} id={sp.id} title={sp.title}>
+          <p className="case__question">{sp.question}</p>
+          <p>{sp.background}</p>
+          <Steps items={sp.approach} />
+          {sp.finding && (
+            <div className="steps">
+              <h3>Early results.</h3> <p>{sp.finding}</p>
+            </div>
+          )}
+          <p className="case__note">{sp.status}</p>
+          <p className="case__note">Tools: {sp.tools.join(", ")}</p>
+        </Section>
+      ))}
+
+      {w.approach && (
+        <Section id="approach" title="Approach">
+          <Steps items={w.approach} />
+          {[].concat(w.secondaryFigure ?? []).map((name) => (
+            <WorkFigure key={name} name={name} n={++fig} wide />
+          ))}
+        </Section>
+      )}
+
+      {w.specs && (
+        <Section id="specifications" title="Specifications">
+          <p>
+            {w.specsIntro ??
+              "A few of the user needs from our design traceability matrix. Each one has a marginal and an ideal target."}
+          </p>
+          <SpecTable specs={w.specs} caption="Selected target specifications" basisLabel={w.specsBasisLabel} />
+        </Section>
+      )}
+
+      {w.outcomes && (
+        <Section id="outcomes" title="Outcomes">
+          <dl className="outcomes">
+            {w.outcomes.map((o) => (
+              <div key={o.label}>
+                <dt>
+                  {o.value && <span className="outcomes__value">{o.value}</span>}
+                  <span>{o.label}</span>
+                </dt>
+                <dd>{o.text}</dd>
+              </div>
+            ))}
+          </dl>
+          {!w.outcomes.some((o) => o.value) && (
+            <p className="case__note">
+              This project is still going, so these are what the work is set up to answer rather than final results.
+            </p>
+          )}
+        </Section>
+      )}
+
+      {w.contributions && (
+        <Section id="contribution" title="My part">
+          <ul className="plain-list">
+            {w.contributions.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {!w.subprojects && (
+        <Section id="tools" title="Tools">
+          <p>{w.tools.join(", ")}</p>
+        </Section>
+      )}
+
+      <nav className="sec col next" aria-label="More work">
+        <p>Next</p>
+        <p className="next__title">
+          <Link to={`/work/${next.slug}`} data-morph={next.slug}>{next.title}</Link>
+        </p>
+      </nav>
     </article>
   );
 }

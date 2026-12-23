@@ -1,7 +1,6 @@
 // Research studies, design work, and the featured modeling project.
 //
-// tier: "featured"  → large row on the homepage (with figure)
-//       "secondary" → compact row on the homepage
+// line              → the one sentence shown on the homepage
 // caseStudy: true   → gets a dedicated page at /work/:slug
 //
 // Every claim here should be traceable to public/CV.pdf. Where the CV gives no
@@ -10,8 +9,7 @@
 export const RESEARCH = [
   {
     slug: "thumb-musculoskeletal-modeling",
-    index: "R.01",
-    tier: "featured",
+    line: "I build OpenSim models of individual people's thumbs from ultrasound measurements, to estimate muscle forces in adults with and without arthritis.",
     caseStudy: true,
     title: "Personalized models of the thumb in osteoarthritis",
     area: ["Biomechanics", "Musculoskeletal modeling"],
@@ -77,8 +75,7 @@ export const RESEARCH = [
   },
   {
     slug: "holt-lab",
-    index: "R.02",
-    tier: "featured",
+    line: "Two simulation studies of how plasticity and dispersal evolve, and a computer vision project that measures leaf damage and disease from photos.",
     caseStudy: true,
     title: "Evolution, dispersal, and plant disease in the Holt Lab",
     area: ["Evolutionary modeling", "Computational ecology", "Computer vision"],
@@ -170,8 +167,7 @@ export const RESEARCH = [
   },
   {
     slug: "lung-transplant-pgd",
-    index: "R.03",
-    tier: "featured",
+    line: "I'm building a mechanistic model of the lung injury that can follow a transplant, to understand what causes it and who is at risk.",
     caseStudy: false,
     title: "Modeling primary graft dysfunction after lung transplant",
     area: ["Mechanistic modeling", "Pulmonary"],
@@ -202,8 +198,7 @@ export const RESEARCH = [
   // is a result from the study itself, and the mock-paper numbers are never used.
   {
     slug: "caudal-block-simulator",
-    index: "R.04",
-    tier: "featured",
+    line: "I lead the efficacy study of our mixed-reality training simulator. The design is finished, and enrollment hasn't started yet.",
     caseStudy: true,
     title: "Does a mixed-reality simulator improve infant caudal blocks?",
     area: ["Simulation-based training", "Clinical study design"],
@@ -272,8 +267,7 @@ export const RESEARCH = [
   },
   {
     slug: "parkinsons-immunotherapy",
-    index: "R.05",
-    tier: "secondary",
+    line: "I'm the lead author on a systematic review of active, passive, and cell-based immunotherapies.",
     caseStudy: false,
     title: "Immunotherapy and inflammation in Parkinson's disease",
     area: ["Neuroimmunology", "Translational"],
@@ -291,8 +285,6 @@ export const RESEARCH = [
 // Dec 2, 2026) and its contribution matrix.
 export const MODELING_FEATURE = {
   slug: "in-stent-restenosis",
-  index: "M.01",
-  tier: "featured",
   caseStudy: true,
   title: "How oversized can a leg stent be? Modeling restenosis in nitinol stents",
   area: ["Mechanobiology", "Computational modeling"],
@@ -387,8 +379,6 @@ export const MODELING_FEATURE = {
 // prototyping plan (Oct 2026).
 export const DUFFING_FEATURE = {
   slug: "duffing-oscillator",
-  index: "M.02",
-  tier: "featured",
   caseStudy: true,
   title: "Building a tabletop Duffing oscillator to show chaos in class",
   area: ["Nonlinear dynamics", "Hardware prototyping"],
@@ -458,8 +448,6 @@ export const DUFFING_FEATURE = {
 // adding training data, so the outcomes below report both.
 export const SCUDEM_FEATURE = {
   slug: "ai-model-collapse",
-  index: "M.03",
-  tier: "featured",
   caseStudy: true,
   title: "Modeling AI model collapse when many models share the same data",
   area: ["Stochastic modeling", "Markov chains"],
@@ -567,8 +555,6 @@ export const SCUDEM_FEATURE = {
 // comes from simulation.
 export const CANOPY_FEATURE = {
   slug: "canopy-foraging",
-  index: "M.07",
-  tier: "featured",
   caseStudy: true,
   title: "CANOPY: what matters when two foragers can talk",
   area: ["Agent-based modeling", "Differential equations"],
@@ -662,7 +648,6 @@ export const DESIGN = [
   // Dec 2, 2026) for the needs, targets, concept history, selection, and the Spring questions.
   {
     slug: "distal-biceps-repair",
-    index: "D.01",
     caseStudy: true,
     title: "Distal biceps tendon repair system",
     area: ["Medical device design", "Orthopedics"],
@@ -783,7 +768,6 @@ export const DESIGN = [
   },
   {
     slug: "pediatric-crutch",
-    index: "D.02",
     caseStudy: true,
     title: "Height-adjustable crutch for kids",
     area: ["CAD", "Technical drawing"],
@@ -850,7 +834,6 @@ export const DESIGN = [
   },
   {
     slug: "prosthetic-hand",
-    index: "D.03",
     title: "Muscle-controlled 3D-printed prosthetic hand",
     area: ["Embedded systems", "Assistive devices"],
     lab: "GRiP Gaming Team",
@@ -867,8 +850,6 @@ export const DESIGN = [
 // COMAP MCM/ICM 2026, Problem A. Source: the team's paper.
 export const MCM_FEATURE = {
   slug: "smartphone-battery",
-  index: "M.04",
-  tier: "featured",
   caseStudy: true,
   title: "Why phone batteries drain unevenly",
   area: ["ODE modeling", "Uncertainty quantification"],
@@ -934,8 +915,6 @@ export const MCM_FEATURE = {
 // MAP 4484 team project. Source: the class presentation.
 export const SEATROUT_FEATURE = {
   slug: "seatrout",
-  index: "M.05",
-  tier: "featured",
   caseStudy: true,
   title: "Modeling Florida's Gulf spotted seatrout to test fishing rules",
   area: ["Population modeling", "Parameter estimation"],
@@ -1001,8 +980,6 @@ export const SEATROUT_FEATURE = {
 // and the published write-up on GitHub Pages.
 export const SHOT_DNA_FEATURE = {
   slug: "shot-dna",
-  index: "M.06",
-  tier: "featured",
   caseStudy: true,
   title: "Shot DNA: describing NBA players by the shots they take",
   area: ["Sports analytics", "Statistical modeling"],
@@ -1077,8 +1054,6 @@ export const SHOT_DNA_FEATURE = {
 // (Apr 17, 2026) and the CV entry. "Lab B" in the slides is our group.
 export const COLLAGEN_FEATURE = {
   slug: "collagen-fibroblasts",
-  index: "L.01",
-  tier: "featured",
   caseStudy: true,
   title: "Does a collagen coating push fibroblasts toward myofibroblasts?",
   area: ["Cell culture", "Tissue engineering"],

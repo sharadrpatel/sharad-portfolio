@@ -13,10 +13,11 @@ function zigzag(x1, x2, y, peaks = 6, amp = 7) {
 
 export function Figure({ n, caption, children, wide, photo, plate }) {
   return (
-    <figure className={`fig ${wide ? "fig--wide" : ""} ${photo ? "fig--photo" : ""} ${plate ? "fig--plate" : ""}`}>
+    <figure className={`fig ${wide ? "fig--wide is-wide" : ""} ${photo ? "fig--photo" : ""} ${plate ? "fig--plate" : ""}`}>
       <div className="fig__plot">{children}</div>
       <figcaption className="fig__caption">
-        <span className="fig__num">Fig. {n}</span> {caption}
+        {n && <span className="fig__num">Figure {n}. </span>}
+        {caption}
       </figcaption>
     </figure>
   );

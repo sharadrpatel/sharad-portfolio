@@ -10,7 +10,7 @@
 //
 // The molecule runs across the screen in landscape and down it in portrait.
 // With { strip: true } it instead fills its own canvas as a thin horizontal
-// band (the dividers between homepage sections, HelixRule.jsx).
+// band (the 404 page).
 
 const RAMP = " .,:;-=+*%#@";
 const TAU = Math.PI * 2;
