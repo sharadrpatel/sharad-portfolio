@@ -18,13 +18,15 @@ export default class ErrorBoundary extends Component {
     if (!this.state.failed) return this.props.children;
     return (
       <section role="alert">
-        <header className="col page-head">
+        <header className="page-head panel-wash">
+          <div className="shell">
           <h1 className="page-head__title">This page failed to load</h1>
           <p className="page-head__line">
             <a href={window.location.pathname}>Reloading</a> usually fixes it. <a href={PROFILE.cv}>My CV</a> and{" "}
             <a href={`mailto:${PROFILE.email}`}>email address</a> work either way.
           </p>
-        </header>
+        </div>
+      </header>
       </section>
     );
   }

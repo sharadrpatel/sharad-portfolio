@@ -9,17 +9,17 @@ export default function Post({ post }) {
   const html = useMemo(() => marked.parse(post.body), [post]);
   return (
     <article aria-labelledby="post-title">
-      <header className="col page-head">
-        <p className="page-head__back">
-          <Link to="/blog">{BLOG.name}</Link>
-        </p>
-        <h1 id="post-title" className="page-head__title">{post.title}</h1>
-        <ul className="page-head__facts">
-          <li>
+      <header className="page-head panel-wash">
+        <div className="shell">
+          <p className="page-head__back">
+            <Link to="/blog">{BLOG.name}</Link>
+          </p>
+          <h1 id="post-title" className="page-head__title">{post.title}</h1>
+          <p className="page-head__line">
             <time dateTime={post.date}>{formatPostDate(post.date)}</time>, {post.minutes} min read
             {post.draft && " (draft)"}
-          </li>
-        </ul>
+          </p>
+        </div>
       </header>
       <div className="col">
         <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />

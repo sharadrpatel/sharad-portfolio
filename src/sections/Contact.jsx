@@ -47,7 +47,7 @@ function CopyEmail({ email, targetId }) {
 export default function Contact() {
   const [user, domain] = PROFILE.email.split("@");
   return (
-    <Section id="contact" title="Contact">
+    <Section id="contact" title="Get in touch" className="contact">
       <p className="contact__email">
         <a href={`mailto:${PROFILE.email}`} id="contact-email">
           {user}

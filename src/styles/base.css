@@ -33,9 +33,9 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--f-text);
-  font-size: var(--t-read);
-  line-height: var(--lh-body);
+  font-family: var(--f-ui);
+  font-size: var(--t-ui);
+  line-height: 1.55;
   font-feature-settings: "kern", "liga";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -148,6 +148,17 @@ time {
 }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.shell {
+  width: min(var(--shell), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* A tinted panel, inset from the edges of the window or its container */
+.panel-wash {
+  background: var(--wash);
+  border-radius: var(--r-panel);
+}
 
 /* One centred column. Children sit in it; .is-wide ones may reach past it. */
 .col {

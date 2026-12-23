@@ -114,7 +114,7 @@ export default function Nav({ path, section }) {
   return (
     <>
       <header
-        className={`site-nav ${isHome ? "is-home" : ""} ${scrolled || !isHome ? "is-scrolled" : ""} ${open ? "is-open" : ""} ${
+        className={`site-nav ${isHome ? "is-home" : ""} ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""} ${
           tucked && !open ? "is-tucked" : ""
         }`}
         onFocus={() => setTucked(false)}

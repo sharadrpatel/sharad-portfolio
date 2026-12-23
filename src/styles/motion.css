@@ -1,6 +1,53 @@
 /* Motion. Nothing on the page moves by itself. The opening screen (intro.css)
-   aside, things move only when a visitor clicks them: anything that opens in
-   place, a page change, the theme switch. */
+   aside, things move only when a visitor points at or opens them. */
+
+/* ── Drawings come alive under the pointer or keyboard focus (Art.jsx) ─── */
+
+[class^="m-"],
+[class*=" m-"] {
+  transform-box: view-box;
+  transform-origin: 120px 90px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.card, .fold__button, .next, .page-head__grid):is(:hover, :focus-within, :focus-visible) {
+    .m-flex { animation: a-flex 2.4s ease-in-out infinite; }
+    .m-sway { animation: a-sway 3s ease-in-out infinite; }
+    .m-breathe { animation: a-breathe 3.6s ease-in-out infinite; }
+    .m-needle { animation: a-needle 2.4s ease-in-out infinite; }
+    .m-drift { animation: a-drift 2.8s ease-in-out infinite; }
+    .m-expand { animation: a-expand 2.8s ease-in-out infinite; }
+    .m-narrow { animation: a-narrow 2.8s ease-in-out infinite; }
+    .m-hop { animation: a-hop 3.2s ease-in-out infinite; }
+    .m-talk { animation: a-talk 1.2s linear infinite; }
+    .m-drain { animation: a-drain 3s ease-in-out infinite; }
+    .m-swim { animation: a-swim 2s ease-in-out infinite; }
+    .m-pop { animation: a-breathe 2.4s ease-in-out infinite; }
+    .m-extend { animation: a-extend 2.6s ease-in-out infinite; }
+    .m-curl { animation: a-curl 2.6s ease-in-out infinite; }
+    .m-stretch { animation: a-stretch 3s ease-in-out infinite; }
+  }
+}
+
+@keyframes a-flex { 50% { transform: rotate(-9deg); } }
+@keyframes a-sway { 30% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
+@keyframes a-breathe { 50% { transform: scale(1.06); } }
+@keyframes a-needle { 0%, 100% { transform: none; } 45%, 60% { transform: translate(14px, -7px); } }
+@keyframes a-drift { 50% { transform: translate(-12px, 4px); } }
+@keyframes a-expand { 50% { transform: scaleY(0.72); } }
+@keyframes a-narrow { 50% { transform: scaleX(2.2) scaleY(0.72); } }
+@keyframes a-hop {
+  0%, 100% { transform: none; }
+  25% { transform: translate(-18px, -26px); }
+  50% { transform: translate(36px, -48px); }
+  75% { transform: translate(72px, 0); }
+}
+@keyframes a-talk { to { stroke-dashoffset: -20; } }
+@keyframes a-drain { 50% { transform: scaleY(0.4); } }
+@keyframes a-swim { 30% { transform: translateX(-7px) rotate(-2deg); } 70% { transform: translateX(5px) rotate(2deg); } }
+@keyframes a-extend { 50% { transform: translateY(-10px); } }
+@keyframes a-curl { 50% { transform: scaleY(0.72); } }
+@keyframes a-stretch { 50% { transform: scaleX(1.12) scaleY(0.9); } }
 
 /* ── Things that open in place (Fold.jsx) ──────────────────────────────── */
 

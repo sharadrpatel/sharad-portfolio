@@ -5,15 +5,6 @@ export default function About() {
   return (
     <Section id="about" title="About">
       <div className="about">
-        <img
-          className="about__portrait"
-          src="/headshot.jpg"
-          alt="Portrait of Sharad Patel in a suit, in front of the University of Florida College of Medicine."
-          width="676"
-          height="733"
-          loading="lazy"
-          decoding="async"
-        />
         <div className="about__text">
           <p>
             What I like most is turning a question about how the body works into a model and then finding out whether
@@ -25,10 +16,15 @@ export default function About() {
             where I'm running a study on an infant caudal block simulator.
           </p>
           <p>Long term, I'd like a career that mixes clinical medicine with computational research.</p>
-          <p>
-            I'm finishing a {EDUCATION.degree.replace("B.S. ", "B.S. in ")} with a minor in Mathematics at the {EDUCATION.school}, graduating{" "}
-            {EDUCATION.graduation}, with a GPA of {EDUCATION.gpa}.
-          </p>
+        </div>
+        <div className="about__card panel-wash">
+          <h3>{EDUCATION.school}</h3>
+          <dl>
+            <div><dt>Degree</dt><dd>{EDUCATION.degree}</dd></div>
+            <div><dt>Minor</dt><dd>{EDUCATION.minor.replace("Minor in ", "")}</dd></div>
+            <div><dt>Graduating</dt><dd>{EDUCATION.graduation}</dd></div>
+            <div><dt>GPA</dt><dd>{EDUCATION.gpa}</dd></div>
+          </dl>
         </div>
       </div>
     </Section>

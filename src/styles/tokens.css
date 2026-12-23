@@ -1,54 +1,67 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens
 
-   The site is set like a paper: black on white, one centred column, and one
-   typeface, STIX Two, the face journals use for text and mathematics.
-   Order comes from size, italics and white space; there are no rules, boxes
-   or labels to hold it together. Cobalt marks only a link under the pointer
-   (and what matters in a figure).
+   Two inks on white. Cobalt comes from the opening screen's molecule and does
+   the work: buttons, links, line drawings. Brick comes from the building in
+   the portrait and is only ever the point of a drawing or a small mark.
+   Everything quiet is a tint of the cobalt, never a neutral grey.
 
+   Two typefaces: STIX Two (the face journals use) for names, titles and long
+   reading; Hanken Grotesk for the interface and anything read at a glance.
    (DM Mono belongs to the opening screen's molecule and to code.)
    ───────────────────────────────────────────────────────────────────────── */
 :root {
   --paper: #ffffff;
   --surface: #ffffff;
-  --wash: #f3f3f1;
-  --rule: #dcdcda;
-  --rule-strong: #b0b0ad;
+  --wash: #f0f2fc;
+  --wash-2: #e4e8fa;
+  --rule: #dfe2f2;
+  --rule-strong: #aeb4d6;
 
-  --ink: #111111;
-  --ink-2: #333333;
-  --ink-3: #666666;
+  --ink: #14162b;
+  --ink-2: #41455f;
+  --ink-3: #666a85;
 
   /* Cobalt */
   --accent: #2b39c4;
   --accent-ink: #1f2a99;
-  --accent-soft: #d9dcf5;
+  --accent-soft: #cdd3f7;
   --accent-wash: #eceefa;
+  --on-accent: #ffffff;
+  --panel: #2b39c4; /* the filled contact panel */
 
-  /* Oxide: reference values in figures */
+  /* Brick; also reference values in figures */
+  --brick: #e2553a;
   --data: #b4441c;
-  --data-soft: #f2dfd6;
+  --data-soft: #f7dfd8;
 
-  --nav-glass: rgb(255 255 255 / 0.94);
+  --art-blend: multiply;
+  --nav-glass: rgb(255 255 255 / 0.86);
+  --lift: 0 18px 40px -18px rgb(31 42 153 / 0.28);
 
   --f-text: "STIX Two Text", "STIX Two", "Times New Roman", Times, serif;
+  --f-ui: "Hanken Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
   --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Type scale */
-  --t-title: clamp(2.1rem, 1.6rem + 1.9vw, 2.9rem);
-  --t-section: clamp(1.65rem, 1.5rem + 0.6vw, 1.95rem);
-  --t-entry: clamp(1.3rem, 1.2rem + 0.4vw, 1.5rem);
+  --t-title: clamp(2.2rem, 1.5rem + 2.6vw, 3.5rem);
+  --t-section: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+  --t-card: clamp(1.4rem, 1.3rem + 0.4vw, 1.625rem);
   --t-read: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
-  --t-small: 1.0625rem;
-  --lh-body: 1.55;
+  --t-ui: 1.0625rem;
+  --t-small: 0.9375rem;
 
-  /* Layout */
+  /* Shape and space */
+  --r-panel: clamp(20px, 2.2vw, 32px);
+  --r-card: 20px;
+  --r-tile: 12px;
+  --gap: clamp(1rem, 0.7rem + 1vw, 1.5rem);
+  --shell: 70rem;
   --column: 42.5rem;
   --wide: 60rem;
   --gutter: clamp(1.25rem, 0.4rem + 3.4vw, 3.5rem);
   --nav-h: 72px;
-  --gap-section: clamp(6rem, 4.5rem + 5vw, 9rem);
+  --gap-section: clamp(5rem, 3.5rem + 5vw, 8.5rem);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
@@ -59,29 +72,35 @@
   color-scheme: light;
 }
 
-/* ── Dark ("black") theme ───────────────────────────────────────────────────
+/* ── Dark theme ─────────────────────────────────────────────────────────────
    Set on <html data-theme="dark"> by the theme switch, or from the system
    preference before first paint (index.html). */
 :root[data-theme="dark"] {
-  --paper: #0f0f0f;
-  --surface: #0f0f0f;
-  --wash: #1c1c1c;
-  --rule: #2e2e2e;
-  --rule-strong: #555553;
+  --paper: #0e0f1a;
+  --surface: #0e0f1a;
+  --wash: #181a2c;
+  --wash-2: #22253d;
+  --rule: #2a2d47;
+  --rule-strong: #535879;
 
-  --ink: #f0f0ee;
-  --ink-2: #cfcfcc;
-  --ink-3: #9b9b98;
+  --ink: #eff0fa;
+  --ink-2: #c3c6dc;
+  --ink-3: #9599b6;
 
   --accent: #9aa5ff;
   --accent-ink: #c3c9ff;
-  --accent-soft: #2a2f63;
+  --accent-soft: #2c3266;
   --accent-wash: #191c3a;
+  --on-accent: #0e0f1a;
+  --panel: #252f9c;
 
+  --brick: #f27a5f;
   --data: #f0875a;
   --data-soft: #3a2117;
 
-  --nav-glass: rgb(15 15 15 / 0.92);
+  --art-blend: normal;
+  --nav-glass: rgb(14 15 26 / 0.86);
+  --lift: 0 18px 40px -18px rgb(0 0 0 / 0.7);
 
   color-scheme: dark;
 }

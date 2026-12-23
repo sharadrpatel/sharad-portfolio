@@ -17,7 +17,7 @@ src/
   data/        Content: edit these to update the site (profile, research, projects, publications, experience)
   sections/    Homepage sections (Hero, Research, Projects, Publications, Experience, About, Contact)
   pages/       Home, case study (/work/:slug), blog, post, 404
-  components/  Nav, Footer, Intro, figures, and the few shared pieces (Section, Entry, Fold)
+  components/  Nav, Footer, Intro, figures, and the few shared pieces (Section, Card, Fold, Art)
   lib/         Minimal History-API router, page metadata, scroll helpers
   styles/      fonts, tokens, base, site (everything on the page), figures, blog, intro, motion
 scripts/       Build step that writes per-route HTML and the sitemap
@@ -25,24 +25,28 @@ scripts/       Build step that writes per-route HTML and the sitemap
 
 ## Design
 
-- The site is set like a paper: black on white, one centred column, one typeface. STIX Two is the
-  face scientific journals use for text and mathematics. Order comes from size, italics and white
-  space, not from rules, boxes or labels. Colours, type and widths are defined once in
-  `src/styles/tokens.css`; cobalt marks only a link under the pointer and what matters in a figure.
-- `Section` is the one layout: an italic name centred over the column. `Entry` is a piece of work with
-  a title, where and when, and a sentence. `Fold` is a one-line row that opens in place.
+- Two inks on white: cobalt (from the opening screen) for buttons, links and line drawings, brick
+  (from the portrait) only for the point of a drawing or a small mark. Quiet surfaces are tints of
+  the cobalt. Colours, type and sizes are defined once in `src/styles/tokens.css`.
+- STIX Two sets names, titles and long reading; Hanken Grotesk sets everything else.
+- Every project has a small drawing in `src/components/Art.jsx`, keyed by its slug (or `id` in
+  `projects.js`). It appears on the card or row, the case study header and "Next project". Groups
+  named `m-*` move while the card is pointed at; the motion is in `src/styles/motion.css` and is off
+  for visitors who ask for reduced motion. A new project needs a drawing here.
+- `Card` is a piece of work as a card: it links to its case study, or opens a sheet over the page when
+  it has none. `Fold` is a row that opens in place. Project figures only show once something is
+  opened.
 - The homepage shows no figures. They appear when a row is opened, and on the case studies.
-- Case studies (`src/pages/CaseStudy.jsx`) are laid out like articles: title, affiliation, abstract,
-  run-in headings, and tables ruled the way journals rule them. Figures and tables may reach wider
-  than the text (`is-wide`).
+- Case studies (`src/pages/CaseStudy.jsx`) open with a tinted header (title, drawing, where, role,
+  when), then read in one text column. Figures and tables may reach wider than it (`is-wide`).
 - Nothing on the page moves by itself. After the opening screen, things move only when a visitor
-  opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
+  points at a drawing, opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
 
 ## Content
 
 - Research entries live in `src/data/work.js`. Each shows on the homepage as its title and one
   sentence (`line`). `caseStudy: true` generates a page at `/work/<slug>`; entries without one open
-  in place.
+  in a sheet over the page.
 - Projects opens with three picks: edit the `PICKS` list in `src/sections/Projects.jsx` to change
   them. The rest of the design, wet lab and modeling entries, and the smaller projects in
   `src/data/projects.js`, are the rows below.

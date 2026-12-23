@@ -19,7 +19,7 @@
           var t = localStorage.getItem("sp-theme");
           if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.dataset.theme = t;
-          if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#0f0f0f";
+          if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#0e0f1a";
         } catch (e) {}
       })();
     </script>
@@ -72,7 +72,7 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="/node_modules/@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-italic.woff2"
+      href="/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2"
     />
     <!-- The opening screen's helix is drawn in DM Mono -->
     <link

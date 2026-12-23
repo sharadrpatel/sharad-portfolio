@@ -1,4 +1,6 @@
 import { useId, useState } from "react";
+import Art from "./Art.jsx";
+import Icon from "./Icon.jsx";
 
 // Shared by everything that opens in place: the button's props and the panel
 // it controls. Panel children may be a function, called with whether it has
@@ -34,19 +36,26 @@ export function useFold(defaultOpen = false) {
 }
 
 // One line in a list: what it is, where, when. Opens to the detail.
-export default function Fold({ id, title, note, when, slug, defaultOpen, children }) {
+export default function Fold({ id, as: Heading = "h3", art, title, note, badge, when, slug, defaultOpen, children }) {
   const { button, panel } = useFold(defaultOpen);
   return (
-    <li id={id} className="fold">
-      <h3 className="fold__head">
+    <li id={id} className={`fold ${art ? "fold--art" : ""}`}>
+      <Heading className="fold__head">
         <button {...button} className="fold__button">
-          <span>
+          {art && (
+            <span className="fold__art">
+              <Art name={art} />
+            </span>
+          )}
+          <span className="fold__name">
             <span className="fold__title" data-morph={slug}>{title}</span>
-            {note && <span className="fold__note">, {note}</span>}
+            {note && <span className="fold__note">{note}</span>}
+            {badge && <span className="chip chip--brick">{badge}</span>}
           </span>
-          {when && <span className="fold__when">{when}</span>}
+          <span className="fold__when">{when}</span>
+          <Icon name="plus" />
         </button>
-      </h3>
+      </Heading>
       {panel(children)}
     </li>
   );
