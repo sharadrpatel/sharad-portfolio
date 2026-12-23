@@ -1,3 +1,4 @@
+import { EDUCATION } from "../data/profile.js";
 import Section from "../components/Section.jsx";
 
 export default function About() {
@@ -24,6 +25,10 @@ export default function About() {
             where I'm running a study on an infant caudal block simulator.
           </p>
           <p>Long term, I'd like a career that mixes clinical medicine with computational research.</p>
+          <p>
+            I'm finishing a {EDUCATION.degree.replace("B.S. ", "B.S. in ")} with a minor in Mathematics at the {EDUCATION.school}, graduating{" "}
+            {EDUCATION.graduation}, with a GPA of {EDUCATION.gpa}.
+          </p>
         </div>
       </div>
     </Section>

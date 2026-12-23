@@ -79,18 +79,13 @@ function Mutation() {
 export default function NotFound() {
   return (
     <section className="not-found" aria-labelledby="nf-title">
-      <div className="wrap row page-head">
-        <p className="row__name">404</p>
-        <div className="row__body">
-          <h1 id="nf-title" className="page-head__title">This page doesn't exist.</h1>
-          <p className="case__summary">
-            The link might be out of date. Try starting from <Link to="/">the homepage</Link>.
-          </p>
-        </div>
-      </div>
-      <div className="wrap">
-        <Mutation />
-      </div>
+      <header className="col page-head">
+        <h1 id="nf-title" className="page-head__title">This page doesn't exist</h1>
+        <p className="page-head__line">
+          The link might be out of date. Try starting from <Link to="/">the homepage</Link>.
+        </p>
+      </header>
+      <Mutation />
     </section>
   );
 }

@@ -58,7 +58,7 @@ export default function Projects() {
             id={`project-${w.slug}`}
             slug={w.caseStudy ? w.slug : undefined}
             title={w.title}
-            note={w.badge ?? w.lab}
+            note={w.badge}
             when={shortPeriod(w.period)}
             defaultOpen={target === w.slug}
           >
@@ -69,7 +69,7 @@ export default function Projects() {
                     <FigureArt name={w.figure} />
                   </div>
                 )}
-                {w.badge && <p>{w.lab}</p>}
+                <p className="panel__where">{w.lab}</p>
                 <p>{w.summary ?? w.question ?? w.problem}</p>
                 {!w.caseStudy && w.method && <p>{w.method}</p>}
                 {!w.caseStudy && w.contribution && <p>{w.contribution}</p>}
@@ -86,7 +86,8 @@ export default function Projects() {
           </Fold>
         ))}
         {PROJECTS.map((p) => (
-          <Fold key={p.id} id={`project-${p.id}`} title={p.title} note={p.context} defaultOpen={target === p.id}>
+          <Fold key={p.id} id={`project-${p.id}`} title={p.title} defaultOpen={target === p.id}>
+            <p className="panel__where">{p.context}</p>
             <p>{p.problem}</p>
             <p>{p.method}</p>
             <p>{p.outcome}</p>

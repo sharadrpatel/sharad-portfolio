@@ -14,37 +14,43 @@ npm run dev
 
 ```
 src/
-  data/        Content — edit these to update the site (profile, research, projects, publications, experience)
+  data/        Content: edit these to update the site (profile, research, projects, publications, experience)
   sections/    Homepage sections (Hero, Research, Projects, Publications, Experience, About, Contact)
-  pages/       Home, case-study page (/work/:slug), 404
-  components/  Nav, Footer, figures, intro, small UI primitives (section heads, buttons)
+  pages/       Home, case study (/work/:slug), blog, post, 404
+  components/  Nav, Footer, Intro, figures, and the few shared pieces (Section, Entry, Fold)
   lib/         Minimal History-API router, page metadata, scroll helpers
-  styles/      Design tokens and styles (fonts → tokens → base → components → sections → figures → case → motion → theme)
+  styles/      fonts, tokens, base, site (everything on the page), figures, blog, intro, motion
 scripts/       Build step that writes per-route HTML and the sitemap
 ```
 
-- Research entries live in `src/data/work.js`. Each shows on the homepage as its
-  title, question and a short summary. `caseStudy: true` generates a page at `/work/<slug>`, which
-  holds the figures, methods and numbers.
-- Design, wet lab, and modeling entries (also in `work.js`) and the smaller projects in
-  `src/data/projects.js` all feed the one Projects index. Entries with a case study link to
-  it; the rest expand in place.
-- Every project row in the Projects index opens a short brief in place (question, what was built, the
-  approach, my part, headline results, tools); entries with a case study link on to it from there. The
-  brief is generated from the same fields the case-study page uses, so there is nothing extra to write.
-- Colors, type, and spacing are defined once in `src/styles/tokens.css`: bone paper, near-black ink, one
-  cobalt accent. The paper carries a faint grain (`--paper-grain`, SVG noise in a data URI, one tuning
-  per theme). Schibsted Grotesk for structure (headings, labels, interface), Source Serif 4 for
-  reading, DM Mono only for data (dates, catalog codes, tool names, figure readouts). The fonts are
-  self-hosted from the `@fontsource` packages; `src/styles/fonts.css` declares just the subsets in use.
-- Motion has two layers, both off under `prefers-reduced-motion`:
-  - Scrubbed scenes follow the scroll both ways. `src/lib/scroll.js` gives a registered element a
-    `--p` custom property (0 → 1) from one shared rAF loop, and `src/styles/scenes.css` is written
-    against it: the hero name parting, section titles gliding in, figures
-    drawing themselves, timeline rails filling, the About passage inking in word by word
-    (`ScrollWords.jsx`), and the portrait warming to color.
-  - Entrances play once when something first comes into view (`Reveal.jsx`, `SectionHead`).
-  The opening screen (`Intro.jsx`, drawn by `src/lib/helix.js`) is a DNA double helix in text
+## Design
+
+- The site is set like a paper: black on white, one centred column, one typeface. STIX Two is the
+  face scientific journals use for text and mathematics. Order comes from size, italics and white
+  space, not from rules, boxes or labels. Colours, type and widths are defined once in
+  `src/styles/tokens.css`; cobalt marks only a link under the pointer and what matters in a figure.
+- `Section` is the one layout: an italic name centred over the column. `Entry` is a piece of work with
+  a title, where and when, and a sentence. `Fold` is a one-line row that opens in place.
+- The homepage shows no figures. They appear when a row is opened, and on the case studies.
+- Case studies (`src/pages/CaseStudy.jsx`) are laid out like articles: title, affiliation, abstract,
+  run-in headings, and tables ruled the way journals rule them. Figures and tables may reach wider
+  than the text (`is-wide`).
+- Nothing on the page moves by itself. After the opening screen, things move only when a visitor
+  opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
+
+## Content
+
+- Research entries live in `src/data/work.js`. Each shows on the homepage as its title and one
+  sentence (`line`). `caseStudy: true` generates a page at `/work/<slug>`; entries without one open
+  in place.
+- Projects opens with three picks: edit the `PICKS` list in `src/sections/Projects.jsx` to change
+  them. The rest of the design, wet lab and modeling entries, and the smaller projects in
+  `src/data/projects.js`, are the rows below.
+- `public/CV.pdf` is the downloadable CV and the factual source for site content.
+
+## How it works
+
+- The opening screen (`Intro.jsx`, drawn by `src/lib/helix.js`) is a DNA double helix in text
   characters, turning while a pulse of light travels along it and leaning a little toward the mouse;
   where the mouse rests on it, the strands melt apart and the twist relaxes. It follows the site's
   theme (ink on paper in light mode, bone on near-black in dark mode), and the melted-open bases read
@@ -68,25 +74,15 @@ scripts/       Build step that writes per-route HTML and the sitemap
   it dozes: it slows, the light dims, it stretches now and then, and any movement wakes it. The timings are at the top of `Intro.jsx`. It
   shows on the homepage only, once per session, never under reduced motion; Esc skips it. Add
   `?intro=show` to the address to see it every time, or `?intro=off` to turn it off.
-- Selected work (`src/sections/Featured.jsx`) is three numbered text cards at the top of Projects,
-  each with a one-line pitch and a headline result. Edit the `PICKS` list there to change them.
-- The homepage shows no project figures until asked: they appear when a project row or "Show figure"
-  is opened, and on the case studies.
-- Page transitions (`src/lib/transition.js`, styles at the end of `motion.css`): opening a case
-  study from a project row, a Selected work row, a research plate or "Next case study", the
-  project's title grows into the page heading and its catalog code moves into the breadcrumb, while
-  the rest of the page dips to paper and the new one rises in; going back, the heading shrinks into
-  its row. Browser back and forward do the same. Titles opt in with `data-morph="<slug>"` and codes
-  with `data-morph-code="<slug>"`. Browsers without view transitions, and reduced motion, change
-  pages instantly.
+- Page transitions (`src/lib/transition.js`, styles in `motion.css`): opening a case study, the
+  project's title grows from its place in the list into the page heading while the rest of the page
+  changes over; going back, it shrinks into its row. Titles opt in with `data-morph="<slug>"`.
+  Browsers without view transitions, and reduced motion, change pages instantly.
 - The 404 page (`src/pages/NotFound.jsx`) draws a band of the helix melted open in the middle, with
   one mismatched base pair in the accent colour (T across from G, where a C belongs).
 - Scrolling is the browser's own; `src/lib/scrolling.js` only glides in-page links and holds the page
-  still under the intro and the mobile menu. Everything that follows the scroll (scenes, the nav, the
-  helix dividers) runs in one loop in `src/lib/scroll.js` (`useScrub`, `onScrollFrame`) that does all
-  its reads before any writes. Add new scroll effects there rather than with a scroll listener.
-- Numbers are rendered as their real values. `CountUp.jsx` only plays on a figure arriving from below
-  the fold, and never leaves a placeholder on the page.
+  still under the intro and the mobile menu. Anything that follows the scroll (only the nav, now)
+  runs through `onScrollFrame` in `src/lib/scroll.js`, which does all its reads before any writes.
 - Themes: white (default) and black. Dark values live under `:root[data-theme="dark"]` in
   `tokens.css`; `index.html` sets the theme before first paint (saved choice, else system setting),
   and `ThemeToggle.jsx` switches it with a circular view transition.
@@ -96,19 +92,17 @@ scripts/       Build step that writes per-route HTML and the sitemap
   correctly. `public/og.png` is the preview image. If the primary domain changes, update `SITE_URL`
   there and the URLs in `index.html` and `public/robots.txt`.
 - Figure plots in `public/images/` are lossless WebP. New plots can be added as PNG or WebP; set the
-  path and pixel size in `src/components/figures.jsx`. Exported plots and drawings sit on one light
-  mat in both themes at a capped height; photos (`photo: true`) run edge to edge. Every case-study
-  figure is captioned "Fig. N — …".
-- The nav bar holds five links (Research, Projects, Publications, About, Contact). The phone menu
-  lists every section; Experience and Cross Sections are also linked from the footer. Homepage
-  section heads are numbered (§ 01 … § 06) in the same mono style as the catalog codes.
-- `public/CV.pdf` is the downloadable CV and the factual source for site content.
+  path and pixel size in `src/components/figures.jsx`. Exported plots sit straight on the white page,
+  and on a light mat in the dark theme.
+- The nav bar holds Research, Projects, Publications, Experience, About and the CV. The phone menu
+  adds Contact and Cross Sections.
+- The fonts are self-hosted from the `@fontsource` packages; `src/styles/fonts.css` declares just the
+  subsets in use.
 
 ## Writing a blog post
 
-The blog is called **Cross Sections**. Its name, volume, and tagline live in `src/data/blog.js`, and
-its mark is `src/components/CrossSectionsMark.jsx`. Posts are numbered as issues (No. 01, No. 02, …) in
-the order they were published. The address stays `/blog`.
+The blog is called **Cross Sections**. Its name and tagline live in `src/data/blog.js`. The address
+stays `/blog`.
 
 Posts are Markdown files in `src/posts/`. The file name becomes the address:
 `src/posts/my-first-post.md` is published at `/blog/my-first-post`.
@@ -125,7 +119,7 @@ Vercel rebuilds the site automatically.
 Coming from a rich-text document: Google Docs can export Markdown directly
 (**File → Download → Markdown (.md)**). Then add the header block at the top.
 
-The blog page shows "No. 01 · In preparation" until the first published post exists.
+The blog page says nothing is posted yet until the first published post exists.
 
 ## Deployment
 

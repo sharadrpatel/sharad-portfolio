@@ -4,38 +4,30 @@ import { Link } from "../lib/router.jsx";
 
 export default function Blog() {
   return (
-    <section className="blog" aria-labelledby="blog-title">
-      <header className="wrap row page-head">
-        <p className="row__name">
-          <Link to="/">Home</Link>
-        </p>
-        <div className="row__body">
-          <h1 id="blog-title" className="page-head__title">{BLOG.name}</h1>
-          <p className="case__summary">{BLOG.tagline}</p>
-        </div>
+    <section aria-labelledby="blog-title">
+      <header className="col page-head">
+        <h1 id="blog-title" className="page-head__title">{BLOG.name}</h1>
+        <p className="page-head__line">{BLOG.tagline}</p>
       </header>
-
-      <div className="wrap row blog__list">
-        <div className="row__body">
-          {POSTS.length === 0 ? (
-            <p>Nothing posted yet. I'm working on the first one.</p>
-          ) : (
-            <ul className="entries">
-              {POSTS.map((p) => (
-                <li key={p.slug} className="entry">
-                  <h2 className="entry__title">
-                    <Link to={`/blog/${p.slug}`}>{p.title}</Link>
-                  </h2>
-                  {p.summary && <p className="entry__line">{p.summary}</p>}
-                  <p className="entry__meta">
-                    <time dateTime={p.date}>{formatPostDate(p.date)}</time>
-                    <span>{p.draft ? "Draft" : `${p.minutes} min read`}</span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      <div className="col sec">
+        {POSTS.length === 0 ? (
+          <p className="blog__empty">Nothing posted yet. I'm working on the first one.</p>
+        ) : (
+          <ul className="entries">
+            {POSTS.map((p) => (
+              <li key={p.slug} className="entry">
+                <h2 className="entry__title">
+                  <Link to={`/blog/${p.slug}`}>{p.title}</Link>
+                </h2>
+                <p className="entry__meta">
+                  <time dateTime={p.date}>{formatPostDate(p.date)}</time>
+                  {p.draft ? ", draft" : `, ${p.minutes} min read`}
+                </p>
+                {p.summary && <p className="entry__line">{p.summary}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

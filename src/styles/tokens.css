@@ -1,92 +1,77 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens
 
-   Bone paper, near-black ink, and one cobalt for links and the hero's curve.
-   Oxide is kept for reference data in figures only.
+   The site is set like a paper: black on white, one centred column, and one
+   typeface, STIX Two, the face journals use for text and mathematics.
+   Order comes from size, italics and white space; there are no rules, boxes
+   or labels to hold it together. Cobalt marks only a link under the pointer
+   (and what matters in a figure).
 
-   Two families, and two sizes that do nearly all the work:
-   - Schibsted Grotesk  names, titles, navigation, labels
-   - Source Serif 4     anything read as a sentence
    (DM Mono belongs to the opening screen's molecule and to code.)
-
-   Order comes from white space and one repeated grid (.row in site.css):
-   a quiet name on the left, the content on the right. Lines are drawn only
-   between rows that can be opened.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  /* Surfaces */
-  --paper: #f3f2ee;
-  --surface: #fbfaf7;
-  --wash: #e9e7e1;
-  --rule: #d9d6ce;
-  --rule-strong: #b9b6ac;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --wash: #f3f3f1;
+  --rule: #dcdcda;
+  --rule-strong: #b0b0ad;
 
-  /* Ink */
-  --ink: #121211;
-  --ink-2: #3d3c38;
-  --ink-3: #64635d;
+  --ink: #111111;
+  --ink-2: #333333;
+  --ink-3: #666666;
 
-  /* Accent: cobalt */
+  /* Cobalt */
   --accent: #2b39c4;
   --accent-ink: #1f2a99;
   --accent-soft: #d9dcf5;
   --accent-wash: #eceefa;
 
-  /* Data: oxide (reference values in figures) */
+  /* Oxide: reference values in figures */
   --data: #b4441c;
   --data-soft: #f2dfd6;
 
-  /* Nav glass */
-  --nav-glass: rgb(243 242 238 / 0.92);
+  --nav-glass: rgb(255 255 255 / 0.94);
 
-  /* Families */
-  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --f-text: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --f-text: "STIX Two Text", "STIX Two", "Times New Roman", Times, serif;
   --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Type scale */
-  --t-statement: clamp(1.75rem, 1.25rem + 1.9vw, 2.75rem);
-  --t-title: clamp(1.4rem, 1.2rem + 0.75vw, 1.8rem);
-  --t-read: 1.125rem;
-  --t-ui: 0.9375rem;
-  --t-small: 0.875rem;
-  --lh-body: 1.6;
-
-  /* Space */
-  --gap-section: clamp(6rem, 4rem + 8vw, 11rem);
-  --gap-entry: clamp(2.75rem, 2rem + 2vw, 4rem);
+  --t-title: clamp(2.1rem, 1.6rem + 1.9vw, 2.9rem);
+  --t-section: clamp(1.65rem, 1.5rem + 0.6vw, 1.95rem);
+  --t-entry: clamp(1.3rem, 1.2rem + 0.4vw, 1.5rem);
+  --t-read: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+  --t-small: 1.0625rem;
+  --lh-body: 1.55;
 
   /* Layout */
-  --max: 1280px;
-  --measure: 38rem;
+  --column: 42.5rem;
+  --wide: 60rem;
   --gutter: clamp(1.25rem, 0.4rem + 3.4vw, 3.5rem);
-  --col-gap: clamp(1rem, 0.4rem + 1.8vw, 2.25rem);
-  --nav-h: 64px;
+  --nav-h: 72px;
+  --gap-section: clamp(6rem, 4.5rem + 5vw, 9rem);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 160ms;
   --dur: 280ms;
-  --dur-slow: 700ms;
 
   color-scheme: light;
 }
 
 /* ── Dark ("black") theme ───────────────────────────────────────────────────
-   Same structure, inverted: near-black paper, bone ink, a lighter cobalt. Set
-   on <html data-theme="dark"> by the theme switch, or from the system
+   Set on <html data-theme="dark"> by the theme switch, or from the system
    preference before first paint (index.html). */
 :root[data-theme="dark"] {
-  --paper: #0e0e0d;
-  --surface: #161615;
-  --wash: #1c1c1a;
-  --rule: #2c2b28;
-  --rule-strong: #4b4a45;
+  --paper: #0f0f0f;
+  --surface: #0f0f0f;
+  --wash: #1c1c1c;
+  --rule: #2e2e2e;
+  --rule-strong: #555553;
 
-  --ink: #f1efe9;
-  --ink-2: #c6c4bc;
-  --ink-3: #9a988f;
+  --ink: #f0f0ee;
+  --ink-2: #cfcfcc;
+  --ink-3: #9b9b98;
 
   --accent: #9aa5ff;
   --accent-ink: #c3c9ff;
@@ -96,7 +81,7 @@
   --data: #f0875a;
   --data-soft: #3a2117;
 
-  --nav-glass: rgb(14 14 13 / 0.88);
+  --nav-glass: rgb(15 15 15 / 0.92);
 
   color-scheme: dark;
 }

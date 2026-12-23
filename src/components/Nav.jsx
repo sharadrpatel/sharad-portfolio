@@ -6,16 +6,15 @@ import ThemeToggle from "./ThemeToggle.jsx";
 import { holdScroll, releaseScroll } from "../lib/scrolling.js";
 import { onScrollFrame } from "../lib/scroll.js";
 
-// The bar carries the five main stops; the menu on small screens lists
-// everything. Experience is reached by reading down the page (and from About),
-// Cross Sections from the footer.
+// The bar carries the main stops; the menu on small screens lists everything.
+// Contact is the end of the page, and Cross Sections is in the footer.
 export const NAV = [
   { id: "research", label: "Research", primary: true },
   { id: "projects", label: "Projects", primary: true },
   { id: "publications", label: "Publications", primary: true },
-  { id: "experience", label: "Experience" },
+  { id: "experience", label: "Experience", primary: true },
   { id: "about", label: "About", primary: true },
-  { id: "contact", label: "Contact", primary: true },
+  { id: "contact", label: "Contact" },
   { id: "blog", label: BLOG.name, to: "/blog" },
 ];
 
@@ -120,7 +119,7 @@ export default function Nav({ path, section }) {
         }`}
         onFocus={() => setTucked(false)}
       >
-        <div className="site-nav__inner wrap">
+        <div className="site-nav__inner">
           <Link to="/" className="wordmark">
             <span>
               {PROFILE.name}
@@ -161,7 +160,7 @@ export default function Nav({ path, section }) {
       </header>
 
       <div id="mobile-menu" ref={menuRef} className="mobile-menu" hidden={!open}>
-        <nav aria-label="Primary mobile" className="wrap">
+        <nav aria-label="Primary mobile">
           <ul>
             {NAV.map((n) => (
               <li key={n.id}>

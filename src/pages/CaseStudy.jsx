@@ -5,13 +5,13 @@ import { WorkFigure } from "../components/figures.jsx";
 import Section from "../components/Section.jsx";
 import SpecTable from "../components/SpecTable.jsx";
 
-// Named steps: what was done, in order, each with a short heading.
+// What was done, in order, each step with a run-in heading as in a paper.
 function Steps({ items }) {
   return (
     <ol className="steps">
       {items.map((a) => (
         <li key={a.label}>
-          <h3>{a.label}</h3>
+          <h3>{a.label}.</h3>{" "}
           <p>
             <Rich text={a.text} />
           </p>
@@ -29,44 +29,23 @@ export default function CaseStudy({ work: w }) {
 
   return (
     <article className="case" aria-labelledby="case-title">
-      <header className="wrap row page-head">
-        <p className="row__name">
+      <header className="col page-head">
+        <p className="page-head__back">
           <Link to={backHref}>{isResearch ? "Research" : "Projects"}</Link>
         </p>
-        <div className="row__body">
-          <h1 id="case-title" className="page-head__title" data-case-title>{w.title}</h1>
-          <p className="case__summary">{w.summary}</p>
-          <dl className="facts">
-            <div>
-              <dt>Where</dt>
-              <dd>{w.lab}, {w.org}</dd>
-            </div>
-            {w.period && (
-              <div>
-                <dt>When</dt>
-                <dd>{w.period}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Role</dt>
-              <dd>{w.role}</dd>
-            </div>
-            {w.badge && (
-              <div>
-                <dt>Recognition</dt>
-                <dd>{w.badge}</dd>
-              </div>
-            )}
-          </dl>
-          {w.links && <OutLinks links={w.links} />}
-        </div>
+        <h1 id="case-title" className="page-head__title" data-case-title>{w.title}</h1>
+        <ul className="page-head__facts">
+          <li>{w.lab}, {w.org}</li>
+          <li>{[w.role, w.period].filter(Boolean).join(", ")}</li>
+          {w.badge && <li>{w.badge}</li>}
+        </ul>
+        {w.links && <OutLinks links={w.links} />}
+        <p className="page-head__abstract">{w.summary}</p>
       </header>
 
       {w.figure && (
-        <div className="wrap row case__lead">
-          <div className="row__body">
-            <WorkFigure name={w.figure} n={++fig} wide />
-          </div>
+        <div className="col case__lead">
+          <WorkFigure name={w.figure} n={++fig} wide />
         </div>
       )}
 
@@ -87,10 +66,9 @@ export default function CaseStudy({ work: w }) {
           <p>{sp.background}</p>
           <Steps items={sp.approach} />
           {sp.finding && (
-            <>
-              <h3>Early results</h3>
-              <p>{sp.finding}</p>
-            </>
+            <div className="steps">
+              <h3>Early results.</h3> <p>{sp.finding}</p>
+            </div>
           )}
           <p className="case__note">{sp.status}</p>
           <p className="case__note">Tools: {sp.tools.join(", ")}</p>
@@ -153,13 +131,11 @@ export default function CaseStudy({ work: w }) {
         </Section>
       )}
 
-      <nav className="sec next" aria-label="More work">
-        <div className="wrap row">
-          <p className="row__name">Next</p>
-          <p className="row__body">
-            <Link to={`/work/${next.slug}`} data-morph={next.slug}>{next.title}</Link>
-          </p>
-        </div>
+      <nav className="sec col next" aria-label="More work">
+        <p>Next</p>
+        <p className="next__title">
+          <Link to={`/work/${next.slug}`} data-morph={next.slug}>{next.title}</Link>
+        </p>
       </nav>
     </article>
   );

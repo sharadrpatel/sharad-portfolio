@@ -8,24 +8,22 @@ export default function Post({ post }) {
   // Posts are Markdown files from this repository, so their HTML is trusted.
   const html = useMemo(() => marked.parse(post.body), [post]);
   return (
-    <article className="post" aria-labelledby="post-title">
-      <header className="wrap row page-head">
-        <p className="row__name">
+    <article aria-labelledby="post-title">
+      <header className="col page-head">
+        <p className="page-head__back">
           <Link to="/blog">{BLOG.name}</Link>
         </p>
-        <div className="row__body">
-          <h1 id="post-title" className="page-head__title">{post.title}</h1>
-          <p className="case__note">
+        <h1 id="post-title" className="page-head__title">{post.title}</h1>
+        <ul className="page-head__facts">
+          <li>
             <time dateTime={post.date}>{formatPostDate(post.date)}</time>, {post.minutes} min read
             {post.draft && " (draft)"}
-          </p>
-        </div>
+          </li>
+        </ul>
       </header>
-      <div className="wrap row">
-        <div className="row__body">
-          <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />
-          {post.tags.length > 0 && <p className="case__note">Topics: {post.tags.join(", ")}</p>}
-        </div>
+      <div className="col">
+        <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />
+        {post.tags.length > 0 && <p className="case__note">Topics: {post.tags.join(", ")}</p>}
       </div>
     </article>
   );

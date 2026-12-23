@@ -10,7 +10,7 @@
     />
     <meta name="author" content="Sharad Patel" />
     <link rel="canonical" href="https://www.sharadrpatel.com/" />
-    <meta name="theme-color" content="#f3f2ee" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light dark" />
     <script>
       // Pick the theme before first paint: a saved choice, else the system setting.
@@ -19,7 +19,7 @@
           var t = localStorage.getItem("sp-theme");
           if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.dataset.theme = t;
-          if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#0e0e0d";
+          if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#0f0f0f";
         } catch (e) {}
       })();
     </script>
@@ -65,14 +65,14 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="/node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2"
+      href="/node_modules/@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-normal.woff2"
     />
     <link
       rel="preload"
       as="font"
       type="font/woff2"
       crossorigin
-      href="/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2"
+      href="/node_modules/@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-italic.woff2"
     />
     <!-- The opening screen's helix is drawn in DM Mono -->
     <link
@@ -87,7 +87,7 @@
     <div id="root"></div>
     <noscript>
       <div style="max-width: 40rem; padding: 2rem; font-family: Georgia, serif; line-height: 1.5">
-        <h1 style="font-family: Helvetica, Arial, sans-serif">Sharad Patel</h1>
+        <h1>Sharad Patel</h1>
         <p>
           Biomedical engineering student at the University of Florida. I build computational models of how the body
           works, mostly in biomechanics and physiology, and compare them against experimental data.

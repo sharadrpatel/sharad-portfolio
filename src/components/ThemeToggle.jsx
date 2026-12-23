@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { prefersReducedMotion } from "../lib/motion.js";
 
 const KEY = "sp-theme";
-const COLORS = { light: "#f3f2ee", dark: "#0e0e0d" };
+const COLORS = { light: "#ffffff", dark: "#0f0f0f" };
 
 function current() {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";

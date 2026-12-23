@@ -40,8 +40,10 @@ export default function Fold({ id, title, note, when, slug, defaultOpen, childre
     <li id={id} className="fold">
       <h3 className="fold__head">
         <button {...button} className="fold__button">
-          <span className="fold__title" data-morph={slug}>{title}</span>
-          {note && <span className="fold__note">{note}</span>}
+          <span>
+            <span className="fold__title" data-morph={slug}>{title}</span>
+            {note && <span className="fold__note">, {note}</span>}
+          </span>
           {when && <span className="fold__when">{when}</span>}
         </button>
       </h3>

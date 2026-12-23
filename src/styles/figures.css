@@ -5,34 +5,27 @@
   gap: 0.75rem;
 }
 
-.fig__plot {
-  padding: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
-  background: var(--surface);
-}
-
+/* Plots sit straight on the page, as they would in print */
 .fig__plot svg {
   width: 100%;
   height: auto;
 }
 
-.fig--wide .fig__plot {
-  padding: clamp(1rem, 0.5rem + 2vw, 2rem) clamp(1rem, 0.5rem + 3vw, 3rem);
-}
-
 .fig--wide .fig__plot svg {
-  max-width: 34rem;
+  max-width: 38rem;
   margin-inline: auto;
 }
 
 .fig__caption {
-  max-width: var(--measure);
-  font-family: var(--f-display);
+  width: min(100%, var(--column));
+  margin-inline: auto;
   font-size: var(--t-small);
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--ink-3);
 }
 
 .fig__num {
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -54,48 +47,35 @@
 .fig-strut { fill: var(--ink); }
 
 .fig-label {
-  font-family: var(--f-display);
-  font-size: 10px;
+  font-family: var(--f-text);
+  font-size: 11px;
   fill: var(--ink-3);
 }
 
 .fig-label--ink { fill: var(--ink); }
 .fig-label--accent { fill: var(--accent); }
 
-/* Exported plots and drawings come on white, cream or grey grounds. They sit
-   on one light mat in both themes, at a capped height, so a run of them reads
-   as a set. In the dark theme the mat and the plot are dimmed together to
-   keep them from glaring. */
-.fig--plate .fig__plot {
-  --mat: #fbfaf7;
-  background: var(--mat);
-}
-
 .fig__plot img {
   width: auto;
   max-width: 100%;
-  max-height: min(34rem, 72vh);
+  max-height: min(38rem, 78vh);
   height: auto;
   margin-inline: auto;
 }
 
-:root[data-theme="dark"] .fig--plate .fig__plot {
-  --mat: #e6e4de;
-}
-
-:root[data-theme="dark"] .fig--plate .fig__plot img {
-  filter: brightness(0.92) contrast(1.02);
-}
-
-.fig--photo .fig__plot,
-.fig--wide.fig--photo .fig__plot {
-  padding: 0;
-}
-
-.fig--photo .fig__plot img,
-.fig--wide.fig--photo .fig__plot img {
-  width: 100%;
-  max-width: none;
+.fig--photo .fig__plot img {
   max-height: none;
-  display: block;
+}
+
+/* Exported plots come on white, which is the page. On black they keep a light
+   mat, dimmed a little with the plot so they don't glare. */
+:root[data-theme="dark"] .fig--plate .fig__plot,
+:root[data-theme="dark"] .panel__figure:has(> img) {
+  padding: 1rem;
+  background: #e6e4de;
+}
+
+:root[data-theme="dark"] .fig--plate .fig__plot img,
+:root[data-theme="dark"] .panel__figure > img {
+  filter: brightness(0.9);
 }

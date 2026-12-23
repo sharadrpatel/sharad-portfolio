@@ -21,7 +21,8 @@ export const PROFILE = {
     "I'm a biomedical engineering student at UF. I build computational models of how the body works, mostly in biomechanics and physiology, and compare them against experimental data.",
 };
 
-// Shown in the hero ledger. Keep to the most representative current work.
+// Not shown on the site at the moment (also EDUCATION.coursework, INTERESTS and
+// TOOLKIT below). Kept so they can be brought back.
 export const CURRENTLY = [
   {
     what: "Modeling lung injury after transplant",

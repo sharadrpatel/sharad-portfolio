@@ -1,9 +1,9 @@
 import { Link } from "../lib/router.jsx";
 import { useFold } from "./Fold.jsx";
 
-// A piece of work given room: a large title, one sentence, and where and when
-// at the side. With a `slug` the title links to its case study; without one it
-// opens the children in place.
+// A piece of work: its title, where and when in italics, and one sentence.
+// With a `slug` the title links to its case study; without one it opens the
+// children in place.
 export default function Entry({ id, slug, title, line, where, when, children }) {
   const { button, panel } = useFold();
   return (
@@ -15,12 +15,9 @@ export default function Entry({ id, slug, title, line, where, when, children }) 
           <button {...button}>{title}</button>
         )}
       </h3>
+      <p className="entry__meta">{[where, when].filter(Boolean).join(", ")}</p>
       <p className="entry__line">{line}</p>
-      <p className="entry__meta">
-        <span>{where}</span>
-        {when && <span>{when}</span>}
-      </p>
-      {!slug && <div className="entry__panel">{panel(children)}</div>}
+      {!slug && panel(children)}
     </li>
   );
 }

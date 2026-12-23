@@ -2,7 +2,7 @@
 // narrow screens, so its wrapper is focusable and named for keyboard users.
 export default function SpecTable({ specs, caption, basisLabel = "Basis" }) {
   return (
-    <div className="spec-table-wrap" tabIndex={0} role="region" aria-label={caption}>
+    <div className="spec-table-wrap is-wide" tabIndex={0} role="region" aria-label={caption}>
       <table className="spec-table">
         <caption>{caption}</caption>
         <thead>

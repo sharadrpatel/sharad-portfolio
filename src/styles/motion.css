@@ -1,23 +1,6 @@
-/* Motion. Three things move on this site: the opening screen (intro.css), the
-   hero's curve drawing itself once and then following the scroll, and
-   whatever a visitor opens or follows. Nothing else animates on its own. */
-
-/* ── The hero's curve ──────────────────────────────────────────────────── */
-
-.attractor__line.is-drawing {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 4.2s cubic-bezier(0.45, 0.05, 0.25, 1) 0.5s forwards;
-}
-
-@keyframes draw {
-  to { stroke-dashoffset: 0; }
-}
-
-/* It waits for the opening screen to be out of the way */
-html.is-loading .attractor__line {
-  animation-play-state: paused;
-}
+/* Motion. Nothing on the page moves by itself. The opening screen (intro.css)
+   aside, things move only when a visitor clicks them: anything that opens in
+   place, a page change, the theme switch. */
 
 /* ── Things that open in place (Fold.jsx) ──────────────────────────────── */
 
@@ -133,11 +116,4 @@ html.is-theming *,
 html.is-theming *::before,
 html.is-theming *::after {
   transition: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .attractor__line.is-drawing {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
 }
