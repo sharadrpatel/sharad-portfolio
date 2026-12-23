@@ -9,5 +9,3 @@ export const BLOG = {
     "Cross Sections is Sharad Patel's blog about research and engineering projects.",
 };
 
-// Posts are numbered in the order they were published: the first is No. 01.
-export const issueNo = (n) => `No. ${String(n).padStart(2, "0")}`;

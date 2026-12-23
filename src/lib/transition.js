@@ -1,12 +1,10 @@
 // Page transitions between the homepage and case studies (View Transitions
-// API). Two things carry across: the project's title, which grows from its
-// row, card or plate into the case-study heading (and shrinks back on the way
-// home), and its catalog code (e.g. "R.01"), which moves into the breadcrumb.
-// Everything else dips to paper and the new page rises in (motion.css).
+// API). One thing carries across: the project's title, which grows from its
+// place in a list into the case-study heading, and shrinks back on the way
+// home. Everything else dips to paper and the new page rises in (motion.css).
 //
-// Titles opt in with data-morph="<slug>" and codes with data-morph-code="<slug>";
-// the case page marks its own with data-case-title and data-case-code. Names
-// are assigned per transition, only to the one visible element on each side,
+// Titles opt in with data-morph="<slug>"; the case page marks its own with
+// data-case-title. Names are assigned per transition, only to the one visible element on each side,
 // so a name is never used twice (which would cancel the transition).
 //
 // Browsers without the API, and visitors who prefer reduced motion, get the
@@ -67,19 +65,10 @@ function clearNames() {
   named.clear();
 }
 
-// The project's title and code on whichever page is showing.
-function ends(slug, { near, within, onCase }) {
-  if (onCase) {
-    return {
-      title: document.querySelector("[data-case-title]"),
-      code: document.querySelector("[data-case-code]"),
-    };
-  }
-  if (!slug) return {};
-  return {
-    title: pick(`[data-morph="${slug}"]`, { near, within }),
-    code: pick(`[data-morph-code="${slug}"]`, { near, within }),
-  };
+// The project's title on whichever page is showing.
+function titleOf(slug, { near, within, onCase }) {
+  if (onCase) return document.querySelector("[data-case-title]");
+  return slug ? pick(`[data-morph="${slug}"]`, { near, within }) : null;
 }
 
 // Run `update` (which renders the new route) inside a view transition.
@@ -95,7 +84,7 @@ export function morph(update, { from, to, source }) {
   clearNames();
   // Toward a case study the heading grows in; back out of one, it shrinks away
   html.classList.add("is-paging", toSlug ? "is-paging-open" : "is-paging-close");
-  const old = fromSlug && !toSlug ? ends(null, { onCase: true }) : ends(toSlug, { near: source });
+  const old = fromSlug && !toSlug ? titleOf(null, { onCase: true }) : titleOf(toSlug, { near: source });
 
   const t = document.startViewTransition(() => {
     clearNames();
@@ -104,14 +93,12 @@ export function morph(update, { from, to, source }) {
     // Incoming end: the case heading, or, back on the homepage, the title of
     // the project just left (inside the section the link points to, if any).
     const hash = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const next = toSlug ? ends(null, { onCase: true }) : ends(fromSlug, { within: hash || null });
-    if (old.title && next.title) name(next.title, "case-title");
-    if (old.code && next.code) name(next.code, "case-code");
+    const next = toSlug ? titleOf(null, { onCase: true }) : titleOf(fromSlug, { within: hash || null });
+    if (old && next) name(next, "case-title");
   });
 
-  // Named now, so the old page is captured with them
-  name(old.title, "case-title");
-  name(old.code, "case-code");
+  // Named now, so the old page is captured with it
+  name(old, "case-title");
 
   // A skipped transition (say, the page was hidden) still swaps the route
   t.ready.catch(() => {});

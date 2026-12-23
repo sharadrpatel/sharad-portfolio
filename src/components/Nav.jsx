@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, navigate } from "../lib/router.jsx";
 import { PROFILE } from "../data/profile.js";
 import { BLOG } from "../data/blog.js";
-import { Arrow } from "./ui.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { holdScroll, releaseScroll } from "../lib/scrolling.js";
 import { onScrollFrame } from "../lib/scroll.js";
@@ -64,17 +63,14 @@ export default function Nav({ path, section }) {
   // the page is held still, and a scroll asked for then would go nowhere.
   const pending = useRef(null);
 
-  const progressRef = useRef(null);
   useEffect(() => {
     let lastY = window.scrollY;
     let y = lastY;
-    let max = 0;
     // On the shared scroll loop (src/lib/scroll.js), so its reads land with
     // everyone else's before anything on the page is written
     return onScrollFrame({
-      read(vh) {
+      read() {
         y = window.scrollY;
-        max = document.documentElement.scrollHeight - vh;
       },
       write() {
         setScrolled(y > 8);
@@ -82,7 +78,6 @@ export default function Nav({ path, section }) {
           setTucked(y > 320 && y > lastY);
           lastY = y;
         }
-        if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
       },
     });
   }, [path]);
@@ -103,7 +98,7 @@ export default function Nav({ path, section }) {
         toggleRef.current?.focus();
       }
     };
-    const onResize = () => window.innerWidth > 1080 && setOpen(false);
+    const onResize = () => window.innerWidth >= 900 && setOpen(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
@@ -120,19 +115,17 @@ export default function Nav({ path, section }) {
   return (
     <>
       <header
-        className={`site-nav ${scrolled || !isHome ? "is-scrolled" : ""} ${open ? "is-open" : ""} ${
+        className={`site-nav ${isHome ? "is-home" : ""} ${scrolled || !isHome ? "is-scrolled" : ""} ${open ? "is-open" : ""} ${
           tucked && !open ? "is-tucked" : ""
         }`}
         onFocus={() => setTucked(false)}
       >
         <div className="site-nav__inner wrap">
           <Link to="/" className="wordmark">
-            <span className="wordmark__mark" aria-hidden="true">SP</span>
-            <span className="wordmark__name">
+            <span>
               {PROFILE.name}
               <span className="visually-hidden">, home</span>
             </span>
-            <span className="wordmark__role" aria-hidden="true">BME · University of Florida</span>
           </Link>
 
           <nav className="site-nav__links" aria-label="Primary">
@@ -144,13 +137,12 @@ export default function Nav({ path, section }) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a href={PROFILE.cv} target="_blank" rel="noopener">
+                  CV<span className="visually-hidden"> (PDF, opens in a new tab)</span>
+                </a>
+              </li>
             </ul>
-            <a className="btn btn--small btn--outline" href={PROFILE.cv} target="_blank" rel="noopener">
-              <span>
-                CV<span className="visually-hidden"> (PDF, opens in a new tab)</span>
-              </span>
-              <Arrow dir="out" />
-            </a>
           </nav>
 
           <ThemeToggle />
@@ -163,17 +155,15 @@ export default function Nav({ path, section }) {
             aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
           >
-            <span>{open ? "Close" : "Menu"}</span>
-            <span className="site-nav__toggle-icon" aria-hidden="true" />
+            {open ? "Close" : "Menu"}
           </button>
         </div>
-        <span className="site-nav__progress" ref={progressRef} aria-hidden="true" />
       </header>
 
       <div id="mobile-menu" ref={menuRef} className="mobile-menu" hidden={!open}>
         <nav aria-label="Primary mobile" className="wrap">
           <ul>
-            {NAV.map((n, i) => (
+            {NAV.map((n) => (
               <li key={n.id}>
                 <Link
                   to={n.to ?? `/#${n.id}`}
@@ -186,7 +176,6 @@ export default function Nav({ path, section }) {
                     setOpen(false);
                   }}
                   aria-current={current === n.id ? "true" : undefined}
-                  style={{ "--i": i }}
                 >
                   {n.label}
                 </Link>
@@ -194,13 +183,8 @@ export default function Nav({ path, section }) {
             ))}
           </ul>
           <div className="mobile-menu__foot">
-            <a className="btn btn--primary" href={PROFILE.cv} target="_blank" rel="noopener">
-              <span>Download CV</span>
-              <Arrow dir="out" />
-            </a>
-            <a className="text-link" href={`mailto:${PROFILE.email}`}>
-              <span>{PROFILE.email}</span>
-            </a>
+            <a href={PROFILE.cv} target="_blank" rel="noopener">CV (PDF)</a>
+            <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
           </div>
         </nav>
       </div>

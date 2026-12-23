@@ -1,280 +1,99 @@
-import { useState, useId } from "react";
-import { DESIGN, MODELING_FEATURES, WETLAB_FEATURES } from "../data/work.js";
+import { DESIGN, MODELING_FEATURES, WETLAB_FEATURES, MODELING_FEATURE, SCUDEM_FEATURE } from "../data/work.js";
 import { PROJECTS } from "../data/projects.js";
-import { SectionHead, Tags, TextLink, Arrow, Badge, shortPeriod, isOngoing } from "../components/ui.jsx";
+import { Link } from "../lib/router.jsx";
+import { OutLinks, shortPeriod } from "../components/ui.jsx";
 import { FigureArt } from "../components/figures.jsx";
-import Reveal from "../components/Reveal.jsx";
-import Featured from "./Featured.jsx";
+import Section from "../components/Section.jsx";
+import Entry from "../components/Entry.jsx";
+import Fold from "../components/Fold.jsx";
 
-// Every project, from every source file, in one shape for the index. Each
-// entry carries a short brief (question, what was built, the approach, my
-// part in it, and any headline numbers) that opens in place under its row.
-function fromWork(w, group) {
-  return {
-    key: w.slug,
-    code: w.index,
-    group,
-    title: w.title,
-    badge: w.badge,
-    context: w.lab,
-    period: w.period,
-    figure: w.figure,
-    href: w.caseStudy ? `/work/${w.slug}` : null,
-    question: w.question ?? w.problem,
-    questionLabel: w.question ? "Question" : "Problem",
-    summary: w.summary,
-    // Case studies list their steps by name; shorter entries describe the method in a sentence.
-    steps: w.caseStudy ? w.approach?.map((a) => a.label) : null,
-    approach: w.caseStudy ? null : w.method,
-    role: w.caseStudy ? w.role : w.contribution,
-    stats: w.outcomes?.filter((o) => o.value) ?? [],
-    status: w.status,
-    tools: w.tools,
-    links: w.links ?? [],
-  };
-}
-
-function fromProject(p, i) {
-  return {
-    key: p.id,
-    code: `C.${String(i + 1).padStart(2, "0")}`,
-    group: "code",
-    title: p.title,
-    badge: p.badge,
-    context: `${p.context}, ${p.domain.toLowerCase()}`,
-    period: null,
-    figure: null,
-    href: null,
-    question: p.problem,
-    questionLabel: "Problem",
-    approach: p.method,
-    outcome: p.outcome,
-    stats: [],
-    tools: p.tools,
-    links: p.link ? [p.link] : [],
-  };
-}
-
-const GROUPS = [
-  { id: "design", label: "Design", note: "Medical devices and CAD", items: DESIGN.map((w) => fromWork(w, "design")) },
-  { id: "wetlab", label: "Wet lab", note: "Cell culture and assays", items: WETLAB_FEATURES.map((w) => fromWork(w, "wetlab")) },
+// The few worth opening first, each with one sentence that ends on its result.
+// Everything else is in the list below them.
+const PICKS = [
   {
-    id: "modeling",
-    label: "Modeling",
-    note: "Classes, competitions, and teaching",
-    items: MODELING_FEATURES.map((w) => fromWork(w, "modeling")),
+    w: MODELING_FEATURE,
+    line: "A coronary healing model, adapted to leg stents. Fit only to normally sized stents in pigs, it predicted 69% regrowth in oversized ones. The measured value was 64%.",
   },
-  { id: "code", label: "Code & data", note: "Smaller things I built", items: PROJECTS.map(fromProject) },
-];
+  {
+    w: DESIGN.find((w) => w.slug === "distal-biceps-repair"),
+    line: "Senior design for CONMED: a tendon repair whose drill bit stops itself at the far side of the bone, before it can plunge toward the nerve.",
+  },
+  {
+    w: SCUDEM_FEATURE,
+    line: "What happens when many AI models train on the same shared data. It won Outstanding, the highest award at SCUDEM 2025, and the follow-up paper is under review.",
+  },
+].filter((p) => p.w);
 
-const ALL = GROUPS.flatMap((g) => g.items);
+const picked = new Set(PICKS.map((p) => p.w));
+const MORE = [...MODELING_FEATURES, ...DESIGN, ...WETLAB_FEATURES].filter((w) => !picked.has(w));
 
 // A project named in the URL (e.g. arriving back from its case study) starts open.
 function keyFromHash() {
   if (typeof window === "undefined") return null;
-  const key = decodeURIComponent(window.location.hash).replace(/^#project-/, "");
-  return ALL.some((e) => e.key === key) ? key : null;
-}
-
-function Brief({ e, showFigure }) {
-  return (
-    <div className="brief">
-      <p className="brief__question">
-        <span className="label label--muted">{e.questionLabel}</span>
-        {e.question}
-      </p>
-
-      {e.figure && showFigure && (
-        <div className="brief__figure">
-          <FigureArt name={e.figure} />
-        </div>
-      )}
-
-      {e.summary && <p className="brief__summary">{e.summary}</p>}
-
-      <dl className="brief__list">
-        {e.steps && (
-          <div>
-            <dt>Approach</dt>
-            <dd>
-              <ol className="brief__steps">
-                {e.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-            </dd>
-          </div>
-        )}
-        {e.approach && (
-          <div>
-            <dt>Approach</dt>
-            <dd>{e.approach}</dd>
-          </div>
-        )}
-        {e.role && (
-          <div>
-            <dt>My part</dt>
-            <dd>{e.role}</dd>
-          </div>
-        )}
-        {e.outcome && (
-          <div>
-            <dt>Outcome</dt>
-            <dd>{e.outcome}</dd>
-          </div>
-        )}
-        {e.stats.length > 0 && (
-          <div>
-            <dt>Results</dt>
-            <dd>
-              <ul className="brief__stats">
-                {e.stats.map((o) => (
-                  <li key={o.label}>
-                    <span className="brief__value">{o.value}</span>
-                    <span className="brief__stat-label">{o.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        )}
-        {e.status && (
-          <div>
-            <dt>Status</dt>
-            <dd>{e.status}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Tools</dt>
-          <dd>
-            <Tags items={e.tools} />
-          </dd>
-        </div>
-      </dl>
-
-      {(e.href || e.links.length > 0) && (
-        <div className="brief__actions">
-          {e.href && (
-            <TextLink to={e.href}>
-              Read the case study
-              <span className="visually-hidden">: {e.title}</span>
-            </TextLink>
-          )}
-          {e.links.map((l) => (
-            <a key={l.href} className="text-link" href={l.href} target="_blank" rel="noopener">
-              <span>{l.label}</span>
-              <Arrow dir="out" />
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Row({ e, open, onToggle, index }) {
-  const uid = useId();
-  // The figure is only mounted once a row has been opened, so closed rows
-  // never fetch their images.
-  const [everOpen, setEverOpen] = useState(open);
-  if (open && !everOpen) setEverOpen(true);
-
-  return (
-    <li
-      id={`project-${e.key}`}
-      className={`work-item st ${open ? "is-open" : ""}`}
-      style={{ "--si": index }}
-    >
-      <h4 className="work-item__head">
-        <button
-          type="button"
-          id={`${uid}-row`}
-          className="work-row"
-          aria-expanded={open}
-          aria-controls={`${uid}-panel`}
-          onClick={onToggle}
-        >
-          <span className="work-row__code" data-morph-code={e.href ? e.key : undefined}>
-            {e.code}
-          </span>
-          <span className="work-row__main">
-            <span className="work-row__title" data-morph={e.href ? e.key : undefined}>
-              {e.title}
-              {e.badge && <Badge>{e.badge}</Badge>}
-            </span>
-            <span className="work-row__context">{e.context}</span>
-          </span>
-          <span className={`work-row__year ${isOngoing(e.period) ? "is-ongoing" : ""}`}>
-            {shortPeriod(e.period) ?? <span className="visually-hidden">Undated</span>}
-          </span>
-          <span className="work-row__plus" aria-hidden="true" />
-        </button>
-      </h4>
-      <div
-        id={`${uid}-panel`}
-        className="work-detail"
-        role="region"
-        aria-labelledby={`${uid}-row`}
-        inert={open ? undefined : ""}
-      >
-        <div className="work-detail__clip">
-          <Brief e={e} showFigure={everOpen} />
-        </div>
-      </div>
-    </li>
-  );
+  return decodeURIComponent(window.location.hash).replace(/^#project-/, "");
 }
 
 export default function Projects() {
-  const [opened, setOpened] = useState(() => new Set([keyFromHash()].filter(Boolean)));
-
-  const toggle = (key) => {
-    setOpened((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  };
-
+  const target = keyFromHash();
   return (
-    <section id="projects" className="section work" aria-labelledby="projects-title">
-      <div className="wrap">
-        <SectionHead
-          id="projects-title"
-          n={2}
-          title="Projects"
-          dek="Senior design, a wet lab study, modeling competitions, a teaching demo, and a few things I built on my own. Open any row for the details and its figure."
-        />
-      </div>
+    <Section id="projects" title="Projects">
+      <ul className="entries">
+        {PICKS.map(({ w, line }) => (
+          <Entry
+            key={w.slug}
+            id={`project-${w.slug}`}
+            slug={w.slug}
+            title={w.title}
+            line={line}
+            where={w.lab}
+            when={shortPeriod(w.period)}
+          />
+        ))}
+      </ul>
 
-      <Featured />
-
-      <div className="wrap work__index">
-        <h3 className="work__index-title">Every project</h3>
-
-        <div className="work__list">
-          {GROUPS.map((g) => (
-            <div key={g.id} className="work-group">
-              <div className="work-group__head">
-                <h3 className="label">{g.label}</h3>
-                <p className="work-group__note">{g.note}</p>
-              </div>
-              <Reveal as="ol" className="work-group__rows has-st">
-                {g.items.map((e, i) => (
-                  <Row
-                    key={e.key}
-                    e={e}
-                    index={i}
-                    open={opened.has(e.key)}
-                    onToggle={() => toggle(e.key)}
-                  />
-                ))}
-              </Reveal>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+      <ul className="folds folds--after">
+        {MORE.map((w) => (
+          <Fold
+            key={w.slug}
+            id={`project-${w.slug}`}
+            slug={w.caseStudy ? w.slug : undefined}
+            title={w.title}
+            note={w.badge ?? w.lab}
+            when={shortPeriod(w.period)}
+            defaultOpen={target === w.slug}
+          >
+            {(seen) => (
+              <>
+                {seen && w.figure && (
+                  <div className="panel__figure">
+                    <FigureArt name={w.figure} />
+                  </div>
+                )}
+                {w.badge && <p>{w.lab}</p>}
+                <p>{w.summary ?? w.question ?? w.problem}</p>
+                {!w.caseStudy && w.method && <p>{w.method}</p>}
+                {!w.caseStudy && w.contribution && <p>{w.contribution}</p>}
+                {w.caseStudy && (
+                  <p>
+                    <Link to={`/work/${w.slug}`}>
+                      Read the case study<span className="visually-hidden">: {w.title}</span>
+                    </Link>
+                  </p>
+                )}
+                {!w.caseStudy && w.links && <OutLinks links={w.links} />}
+              </>
+            )}
+          </Fold>
+        ))}
+        {PROJECTS.map((p) => (
+          <Fold key={p.id} id={`project-${p.id}`} title={p.title} note={p.context} defaultOpen={target === p.id}>
+            <p>{p.problem}</p>
+            <p>{p.method}</p>
+            <p>{p.outcome}</p>
+            {p.link && <OutLinks links={[p.link]} />}
+          </Fold>
+        ))}
+      </ul>
+    </Section>
   );
 }

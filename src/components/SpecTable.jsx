@@ -4,7 +4,7 @@ export default function SpecTable({ specs, caption, basisLabel = "Basis" }) {
   return (
     <div className="spec-table-wrap" tabIndex={0} role="region" aria-label={caption}>
       <table className="spec-table">
-        <caption className="label label--muted">{caption}</caption>
+        <caption>{caption}</caption>
         <thead>
           <tr>
             <th scope="col">User need</th>

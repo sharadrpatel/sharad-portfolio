@@ -80,9 +80,6 @@ export default function ThemeToggle({ className = "" }) {
       onClick={toggle}
     >
       <span className="theme-toggle__icon" aria-hidden="true" />
-      <span className="theme-toggle__text" aria-hidden="true">
-        {dark ? "Black" : "White"}
-      </span>
     </button>
   );
 }

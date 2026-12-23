@@ -1,57 +1,41 @@
 import { POSTS, formatPostDate } from "../lib/posts.js";
-import { BLOG, issueNo } from "../data/blog.js";
-import { PROFILE } from "../data/profile.js";
+import { BLOG } from "../data/blog.js";
 import { Link } from "../lib/router.jsx";
-import { Arrow } from "../components/ui.jsx";
-import CrossSectionsMark from "../components/CrossSectionsMark.jsx";
 
 export default function Blog() {
   return (
-    <section className="section blog" aria-labelledby="blog-title">
-      <div className="wrap">
-        <header className="masthead">
-          <p className="masthead__line">
-            <span>
-              {BLOG.volume} · Est. {BLOG.established}
-            </span>
-            <span>By {PROFILE.name}</span>
-          </p>
-          <h1 id="blog-title" className="masthead__title">
-            <CrossSectionsMark />
-            <span>{BLOG.name}</span>
-          </h1>
-          <div className="masthead__rule" aria-hidden="true" />
-          <p className="masthead__dek">{BLOG.tagline}</p>
-        </header>
+    <section className="blog" aria-labelledby="blog-title">
+      <header className="wrap row page-head">
+        <p className="row__name">
+          <Link to="/">Home</Link>
+        </p>
+        <div className="row__body">
+          <h1 id="blog-title" className="page-head__title">{BLOG.name}</h1>
+          <p className="case__summary">{BLOG.tagline}</p>
+        </div>
+      </header>
 
-        {POSTS.length === 0 ? (
-          <div className="blog__empty">
-            <p className="issue-label">{issueNo(1)}</p>
-            <p className="status">
-              <span className="status__dot" aria-hidden="true" />
-              In preparation
-            </p>
+      <div className="wrap row blog__list">
+        <div className="row__body">
+          {POSTS.length === 0 ? (
             <p>Nothing posted yet. I'm working on the first one.</p>
-          </div>
-        ) : (
-          <ol className="post-list">
-            {POSTS.map((p) => (
-              <li key={p.slug}>
-                <Link to={`/blog/${p.slug}`} className="post-item">
-                  <span className="post-item__no">{issueNo(p.no)}</span>
-                  <span className="post-item__meta">
+          ) : (
+            <ul className="entries">
+              {POSTS.map((p) => (
+                <li key={p.slug} className="entry">
+                  <h2 className="entry__title">
+                    <Link to={`/blog/${p.slug}`}>{p.title}</Link>
+                  </h2>
+                  {p.summary && <p className="entry__line">{p.summary}</p>}
+                  <p className="entry__meta">
                     <time dateTime={p.date}>{formatPostDate(p.date)}</time>
-                    <span>{p.minutes} min read</span>
-                    {p.draft && <span className="badge badge--soft">Draft</span>}
-                  </span>
-                  <span className="post-item__title">{p.title}</span>
-                  {p.summary && <span className="post-item__summary">{p.summary}</span>}
-                  <Arrow />
-                </Link>
-              </li>
-            ))}
-          </ol>
-        )}
+                    <span>{p.draft ? "Draft" : `${p.minutes} min read`}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   );

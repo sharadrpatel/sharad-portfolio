@@ -1,5 +1,6 @@
 // Research studies, design work, and the featured modeling project.
 //
+// line              → the one sentence shown on the homepage
 // caseStudy: true   → gets a dedicated page at /work/:slug
 //
 // Every claim here should be traceable to public/CV.pdf. Where the CV gives no
@@ -8,6 +9,7 @@
 export const RESEARCH = [
   {
     slug: "thumb-musculoskeletal-modeling",
+    line: "I build OpenSim models of individual people's thumbs from ultrasound measurements, to estimate muscle forces in adults with and without arthritis.",
     index: "R.01",
     caseStudy: true,
     title: "Personalized models of the thumb in osteoarthritis",
@@ -74,6 +76,7 @@ export const RESEARCH = [
   },
   {
     slug: "holt-lab",
+    line: "Two simulation studies of how plasticity and dispersal evolve, and a computer vision project that measures leaf damage and disease from photos.",
     index: "R.02",
     caseStudy: true,
     title: "Evolution, dispersal, and plant disease in the Holt Lab",
@@ -166,6 +169,7 @@ export const RESEARCH = [
   },
   {
     slug: "lung-transplant-pgd",
+    line: "I'm building a mechanistic model of the lung injury that can follow a transplant, to understand what causes it and who is at risk.",
     index: "R.03",
     caseStudy: false,
     title: "Modeling primary graft dysfunction after lung transplant",
@@ -197,6 +201,7 @@ export const RESEARCH = [
   // is a result from the study itself, and the mock-paper numbers are never used.
   {
     slug: "caudal-block-simulator",
+    line: "I lead the efficacy study of our mixed-reality training simulator. The design is finished, and enrollment hasn't started yet.",
     index: "R.04",
     caseStudy: true,
     title: "Does a mixed-reality simulator improve infant caudal blocks?",
@@ -266,6 +271,7 @@ export const RESEARCH = [
   },
   {
     slug: "parkinsons-immunotherapy",
+    line: "I'm the lead author on a systematic review of active, passive, and cell-based immunotherapies.",
     index: "R.05",
     caseStudy: false,
     title: "Immunotherapy and inflammation in Parkinson's disease",

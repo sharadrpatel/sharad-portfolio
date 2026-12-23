@@ -34,7 +34,3 @@ export function jumpTo(target) {
   if (typeof target === "number") window.scrollTo({ top: target, behavior: "instant" });
   else target.scrollIntoView({ behavior: "instant", block: "start" });
 }
-
-// Tell the scroller the page changed height. The browser measures for itself,
-// so there is nothing to do; kept so callers needn't change.
-export function remeasureScroll() {}
