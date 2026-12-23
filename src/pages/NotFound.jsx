@@ -79,7 +79,7 @@ function Mutation() {
 export default function NotFound() {
   return (
     <section className="not-found" aria-labelledby="nf-title">
-      <header className="col page-head">
+      <header className="page-head">
         <h1 id="nf-title" className="page-head__title">This page doesn't exist</h1>
         <p className="page-head__line">
           The link might be out of date. Try starting from <Link to="/">the homepage</Link>.

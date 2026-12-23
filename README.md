@@ -25,16 +25,19 @@ scripts/       Build step that writes per-route HTML and the sitemap
 
 ## Design
 
-- The site is set like a paper: black on white, one centred column, one typeface. STIX Two is the
-  face scientific journals use for text and mathematics. Order comes from size, italics and white
-  space, not from rules, boxes or labels. Colours, type and widths are defined once in
-  `src/styles/tokens.css`; cobalt marks only a link under the pointer and what matters in a figure.
-- `Section` is the one layout: an italic name centred over the column. `Entry` is a piece of work with
-  a title, where and when, and a sentence. `Fold` is a one-line row that opens in place.
+- The page is the same paper as the opening screen, so the animation lifts straight into it. The design
+  is scale and space: very large, fine Libre Caslon against small, light Hanken Grotesk, with hairlines
+  between things. No boxes, fills, shadows, badges, icons or illustrations. Colours, type and widths
+  are defined once in `src/styles/tokens.css`; cobalt marks only what a visitor is pointing at, the
+  current page in the nav, and what matters in a figure.
+- Everything hangs on one grid: a margin column (`--margin`) for dates and labels, and a wide one for
+  the rest. `Entry` is a piece of work with its years, title, lab and a sentence. `Fold` is a row that
+  opens in place. On phones the margin column folds in above each title.
+- The name on the first screen is sized in container units so it runs edge to edge. If the name or its
+  typeface changes, adjust `.hero__name` in `src/styles/site.css`.
 - The homepage shows no figures. They appear when a row is opened, and on the case studies.
-- Case studies (`src/pages/CaseStudy.jsx`) are laid out like articles: title, affiliation, abstract,
-  run-in headings, and tables ruled the way journals rule them. Figures and tables may reach wider
-  than the text (`is-wide`).
+- Case studies (`src/pages/CaseStudy.jsx`) use the same grid: facts and section names in the margin, text
+  beside them, figures and tables wider than the text.
 - Nothing on the page moves by itself. After the opening screen, things move only when a visitor
   opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
 

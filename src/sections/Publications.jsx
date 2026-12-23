@@ -15,8 +15,14 @@ export default function Publications() {
   return (
     <Section id="publications" title="Publications">
       <ul className="pubs">
-        {PUBLICATIONS.map((p) => (
+        {PUBLICATIONS.map((p, i) => (
           <li key={p.title} className="pub">
+            <time
+              className={`pub__year label ${p.date.slice(0, 4) === PUBLICATIONS[i - 1]?.date.slice(0, 4) ? "is-repeat" : ""}`}
+              dateTime={p.date}
+            >
+              {p.date.slice(0, 4)}
+            </time>
             <h3 className="pub__title">
               {p.href ? (
                 <a href={p.href} target="_blank" rel="noopener">
@@ -27,7 +33,6 @@ export default function Publications() {
                 p.title
               )}
             </h3>
-            <time className="pub__year" dateTime={p.date}>{p.date.slice(0, 4)}</time>
             <p className="pub__authors">
               {p.authors.map((a, i) => (
                 <span key={a}>

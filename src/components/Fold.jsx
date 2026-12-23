@@ -33,18 +33,18 @@ export function useFold(defaultOpen = false) {
   return { button, panel };
 }
 
-// One line in a list: what it is, where, when. Opens to the detail.
+// One line in a list: when, what it is, and where. Opens to the detail.
 export default function Fold({ id, title, note, when, slug, defaultOpen, children }) {
   const { button, panel } = useFold(defaultOpen);
   return (
     <li id={id} className="fold">
       <h3 className="fold__head">
         <button {...button} className="fold__button">
-          <span>
+          <span className="fold__when label">{when}</span>
+          <span className="fold__name">
             <span className="fold__title" data-morph={slug}>{title}</span>
-            {note && <span className="fold__note">, {note}</span>}
+            {note && <span className="fold__note">{note}</span>}
           </span>
-          {when && <span className="fold__when">{when}</span>}
         </button>
       </h3>
       {panel(children)}

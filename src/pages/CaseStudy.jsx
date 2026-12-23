@@ -5,13 +5,13 @@ import { WorkFigure } from "../components/figures.jsx";
 import Section from "../components/Section.jsx";
 import SpecTable from "../components/SpecTable.jsx";
 
-// What was done, in order, each step with a run-in heading as in a paper.
+// What was done, in order, each step under its own small heading.
 function Steps({ items }) {
   return (
     <ol className="steps">
       {items.map((a) => (
         <li key={a.label}>
-          <h3>{a.label}.</h3>{" "}
+          <h3>{a.label}</h3>
           <p>
             <Rich text={a.text} />
           </p>
@@ -29,22 +29,27 @@ export default function CaseStudy({ work: w }) {
 
   return (
     <article className="case" aria-labelledby="case-title">
-      <header className="col page-head">
-        <p className="page-head__back">
+      <header className="page-head">
+        <p className="page-head__back label">
           <Link to={backHref}>{isResearch ? "Research" : "Projects"}</Link>
         </p>
         <h1 id="case-title" className="page-head__title" data-case-title>{w.title}</h1>
-        <ul className="page-head__facts">
-          <li>{w.lab}, {w.org}</li>
-          <li>{[w.role, w.period].filter(Boolean).join(", ")}</li>
-          {w.badge && <li>{w.badge}</li>}
-        </ul>
-        {w.links && <OutLinks links={w.links} />}
-        <p className="page-head__abstract">{w.summary}</p>
+        <div className="page-head__body">
+          <dl className="page-head__facts">
+            <div><dt className="label">Where</dt><dd>{w.lab}, {w.org}</dd></div>
+            <div><dt className="label">Role</dt><dd>{w.role}</dd></div>
+            {w.period && <div><dt className="label">When</dt><dd>{w.period}</dd></div>}
+            {w.badge && <div><dt className="label">Result</dt><dd>{w.badge}</dd></div>}
+          </dl>
+          <div className="page-head__abstract">
+            <p>{w.summary}</p>
+            {w.links && <OutLinks links={w.links} />}
+          </div>
+        </div>
       </header>
 
       {w.figure && (
-        <div className="col case__lead">
+        <div className="case__lead">
           <WorkFigure name={w.figure} n={++fig} wide />
         </div>
       )}
@@ -67,7 +72,8 @@ export default function CaseStudy({ work: w }) {
           <Steps items={sp.approach} />
           {sp.finding && (
             <div className="steps">
-              <h3>Early results.</h3> <p>{sp.finding}</p>
+              <h3>Early results</h3>
+              <p>{sp.finding}</p>
             </div>
           )}
           <p className="case__note">{sp.status}</p>
@@ -131,8 +137,8 @@ export default function CaseStudy({ work: w }) {
         </Section>
       )}
 
-      <nav className="sec col next" aria-label="More work">
-        <p>Next</p>
+      <nav className="sec next" aria-label="More work">
+        <p className="label">Next</p>
         <p className="next__title">
           <Link to={`/work/${next.slug}`} data-morph={next.slug}>{next.title}</Link>
         </p>

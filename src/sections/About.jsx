@@ -5,17 +5,8 @@ export default function About() {
   return (
     <Section id="about" title="About">
       <div className="about">
-        <img
-          className="about__portrait"
-          src="/headshot.jpg"
-          alt="Portrait of Sharad Patel in a suit, in front of the University of Florida College of Medicine."
-          width="676"
-          height="733"
-          loading="lazy"
-          decoding="async"
-        />
         <div className="about__text">
-          <p>
+          <p className="about__lead">
             What I like most is turning a question about how the body works into a model and then finding out whether
             real data agrees with it.
           </p>
@@ -30,6 +21,15 @@ export default function About() {
             {EDUCATION.graduation}, with a GPA of {EDUCATION.gpa}.
           </p>
         </div>
+        <img
+          className="about__portrait"
+          src="/headshot.jpg"
+          alt="Portrait of Sharad Patel in a suit, in front of the University of Florida College of Medicine."
+          width="676"
+          height="733"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
     </Section>
   );

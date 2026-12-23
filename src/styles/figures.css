@@ -12,20 +12,18 @@
 }
 
 .fig--wide .fig__plot svg {
-  max-width: 38rem;
-  margin-inline: auto;
+  max-width: 44rem;
 }
 
 .fig__caption {
-  width: min(100%, var(--column));
-  margin-inline: auto;
+  max-width: var(--measure);
   font-size: var(--t-small);
   line-height: 1.45;
   color: var(--ink-3);
 }
 
 .fig__num {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -60,15 +58,25 @@
   max-width: 100%;
   max-height: min(38rem, 78vh);
   height: auto;
-  margin-inline: auto;
 }
 
 .fig--photo .fig__plot img {
   max-height: none;
 }
 
-/* Exported plots come on white, which is the page. On black they keep a light
-   mat, dimmed a little with the plot so they don't glare. */
+/* Exported plots come on white; multiplied, the white becomes the paper */
+.fig--plate .fig__plot,
+.panel__figure:has(> img) {
+  isolation: isolate;
+  background: var(--paper);
+}
+
+:root:not([data-theme="dark"]) .fig--plate .fig__plot img,
+:root:not([data-theme="dark"]) .panel__figure > img {
+  mix-blend-mode: multiply;
+}
+
+/* On black they keep a light mat, dimmed a little so they don't glare */
 :root[data-theme="dark"] .fig--plate .fig__plot,
 :root[data-theme="dark"] .panel__figure:has(> img) {
   padding: 1rem;
