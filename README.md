@@ -50,6 +50,8 @@ scripts/       Build step that writes per-route HTML and the sitemap
 - Projects opens with three picks: edit the `PICKS` list in `src/sections/Projects.jsx` to change
   them. The rest of the design, wet lab and modeling entries, and the smaller projects in
   `src/data/projects.js`, are the rows below.
+- Experience is grouped in `src/data/experience.js` (clinical, teaching, leadership and service), in the
+  same order as the CV.
 - `public/CV.pdf` is the downloadable CV and the factual source for site content.
 
 ## How it works
