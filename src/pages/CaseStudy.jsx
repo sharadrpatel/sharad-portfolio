@@ -25,6 +25,8 @@ export default function CaseStudy({ work: w }) {
   const isResearch = RESEARCH.includes(w);
   const backHref = isResearch ? `/#research-${w.slug}` : `/#project-${w.slug}`;
   const next = CASE_STUDIES[(CASE_STUDIES.indexOf(w) + 1) % CASE_STUDIES.length];
+  // Unfinished work with no numbers to report lists its goals instead of outcomes
+  const goalsOnly = /present/i.test(w.period) && !w.outcomes?.some((o) => o.value);
   let fig = 0;
 
   return (
@@ -94,14 +96,14 @@ export default function CaseStudy({ work: w }) {
         <Section id="specifications" title="Specifications">
           <p>
             {w.specsIntro ??
-              "A few of the user needs from our design traceability matrix. Each one has a marginal and an ideal target."}
+              "Selected targets from our traceability matrix."}
           </p>
           <SpecTable specs={w.specs} caption="Selected target specifications" basisLabel={w.specsBasisLabel} />
         </Section>
       )}
 
       {w.outcomes && (
-        <Section id="outcomes" title="Outcomes">
+        <Section id="outcomes" title={goalsOnly ? "Goals" : "Outcomes"}>
           <dl className="outcomes">
             {w.outcomes.map((o) => (
               <div key={o.label}>
@@ -113,9 +115,9 @@ export default function CaseStudy({ work: w }) {
               </div>
             ))}
           </dl>
-          {!w.outcomes.some((o) => o.value) && (
+          {goalsOnly && (
             <p className="case__note">
-              This project is still going, so these are what the work is set up to answer rather than final results.
+              This work is in progress and has no final results yet.
             </p>
           )}
         </Section>

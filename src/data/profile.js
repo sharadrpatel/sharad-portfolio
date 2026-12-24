@@ -18,7 +18,7 @@ export const PROFILE = {
     "Translational Research",
   ],
   lead:
-    "I'm a biomedical engineering student at UF. I build computational models of how the body works, mostly in biomechanics and physiology, and compare them against experimental data.",
+    "Biomedical engineering student at the University of Florida. I build computational models in biomechanics and physiology and test them against experimental data.",
 };
 
 // Not shown on the site at the moment (also EDUCATION.coursework, INTERESTS and

@@ -12,15 +12,15 @@ import Fold from "../components/Fold.jsx";
 const PICKS = [
   {
     w: MODELING_FEATURE,
-    line: "A coronary healing model, adapted to leg stents. Fit only to normally sized stents in pigs, it predicted 69% regrowth in oversized ones. The measured value was 64%.",
+    line: "A model of how arteries renarrow around leg stents. Calibrated on normally sized stents, it predicted 69% narrowing in oversized ones, against 64% measured in pigs.",
   },
   {
     w: DESIGN.find((w) => w.slug === "distal-biceps-repair"),
-    line: "Senior design for CONMED: a tendon repair whose drill bit stops itself at the far side of the bone, before it can plunge toward the nerve.",
+    line: "A tendon repair designed around a drill bit that stops as it breaks through the bone, to protect the nerve behind it.",
   },
   {
     w: SCUDEM_FEATURE,
-    line: "What happens when many AI models train on the same shared data. It won Outstanding, the highest award at SCUDEM 2025, and the follow-up paper is under review.",
+    line: "A study of how AI models degrade when they train on each other's output. It received the top award at SCUDEM 2025, and a follow-up paper is under review.",
   },
 ].filter((p) => p.w);
 
@@ -70,9 +70,7 @@ export default function Projects() {
                   </div>
                 )}
                 <p className="panel__where">{w.lab}</p>
-                <p>{w.summary ?? w.question ?? w.problem}</p>
-                {!w.caseStudy && w.method && <p>{w.method}</p>}
-                {!w.caseStudy && w.contribution && <p>{w.contribution}</p>}
+                <p>{w.summary}</p>
                 {w.caseStudy && (
                   <p>
                     <Link to={`/work/${w.slug}`}>
@@ -88,9 +86,7 @@ export default function Projects() {
         {PROJECTS.map((p) => (
           <Fold key={p.id} id={`project-${p.id}`} title={p.title} defaultOpen={target === p.id}>
             <p className="panel__where">{p.context}</p>
-            <p>{p.problem}</p>
-            <p>{p.method}</p>
-            <p>{p.outcome}</p>
+            <p>{p.text}</p>
             {p.link && <OutLinks links={[p.link]} />}
           </Fold>
         ))}

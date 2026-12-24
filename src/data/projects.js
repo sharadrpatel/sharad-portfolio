@@ -1,39 +1,23 @@
-// Modeling, computation, and software projects (shown as an expandable index).
-// Structure: problem → method → outcome → tools.
+// Smaller projects, shown as the last rows of the Projects section.
 
 export const PROJECTS = [
   {
     id: "neural-network",
     title: "Neural network from scratch",
     context: "Independent project",
-    domain: "Machine learning",
-    problem: "I wanted to understand how neural networks learn, so I built one without a deep learning library.",
-    method:
-      "A feedforward network written in NumPy, with forward propagation, backpropagation, and mini-batch gradient descent coded by hand.",
-    outcome: "Trained it on the MNIST handwritten digits and plotted training and validation loss and accuracy.",
-    tools: ["Python", "NumPy", "Matplotlib"],
+    text: "A feedforward network written in NumPy without a deep learning library, including forward propagation, backpropagation, and mini-batch gradient descent. I trained it on the MNIST handwritten digits and tracked training and validation loss and accuracy.",
   },
   {
     id: "review-bias",
     title: "Reviewer bias in club applications",
     context: "Data analysis",
-    domain: "Statistics",
-    problem: "Were a student organization's application decisions being affected by how applications were reviewed?",
-    method:
-      "I analyzed several years of application data to look at trends, what predicted acceptance, and sources of reviewer bias, including how much the order of review affected final outcomes.",
-    outcome:
-      "Built scoring dashboards and suggested a few changes, like a blinded first round, more balanced reviewer assignments, and reviewer calibration sessions.",
-    tools: ["Python", "pandas", "Seaborn"],
+    text: "An analysis of several years of applications to a student organization, looking at what predicted acceptance and whether the order of review affected decisions. I built scoring dashboards and recommended a blinded first round, balanced reviewer assignments, and calibration sessions for reviewers.",
   },
   {
     id: "connections",
     title: "Connections word game",
     context: "Web app",
-    domain: "Software",
-    problem: "Build a working copy of the NYT Connections puzzle, front end and back end.",
-    method: "Recreated the main gameplay, with animated tiles, color-coded category reveals, and guess tracking.",
-    outcome: "Added a global leaderboard that saves scores across sessions so people can compete.",
-    tools: ["JavaScript", "HTML", "CSS"],
+    text: "A full-stack version of the NYT Connections puzzle with animated tiles, guess tracking, and a global leaderboard that saves scores between sessions.",
     link: { label: "Code on GitHub", href: "https://github.com/sharadrpatel/BKST_NYC" },
   },
 ];

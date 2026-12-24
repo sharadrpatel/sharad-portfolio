@@ -2,7 +2,7 @@
 export const BLOG = {
   name: "Cross Sections",
   tagline:
-    "I write here about the research and engineering projects I'm working on, and what I learn from them as I go.",
+    "Notes on my research and engineering projects.",
   description:
     "Cross Sections is Sharad Patel's blog about research and engineering projects.",
 };
