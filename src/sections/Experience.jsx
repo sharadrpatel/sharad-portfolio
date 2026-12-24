@@ -1,24 +1,23 @@
-import { CLINICAL, TEACHING, LEADERSHIP } from "../data/experience.js";
-import { shortPeriod } from "../components/ui.jsx";
+import { EXPERIENCE } from "../data/experience.js";
 import Section from "../components/Section.jsx";
 import Fold from "../components/Fold.jsx";
 
-const ROLES = [
-  { title: CLINICAL.role, note: CLINICAL.place, period: CLINICAL.period, text: CLINICAL.summary },
-  ...TEACHING.map((t) => ({ title: t.course, note: t.role, period: t.period, text: t.text })),
-  ...LEADERSHIP.map((l) => ({ title: l.role, note: l.org, period: l.period, text: l.text })),
-];
-
+// Each kind of work named in the margin, with its roles beside it.
 export default function Experience() {
   return (
     <Section id="experience" title="Experience">
-      <ul className="folds">
-        {ROLES.map((r) => (
-          <Fold key={r.title + r.note} title={r.title} note={r.note} when={shortPeriod(r.period)}>
-            <p>{r.text}</p>
-          </Fold>
-        ))}
-      </ul>
+      {EXPERIENCE.map(({ group, roles }) => (
+        <div key={group} className="roles">
+          <h3 className="roles__group">{group}</h3>
+          <ul className="folds">
+            {roles.map((r) => (
+              <Fold key={r.where} title={r.role} note={r.where} when={r.period} heading="h4">
+                <p>{r.text}</p>
+              </Fold>
+            ))}
+          </ul>
+        </div>
+      ))}
     </Section>
   );
 }

@@ -34,11 +34,12 @@ export function useFold(defaultOpen = false) {
 }
 
 // One line in a list: when, what it is, and where. Opens to the detail.
-export default function Fold({ id, title, note, when, slug, defaultOpen, children }) {
+// `heading` is the tag for its title, one level below whatever it sits under.
+export default function Fold({ id, title, note, when, slug, defaultOpen, heading: Heading = "h3", children }) {
   const { button, panel } = useFold(defaultOpen);
   return (
     <li id={id} className="fold">
-      <h3 className="fold__head">
+      <Heading className="fold__head">
         <button {...button} className="fold__button">
           <span className="fold__when label">{when}</span>
           <span className="fold__name">
@@ -46,7 +47,7 @@ export default function Fold({ id, title, note, when, slug, defaultOpen, childre
             {note && <span className="fold__note">{note}</span>}
           </span>
         </button>
-      </h3>
+      </Heading>
       {panel(children)}
     </li>
   );
