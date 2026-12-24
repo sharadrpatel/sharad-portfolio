@@ -7,18 +7,18 @@ export default function About() {
       <div className="about">
         <div className="about__text">
           <p className="about__lead">
-            What I like most is turning a question about how the body works into a model and then finding out whether
-            real data agrees with it.
+            I am interested in how the body works as a mechanical and biological system, and in using models to
+            answer questions that are hard to test directly.
           </p>
           <p>
-            Outside the lab, I work as a CNA on a medical-surgical unit and TA a human physiology lab. I rewrote that
-            lab's curriculum this summer and fall. I also captain Dream Team Engineering's surgical research team,
-            where I'm running a study on an infant caudal block simulator.
+            Alongside research, I work as a nursing assistant on a medical-surgical unit and teach human physiology
+            labs. I also captain the surgical research team at Dream Team Engineering, where I lead a study of a
+            training simulator for infant caudal blocks.
           </p>
-          <p>Long term, I'd like a career that mixes clinical medicine with computational research.</p>
           <p>
-            I'm finishing a {EDUCATION.degree.replace("B.S. ", "B.S. in ")} with a minor in Mathematics at the {EDUCATION.school}, graduating{" "}
-            {EDUCATION.graduation}, with a GPA of {EDUCATION.gpa}.
+            I will graduate from the {EDUCATION.school} in {EDUCATION.graduation} with a{" "}
+            {EDUCATION.degree.replace("B.S. ", "B.S. in ")} and a minor in Mathematics. My GPA is {EDUCATION.gpa}. I
+            hope to build a career that combines clinical medicine with computational research.
           </p>
         </div>
         <img

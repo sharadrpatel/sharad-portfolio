@@ -1,11 +1,10 @@
 import { RESEARCH } from "../data/work.js";
 import { shortPeriod } from "../components/ui.jsx";
-import { WorkFigure } from "../components/figures.jsx";
 import Section from "../components/Section.jsx";
 import Entry from "../components/Entry.jsx";
 
 // Studies with a case study link to it; the others open in place, with their
-// full summary and figure.
+// full summary.
 export default function Research() {
   return (
     <Section id="research" title="Research">
@@ -20,13 +19,8 @@ export default function Research() {
             where={w.lab}
             when={shortPeriod(w.period)}
           >
-            {(seen) => (
-              <>
-                <p>{w.summary}</p>
-                {w.status && <p>{w.status}</p>}
-                {seen && w.figure && <WorkFigure name={w.figure} />}
-              </>
-            )}
+            <p>{w.summary}</p>
+            {w.status && <p>{w.status}</p>}
           </Entry>
         ))}
       </ul>

@@ -35,7 +35,8 @@ scripts/       Build step that writes per-route HTML and the sitemap
   opens in place. On phones the margin column folds in above each title.
 - The name on the first screen is sized in container units so it runs edge to edge. If the name or its
   typeface changes, adjust `.hero__name` in `src/styles/site.css`.
-- The homepage shows no figures. They appear when a row is opened, and on the case studies.
+- The homepage shows no figures. They appear when a project row is opened, and on the case studies. Figures
+  are photographs, microscopy, CAD, and plots of our own results only; no drawn or generated illustrations.
 - Case studies (`src/pages/CaseStudy.jsx`) use the same grid: facts and section names in the margin, text
   beside them, figures and tables wider than the text.
 - Nothing on the page moves by itself. After the opening screen, things move only when a visitor

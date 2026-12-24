@@ -1,18 +1,8 @@
-/* Figures — drawn in the same ink as the text, accent marks what matters */
+/* Figures: photographs and exported plots, set straight on the page */
 
 .fig {
   display: grid;
   gap: 0.75rem;
-}
-
-/* Plots sit straight on the page, as they would in print */
-.fig__plot svg {
-  width: 100%;
-  height: auto;
-}
-
-.fig--wide .fig__plot svg {
-  max-width: 44rem;
 }
 
 .fig__caption {
@@ -26,32 +16,6 @@
   font-weight: 500;
   color: var(--ink);
 }
-
-/* SVG roles */
-.fig-ink { stroke: var(--ink); stroke-width: 1.25; }
-.fig-thick { stroke-width: 1.75; }
-.fig-muted { stroke: var(--rule-strong); stroke-width: 1; }
-.fig-grid { stroke: var(--rule); stroke-width: 1; }
-.fig-accent-stroke { stroke: var(--accent); stroke-width: 1.5; }
-.fig-box { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
-.fig-accent-box { fill: var(--accent-wash); stroke: var(--accent); }
-.fig-dashed { stroke-dasharray: 4 3; fill: var(--paper); }
-.fig-model { fill: var(--accent); }
-.fig-dot { fill: var(--ink); }
-.fig-wall { fill: var(--wash); stroke: var(--ink); stroke-width: 1.25; }
-.fig-paper { fill: var(--surface); }
-.fig-neointima { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1; }
-.fig-hatch { stroke: var(--accent); stroke-width: 1; opacity: 0.45; }
-.fig-strut { fill: var(--ink); }
-
-.fig-label {
-  font-family: var(--f-text);
-  font-size: 11px;
-  fill: var(--ink-3);
-}
-
-.fig-label--ink { fill: var(--ink); }
-.fig-label--accent { fill: var(--accent); }
 
 .fig__plot img {
   width: auto;

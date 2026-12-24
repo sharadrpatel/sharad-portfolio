@@ -11,7 +11,7 @@ export default function Blog() {
       </header>
       <div className="sec">
         {POSTS.length === 0 ? (
-          <p className="blog__empty">Nothing posted yet. I'm working on the first one.</p>
+          <p className="blog__empty">No posts yet.</p>
         ) : (
           <ul className="entries">
             {POSTS.map((p) => (
