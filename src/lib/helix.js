@@ -538,10 +538,26 @@ export function createHelix(canvas, colors, { strip = false, size = 7, gene = fa
     ctx.font = `400 ${fs}px "DM Mono", ui-monospace, Menlo, monospace`;
   }
 
+  // Every character on screen in the last frame, for morph.js
+  function cells() {
+    const last = RAMP.length - 1;
+    const list = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        if (depth[i] === 0) continue;
+        const chr = letter[i] ? String.fromCharCode(letter[i]) : RAMP[Math.max(1, Math.round(lum[i] * last))];
+        list.push([c * cw, r * ch, chr, hot[i] > 0.35]);
+      }
+    }
+    return { list, size: fs, weight: 400, ink, accent };
+  }
+
   resize();
   return {
     resize,
     draw,
+    cells,
     setColors(next) {
       ink = next.ink;
       accent = next.accent;
