@@ -14,8 +14,8 @@ export default function About() {
           loading="lazy"
         />
         <p className="about__lead">
-          I&rsquo;m interested in how the body works, both as a machine and as a living system. A lot of those
-          questions are hard to test directly, so I build models to get at them.
+          I&rsquo;m interested in how the body works, both as a machine and as a living system. A lot of
+          what I want to know is hard to test directly, so I build models to get at it.
         </p>
         <div className="about__text">
           <p>
@@ -26,7 +26,7 @@ export default function About() {
           <p>
             I graduate from the {EDUCATION.school} in {EDUCATION.graduation} with a{" "}
             {EDUCATION.degree.replace("B.S. ", "B.S. in ")} and a minor in Mathematics. My GPA is {EDUCATION.gpa}.
-            After that, I hope to build a career that combines clinical medicine with computational research.
+            After graduating, I hope to build a career that combines clinical medicine with computational research.
           </p>
         </div>
       </div>
