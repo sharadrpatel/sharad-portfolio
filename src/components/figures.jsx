@@ -24,13 +24,13 @@ export const FIGURES = {
     img: { src: "/images/isr-blind-test.webp", width: 1165, height: 451 },
     alt: "Dot plot of area stenosis in oversized pig stents at 4 weeks. Measured: 64%, with a gray 95% confidence band from 53 to 76%. Final 1D model: 69%, with a wide Monte Carlo interval. Final 2D strut-level model: 87%. Milestone 2 model: 73%. Unchanged Escuer model: 40%.",
     caption:
-      "Area stenosis at 4 weeks in pig stents oversized 1.63×. The gray band is the 95% confidence interval of the measured mean (n = 11). The oversized group was not used in calibration.",
+      "Area stenosis at 4 weeks in pig stents oversized 1.63×. The gray band is the 95% confidence interval of the measured mean (n = 11). We didn't use the oversized group in calibration.",
   },
   "isr-neointima": {
     img: { src: "/images/isr-neointima.webp", width: 1086, height: 557 },
-    alt: "Line plot of neointimal area over 365 days. The earlier model with a push that never fades rises to about 15 square millimetres. The final model, where the stent finishes opening, levels off near 10 by about 3 months. Normally sized stents level off near 6. Pig data at 4 weeks sit near the early part of each curve.",
+    alt: "Line plot of neointimal area over 365 days. The earlier model with a push that never fades rises to about 15 square millimeters. The final model, where the stent finishes opening, levels off near 10 by about 3 months. Normally sized stents level off near 6. Pig data at 4 weeks sit near the early part of each curve.",
     caption:
-      "Neointimal area after implantation in pig-sized arteries. Growth levels off near 10 mm² once the stent has finished opening. Points are pig histology at 4 weeks, and curves are model output.",
+      "Neointimal area after implantation in pig-sized arteries. Growth levels off near 10 mm² once the stent has finished opening. The points are pig histology at 4 weeks, and the curves are our model.",
   },
   "isr-blood-pressure": {
     img: { src: "/images/isr-blood-pressure.webp", width: 949, height: 669 },
@@ -49,7 +49,7 @@ export const FIGURES = {
     img: { src: "/images/shot-dna-explorer.jpg", width: 1400, height: 1290 },
     alt: "The Shot DNA explorer showing Stephen Curry's 2025–26 season: a hexagon shot map of the half court and a table of his share of shots by zone compared with the league.",
     caption:
-      "The explorer showing Stephen Curry's 2025–26 season: shot locations, makes compared with an average shooter, and share of shots by zone.",
+      "Stephen Curry's 2025–26 season in the explorer. It shows where he shot, how his makes compare with an average shooter's, and his share of shots by zone.",
   },
   "celllab-fluorescence": {
     img: { src: "/images/celllab-fluorescence.jpg", width: 1400, height: 710 },
@@ -97,7 +97,7 @@ export const FIGURES = {
     img: { src: "/images/mcm-soc.webp", width: 1261, height: 1360 },
     alt: "Line plot of battery percentage over 16 hours. It falls slowly for the first five hours, then in steep steps, reaching zero at about 11 hours.",
     caption:
-      "Battery percentage over one simulated day of heavy use, reaching empty at about 11 hours. The y-axis label in the original plot is incorrect; the curve shows state of charge.",
+      "Battery percentage over one simulated day of heavy use, reaching empty at about 11 hours. We mislabeled the y-axis in the original plot. The curve shows state of charge.",
   },
   "seatrout-forecast": {
     img: { src: "/images/seatrout-forecast.webp", width: 893, height: 490 },
@@ -109,11 +109,11 @@ export const FIGURES = {
     img: { src: "/images/seatrout-validation.webp", width: 889, height: 470 },
     alt: "Line chart comparing the assessment's spawning stock biomass, in metric tons, with the scaled model biomass from 2000 to 2023. Both trend down from about 5,000 tons with similar ups and downs.",
     caption:
-      "Scaled model biomass and the assessment's spawning stock biomass, which was not used in fitting.",
+      "Scaled model biomass and the assessment's spawning stock biomass, which we didn't use in fitting.",
   },
   "canopy-forest": {
     img: { src: "/images/canopy-forest.webp", width: 1100, height: 1095 },
-    alt: "Map of an 800 by 800 metre simulated forest. Gray and orange dots mark trees, with orange ones ripe. Blue and red outlines show the two monkeys' core ranges, which overlap heavily around a central star. Thin blue and red lines trace each monkey's path for one day.",
+    alt: "Map of an 800 by 800 meter simulated forest. Gray and orange dots mark trees, with orange ones ripe. Blue and red outlines show the two monkeys' core ranges, which overlap heavily around a central star. Thin blue and red lines trace each monkey's path for one day.",
     caption:
       "One simulated day in the dry season. Outlines are each monkey's 60% core range, thin lines are its path, orange dots are ripe trees, and the star is the shared sleeping site.",
   },
@@ -125,7 +125,7 @@ export const FIGURES = {
   },
   "canopy-spacing-noise": {
     img: { src: "/images/canopy-spacing-noise.webp", width: 1400, height: 907 },
-    alt: "Heatmap of pair intake with preferred spacing on the x-axis from 0.25 to 2.5 hearing ranges and honest noise on the y-axis from 0 to 0.5. Colour darkens from left to right but barely changes from bottom to top. A line marking the best spacing in each row stays at 2 to 2.5.",
+    alt: "Heatmap of pair intake with preferred spacing on the x-axis from 0.25 to 2.5 hearing ranges and honest noise on the y-axis from 0 to 0.5. Color darkens from left to right but barely changes from bottom to top. A line marking the best spacing in each row stays at 2 to 2.5.",
     caption:
       "Food intake by preferred spacing and message noise. The line marks the best spacing at each noise level. Dry season, simulated.",
   },

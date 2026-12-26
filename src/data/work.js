@@ -9,7 +9,7 @@
 export const RESEARCH = [
   {
     slug: "thumb-musculoskeletal-modeling",
-    line: "Subject-specific OpenSim models, built from ultrasound measurements, that estimate thumb muscle forces in adults with and without arthritis.",
+    line: "OpenSim models of the thumb, each built from one person's ultrasound, that estimate muscle forces in adults with and without arthritis.",
     caseStudy: true,
     title: "Personalized thumb models for osteoarthritis",
     area: ["Biomechanics", "Musculoskeletal modeling"],
@@ -18,27 +18,27 @@ export const RESEARCH = [
     period: "Aug 2024 – Present",
     role: "Undergraduate Research Assistant",
     question:
-      "How do muscle forces in the thumb differ between healthy older adults and adults with carpometacarpal osteoarthritis?",
+      "How do thumb muscle forces in adults with carpometacarpal osteoarthritis differ from those in healthy older adults?",
     summary:
-      "Carpometacarpal osteoarthritis (CMC OA) affects the joint at the base of the thumb and makes pinching and gripping painful. The muscle forces involved can't be measured directly, so I estimate them with OpenSim models built from each participant's own ultrasound measurements.",
+      "Carpometacarpal osteoarthritis (CMC OA) affects the joint at the base of the thumb and makes it hurt to pinch or grip. We can't measure the muscle forces directly, so I estimate them with OpenSim models built from each participant's own ultrasound.",
     problem:
-      "Most musculoskeletal models are scaled from cadaver data and can be a poor match for a living person's muscles, especially in older adults with arthritis. Building a model from an individual's measurements should help, but some of those measurements are much harder to collect than others, so we also want to know which ones matter.",
+      "Most musculoskeletal models are scaled from cadaver data. They can be a poor match for a living person's muscles, especially in an older adult with arthritis. Building the model from the person's own measurements should help. Some of those are much harder to collect than others, though, so we also want to know which ones matter.",
     approach: [
       {
         label: "Data collection",
-        text: "Participants perform pinch and grasp tasks while I record fine-wire EMG and Vicon motion capture. I process the signals in Python.",
+        text: "Participants pinch and grasp while I record fine-wire EMG and Vicon motion capture. Then I process the signals in Python.",
       },
       {
         label: "Modeling",
-        text: "Each participant gets an OpenSim thumb model with Hill-type muscle parameters taken from ultrasound. Inverse kinematics and static optimization then give joint angles, moment arms, and muscle forces for each task.",
+        text: "Each participant gets an OpenSim thumb model with Hill-type muscle parameters taken from ultrasound. From there, inverse kinematics and static optimization give me joint angles, moment arms, and muscle forces for each task.",
       },
       {
         label: "Statistics",
-        text: "I compare activation across stages of CMC OA using multi-muscle EMG, paired t-tests, and two-way ANOVA.",
+        text: "I compare muscle activation across stages of CMC OA, using multi-muscle EMG with paired t-tests and two-way ANOVA.",
       },
       {
         label: "Next steps",
-        text: "Sensitivity and uncertainty analyses on optimal fiber length, tendon slack length, and physiological cross-sectional area, followed by a test of whether a reduced Hill-type model can reproduce the full simulation.",
+        text: "I'll run sensitivity and uncertainty analyses on optimal fiber length, tendon slack length, and physiological cross-sectional area. Then I'll test whether a reduced Hill-type model can reproduce the full simulation.",
       },
     ],
     contributions: [
@@ -50,22 +50,22 @@ export const RESEARCH = [
     outcomes: [
       {
         label: "Group comparison",
-        text: "Estimated muscle forces for healthy adults and adults with CMC OA across pinch and grasp tasks.",
+        text: "Estimate muscle forces in healthy adults and adults with CMC OA as they pinch and grasp.",
       },
       {
         label: "Key measurements",
-        text: "The ultrasound measurements that have the largest effect on a personalized model.",
+        text: "Find out which ultrasound measurements change a personalized model the most.",
       },
       {
         label: "Reduced model",
-        text: "Whether a simpler model can stand in for the full simulation.",
+        text: "See whether a simpler model can stand in for the full simulation.",
       },
     ],
     tools: ["OpenSim", "Vicon", "Fine-wire EMG", "Python", "Ultrasound", "Hill-type models", "ANOVA"],
   },
   {
     slug: "holt-lab",
-    line: "Simulation studies of how plasticity and dispersal evolve, and image analysis software that measures leaf damage and disease.",
+    line: "Simulations of how plasticity and dispersal evolve, and software that measures leaf damage and disease from photos.",
     caseStudy: true,
     title: "Evolutionary ecology and plant disease imaging",
     area: ["Evolutionary modeling", "Computational ecology", "Computer vision"],
@@ -74,23 +74,23 @@ export const RESEARCH = [
     period: "Dec 2025 – Present",
     role: "Undergraduate Research Assistant",
     summary:
-      "I work on three projects in the Holt Lab. Two are simulation studies in evolutionary ecology, on the limits of phenotypic plasticity and on dispersal between patchy habitats. The third is a set of computer vision tools for measuring leaf damage and disease in photographs.",
+      "I have three projects in the Holt Lab. Two are simulation studies in evolutionary ecology, one on the limits of phenotypic plasticity and one on dispersal between patchy habitats. For the third, I'm building computer vision tools that measure leaf damage and disease in photographs.",
     subprojects: [
       {
         id: "plasticity",
         title: "Limits on plasticity and evolutionary rescue",
         question:
-          "Is a population more likely to survive environmental change if the limits on its plasticity can evolve?",
+          "If the limits on a population's plasticity can evolve, is it more likely to survive environmental change?",
         background:
-          "This project extends Khare, Holt, and Scheiner (2024, Evolution), who modeled how developmental limits on plasticity affect evolutionary rescue and genetic assimilation. In their model, every individual has a sigmoidal reaction norm with a fixed shape. I added two sets of loci that let the shape evolve: one sets the inflection point (E0), and the other sets the range of phenotypes that development can produce (Dc).",
+          "This builds on Khare, Holt, and Scheiner (2024, Evolution), who modeled how developmental limits on plasticity affect evolutionary rescue and genetic assimilation. In their model, every individual has a sigmoidal reaction norm with a fixed shape. I added two sets of loci so the shape can evolve. One sets the inflection point (E0), and the other sets the range of phenotypes that development can produce (Dc).",
         approach: [
           {
             label: "Replication",
-            text: "I rebuilt the original model and confirmed that it reproduced the published results before making changes.",
+            text: "Before changing anything, I rebuilt the original model and made sure it reproduced the published results.",
           },
           {
             label: "Extension",
-            text: "The new loci can be switched on separately, which gives four cases to compare: neither trait evolves, only E0, only Dc, or both.",
+            text: "I can switch each set of loci on separately, which gives four cases to compare: neither trait evolves, only E0, only Dc, or both.",
           },
           {
             label: "Simulation",
@@ -98,54 +98,54 @@ export const RESEARCH = [
           },
         ],
         finding:
-          "In early results, survival improves substantially when the developmental range can evolve. An evolvable inflection point does not help, and when plasticity carries a cost it evolves in a direction we did not expect.",
+          "So far, populations survive much better when the developmental range can evolve. Letting the inflection point evolve doesn't help, and when plasticity has a cost, it evolves in a direction we didn't expect.",
         status:
-          "I am finishing the replication figures and checking the noise settings across runs before writing the paper.",
+          "I'm finishing the replication figures and checking the noise settings across runs. Then I'll write the paper.",
         tools: ["Python", "Numba", "HiPerGator", "SLURM", "Individual-based simulation"],
       },
       {
         id: "dispersal",
         title: "Dispersal in sink metapopulations",
         question:
-          "When no habitat patch can support a population by itself, does evolution favor the dispersal rate that keeps the most individuals alive?",
+          "When no patch of habitat can support a population by itself, does evolution favor the dispersal rate that keeps the most individuals alive?",
         background:
-          "Roy, Holt, and Barfield (2005) showed that movement between sink patches can sustain a population when conditions in the patches fluctuate out of sync. Total abundance peaks at an intermediate dispersal rate, m*. Dr. Holt's question is whether evolution arrives at m*.",
+          "Roy, Holt, and Barfield (2005) showed that moving between sink patches can keep a population going, as long as conditions in the patches fluctuate out of sync. Total abundance peaks at an intermediate dispersal rate, m*. Dr. Holt wants to know whether evolution ends up there too.",
         approach: [
           {
             label: "Baseline model",
-            text: "I built a two-patch Ricker model with autocorrelated (AR(1)) environmental noise and global dispersal, and reproduced the hump-shaped abundance curve in Roy et al. (Fig. 4C).",
+            text: "I built a two-patch Ricker model with autocorrelated (AR(1)) environmental noise and global dispersal. It reproduces the hump-shaped abundance curve in Roy et al. (Fig. 4C).",
           },
           {
             label: "Invasion tests",
-            text: "A rare mutant competes with a resident population, following McPeek and Holt (1992). Persistence is judged by mean abundance over a time window and by Lyapunov exponents.",
+            text: "Following McPeek and Holt (1992), I introduce a rare mutant into a resident population and let the two compete. I judge persistence by mean abundance over a time window and by Lyapunov exponents.",
           },
           {
             label: "Invasion fitness",
-            text: "I measure fitness from the slope of the log ratio of mutant to resident abundance and compare it with pairwise invasibility plots.",
+            text: "I also measure fitness from the slope of the log ratio of mutant to resident abundance, and compare that with pairwise invasibility plots.",
           },
         ],
         status:
-          "The two methods currently disagree on the evolutionarily stable dispersal rate. Once I have found the reason, I will sweep across parameters and compare the result with m*.",
+          "Right now the two methods disagree on the evolutionarily stable dispersal rate. Once I know why, I'll sweep across parameters and compare the result with m*.",
         tools: ["Python", "Stochastic simulation", "Invasion analysis", "Pairwise invasibility plots"],
       },
       {
         id: "plant-disease",
         title: "Measuring leaf damage and disease",
-        question: "Can leaf size, shape, damage, and disease be measured consistently from photographs?",
+        question: "Can we measure leaf size, shape, damage, and disease consistently from photographs?",
         background:
-          "Scoring leaves by hand is slow, and scores vary from one person to the next. I am building two image analysis pipelines to replace it.",
+          "Scoring leaves by hand is slow, and the scores change with whoever is doing it. I'm building two image analysis pipelines to replace it.",
         approach: [
           {
             label: "Leaf measurement",
-            text: "SAM 3 segments each leaf, and the pipeline then measures area, perimeter, solidity, circularity, and other shape descriptors. Contour analysis finds holes and tears. A reference tag in each photo converts pixels to real units.",
+            text: "SAM 3 segments each leaf, and the pipeline measures its area, perimeter, solidity, circularity, and other shape descriptors. Contour analysis finds the holes and tears. A reference tag in each photo lets me convert pixels to real units.",
           },
           {
             label: "Disease detection",
-            text: "A YOLO-based detector will identify disease, including *Bipolaris gigantea*, in field images taken across plots and distances. The first set of about 119 annotated images has been converted to Ultralytics format.",
+            text: "A YOLO-based detector will pick out disease, including *Bipolaris gigantea*, in field images taken across plots and distances. The first set of about 119 annotated images is already in Ultralytics format.",
           },
         ],
         status:
-          "The leaf measurement pipeline is working, and I have presented it at a lab meeting. The disease detector still needs final class labels, an annotation audit, a choice between bounding boxes and masks, and training.",
+          "The leaf measurement pipeline works, and I've presented it at a lab meeting. The disease detector has further to go. I still have to settle the class labels, audit the annotations, choose between bounding boxes and masks, and train it.",
         tools: ["Python", "SAM 3", "YOLO / Ultralytics", "OpenCV", "PyTorch"],
       },
     ],
@@ -162,8 +162,8 @@ export const RESEARCH = [
     period: "May 2026 – Present",
     role: "Undergraduate Research Assistant",
     summary:
-      "Primary graft dysfunction (PGD) is an injury to the transplanted lung that appears soon after surgery. I am developing a mechanistic model of what drives it, with the longer-term aim of helping to identify patients at higher risk. A systematic review of the mechanistic and clinical literature will determine what the model needs to include.",
-    status: "The project is at an early stage. The review is underway, and I have started on the model.",
+      "Primary graft dysfunction (PGD) is an injury to the transplanted lung that shows up soon after surgery. I'm building a mechanistic model of what drives it. In the long run, the goal is to help identify patients at higher risk. I'm also doing a systematic review of the mechanistic and clinical literature, which will tell us what the model needs to include.",
+    status: "It's early. The review is underway, and I've started on the model.",
     tools: ["Mechanistic modeling", "Systematic review"],
   },
   // Sources: public/CV.pdf and the publications list; the caudal block study handoff (Nov 2026) for the
@@ -171,7 +171,7 @@ export const RESEARCH = [
   // is a result from the study itself, and the mock-paper numbers are never used.
   {
     slug: "caudal-block-simulator",
-    line: "An efficacy study of a training simulator for infant caudal blocks, which I lead. The design is complete and enrollment has not started.",
+    line: "I lead a study of whether a simulator helps residents learn infant caudal blocks. The design is done, and we haven't started enrolling.",
     caseStudy: true,
     title: "Testing a mixed-reality simulator for infant caudal blocks",
     area: ["Simulation-based training", "Clinical study design"],
@@ -180,35 +180,35 @@ export const RESEARCH = [
     period: "Jan 2024 – Present",
     role: "Surgical Research Team Captain and study lead",
     question:
-      "Do anesthesiology residents place the needle closer to the target after a short training session on the simulator?",
+      "After a short training session on the simulator, do anesthesiology residents place the needle closer to the target?",
     summary:
-      "I captain the surgical research team at Dream Team Engineering and lead its efficacy study of a mixed-reality simulator for infant caudal blocks. I am responsible for the study design, sessions, analysis, and writing. I presented the design as a poster at BMES 2026. No participants have been enrolled yet.",
+      "I'm captain of the surgical research team at Dream Team Engineering, and I lead our efficacy study of a mixed-reality simulator for infant caudal blocks. I'm responsible for the study design, sessions, analysis, and writing, and I presented the design as a poster at BMES 2026. We haven't enrolled any participants yet.",
     problem:
-      "A caudal block is an ultrasound-guided injection into the epidural space at the base of the spine, used to control pain in infants. The needle has to pass the sacrococcygeal ligament and stop short of the dural sac. Trainees have few chances to practice on real patients. A simulator could give them more, but first it has to be shown that practicing on it improves needle placement.",
+      "A caudal block is an ultrasound-guided injection into the epidural space at the base of the spine, used to control pain in infants. The needle has to pass the sacrococcygeal ligament and stop short of the dural sac, and trainees get few chances to practice on real patients. A simulator could give them more. First, we have to show that practicing on it improves needle placement.",
     approach: [
       {
         label: "Design",
-        text: "A single-center pretest–posttest study with an attending comparison group, modeled on the prostate biopsy simulator study by Lampotang et al. (2024) at UF's CSSALT. Participants are volunteer anesthesiology residents and attendings. Some design choices are still being confirmed before IRB submission.",
+        text: "It's a single-center pretest–posttest study with a group of attendings for comparison, modeled on the prostate biopsy simulator study by Lampotang et al. (2024) at UF's CSSALT. Participants will be volunteer anesthesiology residents and attendings. We're still confirming some design choices before it goes to the IRB.",
       },
       {
         label: "Session",
-        text: "Each session lasts about 55 minutes. Participants complete five scored placements without training aids and receive feedback, practice for 20 minutes with the aids on, and then complete five more scored placements without them.",
+        text: "A session takes about 55 minutes. Participants do five scored placements without training aids and get feedback. Then they practice for 20 minutes with the aids on, and finish with five more scored placements without them.",
       },
       {
         label: "Measurements",
-        text: "The primary outcome is the distance from the needle tip to an expert-defined target when the participant says the needle is placed. Secondary outcomes include success rate, skin punctures, time, needle path length, angle error, confidence, and a 31-item questionnaire adapted from MiSSES.",
+        text: "Our primary outcome is how far the needle tip is from an expert-defined target when the participant says it's placed. We'll also look at success rate, skin punctures, time, needle path length, angle error, confidence, and a 31-item questionnaire adapted from MiSSES.",
       },
       {
         label: "Analysis",
-        text: "Log deviations are averaged within each participant. Before and after are compared with a paired t-test, and residents are compared with attendings using Welch's t-test. Because there is no control arm, the study can show improvement after training but cannot attribute it to the training aids.",
+        text: "I'll average the log deviations within each participant, compare before and after with a paired t-test, and compare residents with attendings using Welch's t-test. There's no control arm, so we can show that people improved after training, but not that the training aids were the reason.",
       },
       {
         label: "Planning simulations",
-        text: "I tested the analysis on simulated data in Python to set the sample size. The effect size and variance come from the prostate biopsy study and will be replaced after a pilot with 3–5 people.",
+        text: "To set the sample size, I tested the analysis on simulated data in Python. The effect size and variance are borrowed from the prostate biopsy study, and we'll replace them after a pilot with 3–5 people.",
       },
       {
         label: "Earlier work",
-        text: "The team previously built a 3D box trainer for kidney transplantation with transplant surgeons. I co-authored a 2025 presentation of its controlled study and a 2026 BMES poster on the study protocol. The team has also built simulators for liver transplantation and infant IV placement.",
+        text: "Before this, the team worked with transplant surgeons to build a 3D box trainer for kidney transplantation. I co-authored a 2025 presentation of its controlled study and a 2026 BMES poster on the study protocol. We've also built simulators for liver transplantation and infant IV placement.",
       },
     ],
     contributions: [
@@ -221,24 +221,24 @@ export const RESEARCH = [
       {
         value: "85%",
         label: "Planned power",
-        text: "With 34 residents (30 completing) and 10 attendings, the study has 85% power to detect a 25% reduction in deviation. This uses borrowed variance and will be rechecked after the pilot.",
+        text: "With 34 residents (30 completing) and 10 attendings, we have 85% power to detect a 25% reduction in deviation. That relies on borrowed variance, so we'll recheck it after the pilot.",
       },
       {
         value: "11–24%",
         label: "False positives avoided",
-        text: "In the planning simulations, treating every placement as independent produced false positives 11–24% of the time, against the expected 5%. The analysis therefore counts each participant once.",
+        text: "In the planning simulations, treating every placement as independent gave false positives 11–24% of the time, when it should be 5%. So the analysis counts each participant once.",
       },
       {
         label: "Next steps",
-        text: "The simulator team at CSSALT is to add a locked test mode and a data export. Pediatric anesthesiologists will then define the target point, and we will run the pilot, submit to the IRB, and begin recruiting.",
+        text: "The simulator team at CSSALT is going to add a locked test mode and a data export. After that, pediatric anesthesiologists will define the target point. Then we'll run the pilot, submit to the IRB, and start recruiting.",
       },
     ],
-    status: "The design is complete. The pilot and IRB submission are waiting on the simulator's test mode and data export.",
+    status: "The design is done. The pilot and IRB submission are waiting on the simulator's test mode and data export.",
     tools: ["Study design", "Power analysis", "Monte Carlo simulation", "Python", "IRB protocols", "Statistical analysis plans"],
   },
   {
     slug: "parkinsons-immunotherapy",
-    line: "A systematic review, as lead author, of active, passive, and cell-based immunotherapies.",
+    line: "A systematic review of active, passive, and cell-based immunotherapies. I'm the lead author.",
     caseStudy: false,
     title: "Immunotherapy in Parkinson's disease",
     area: ["Neuroimmunology", "Translational"],
@@ -247,7 +247,7 @@ export const RESEARCH = [
     period: "Sept 2025 – Present",
     role: "Undergraduate Research Assistant and lead author",
     summary:
-      "I am the lead author of a systematic review of immunotherapy for Parkinson's disease. I designed the search strategy, and I screen studies, extract data, and synthesize the evidence on active, passive, and cell-based treatments. I also analyze data on immune markers and gut microbiome composition to study how T-cell responses and inflammation along the gut–brain axis relate to disease progression.",
+      "I'm the lead author of a systematic review of immunotherapy for Parkinson's disease. I designed the search strategy, and I screen the studies, extract the data, and pull together the evidence on active, passive, and cell-based treatments. I also analyze immune marker and gut microbiome data to see how T-cell responses and inflammation along the gut–brain axis relate to disease progression.",
     tools: ["Systematic review", "Data analysis", "Visualization"],
   },
 ];
@@ -264,19 +264,19 @@ export const MODELING_FEATURE = {
   period: "Aug – Dec 2026",
   role: "Clinical problem, physiology, and methods lead",
   question:
-    "How far can a self-expanding stent be oversized before its outward force causes the artery to narrow again?",
+    "How much can you oversize a self-expanding stent before its outward force makes the artery narrow again?",
   summary:
-    "Restenosis is the narrowing of an artery after stenting, caused by smooth muscle cells multiplying and laying down new tissue. We adapted a published model of coronary healing (Escuer et al., 2019) to the self-expanding nitinol stents used in the leg, which keep pushing on the artery wall for months. Calibrated only on normally sized stents in pigs, the model predicted 69% narrowing in oversized ones, against 64% measured. The final white paper was written for a stent manufacturer's design team, using Medtronic's EverFlex stent as the case.",
+    "After an artery is stented it can narrow again, because smooth muscle cells multiply and lay down new tissue. That's called restenosis. We adapted a published model of coronary healing (Escuer et al., 2019) to the self-expanding nitinol stents used in the leg, which keep pushing on the artery wall for months. We calibrated the model only on normally sized stents in pigs. For oversized ones it predicted 69% narrowing, and the measured value was 64%. We wrote the final white paper for a stent manufacturer's design team, with Medtronic's EverFlex stent as the case.",
   problem:
-    "Peripheral artery disease affected an estimated 237 million adults worldwide in 2015. Nitinol stents hold the superficial femoral artery open, but new tissue narrows it again within about a year in 19–37% of cases. The stents are made slightly larger than the artery. Because the artery tapers, a long stent sized for the upper end is more oversized at the lower end. In one study the stent-to-artery ratio averaged 1.30 at the top and 1.53 at the bottom, and the bottom narrowed more by about 10 months (49.5% against 36.9%). The original coronary model covers only the one-time injury from a balloon-expanded stent.",
+    "Peripheral artery disease affected an estimated 237 million adults worldwide in 2015. Nitinol stents hold the superficial femoral artery open, but new tissue narrows it again within about a year in 19–37% of cases. The stents are made slightly larger than the artery. But the artery tapers, so a long stent that fits the upper end is more oversized at the lower end. In one study the stent-to-artery ratio averaged 1.30 at the top and 1.53 at the bottom, and by about 10 months the bottom had narrowed more (49.5%, compared with 36.9%). The original coronary model only covers the one-time injury from a balloon-expanded stent.",
   approach: [
     {
       label: "Base model",
-      text: "The Escuer model tracks injury, growth factors, MMP, collagen, smooth muscle cells, and endothelium across the artery wall. We reduced it to one dimension with 40 rings, which gives 241 coupled ODEs, solved them in SciPy, and kept all 29 healing rate constants.",
+      text: "The Escuer model tracks injury, growth factors, MMP, collagen, smooth muscle cells, and endothelium across the artery wall. We cut it down to one dimension with 40 rings, which leaves 241 coupled ODEs, and solved them in SciPy. We kept all 29 healing rate constants.",
     },
     {
       label: "Injury",
-      text: "Initial injury is set from the Schwartz score measured in the pig study, which grades how deeply the struts cut into the wall. It is greatest at the inner surface and falls linearly to zero at a depth set by the score.",
+      text: "We set the initial injury from the Schwartz score measured in the pig study, which grades how deeply the struts cut into the wall. The injury is worst at the inner surface and falls linearly to zero at a depth set by the score.",
     },
     {
       label: "Outward force",
@@ -284,15 +284,15 @@ export const MODELING_FEATURE = {
     },
     {
       label: "Coupling",
-      text: "We tested two ways of connecting the push signal to the biology. Treating it as added injury predicted only 26% narrowing and was rejected. Letting it drive the switch of smooth muscle cells into their growth state matched the data.",
+      text: "We tried two ways of connecting the push signal to the biology. Treating it as added injury predicted only 26% narrowing, so we dropped that one. Letting it drive the switch of smooth muscle cells into their growth state matched the data.",
     },
     {
       label: "Calibration",
-      text: "A single gain on collagen was fit so that the control pigs matched their measured 5.37 mm² of new tissue at 30 days. It was then held fixed for every other case.",
+      text: "We fit a single gain on collagen so that the control pigs matched their measured 5.37 mm² of new tissue at 30 days. Then we held it fixed for every other case.",
     },
     {
       label: "Validation",
-      text: "We checked the base model against the published coronary result, made a blind prediction for the oversized pigs, repeated it with a 2D model of each strut, compared with patient data, and ran 999 Monte Carlo simulations over 13 uncertain inputs.",
+      text: "First we checked the base model against the published coronary result. Then we made a blind prediction for the oversized pigs and repeated it with a 2D model of each strut. We also compared the model with patient data and ran 999 Monte Carlo simulations over 13 uncertain inputs.",
     },
   ],
   contributions: [
@@ -305,27 +305,27 @@ export const MODELING_FEATURE = {
     {
       value: "69%",
       label: "Blind prediction",
-      text: "Predicted narrowing in the oversized pigs at 4 weeks. Li et al. measured 64% (95% confidence interval 53–76%). With the push turned off, the model predicts 40%, the same as for normal sizing. Ninety percent of the Monte Carlo predictions fell between 39% and 81%.",
+      text: "Predicted narrowing in the oversized pigs at 4 weeks. Li et al. measured 64% (95% confidence interval 53–76%). If we turn the push off, the model predicts 40%, the same as for normal sizing. Ninety percent of the Monte Carlo predictions fell between 39% and 81%.",
     },
     {
       value: "1.30×",
       label: "Onset of extra growth",
-      text: "For a 120 kPa stent at normal blood pressure, extra growth begins at 1.30 times the artery's diameter. Across the uncertain inputs the limit ranges from 1.16× to 1.52×, and it is below the usual 1.4× guideline in 76% of runs.",
+      text: "For a 120 kPa stent at normal blood pressure, extra growth begins at 1.30 times the artery's diameter. Across the uncertain inputs that limit runs from 1.16× to 1.52×, and in 76% of runs it's below the usual 1.4× guideline.",
     },
     {
       value: "1.52×",
       label: "With half the stiffness",
-      text: "A softer stent can be oversized further. Halving the stiffness raises the limit to 1.52×, and doubling it lowers the limit to 1.21×.",
+      text: "You can oversize a softer stent further. Halving the stiffness raises the limit to 1.52×, and doubling it drops the limit to 1.21×.",
     },
     {
       value: "1.22×",
       label: "At high blood pressure",
-      text: "The limit falls to 1.26× at 140/90 and 1.22× at 160/100.",
+      text: "The limit drops to 1.26× at 140/90 and 1.22× at 160/100.",
     },
     {
       value: "24.8%",
       label: "Check on the base model",
-      text: "Narrowing at 300 days in our version of the coronary case. The published model reports about 25%.",
+      text: "This is the narrowing at 300 days in our version of the coronary case. The published model reports about 25%.",
     },
     {
       label: "Growth over time",
@@ -333,14 +333,14 @@ export const MODELING_FEATURE = {
     },
     {
       label: "Limitations",
-      text: "The 2D model predicts more narrowing (87%) at the same sizing limit. For patients, the model correctly predicts that the lower end of a long stent narrows more, but it underestimates the amount, because it represents a healthy pig artery without plaque.",
+      text: "The 2D model predicts more narrowing (87%) at the same sizing limit. For patients, the model gets it right that the lower end of a long stent narrows more, but it underestimates by how much. It represents a healthy pig artery, with no plaque.",
     },
     {
       label: "Recommendations",
-      text: "Measure the outward force of the company's 4.5–7.5 mm femoral stents, then run a pig study at 1.2×, 1.35×, and 1.5× with histology at 4 weeks and 3 months. If both support the limit, consider a lower-force or tapered stent for long lesions. Clinical sizing should not change before then.",
+      text: "We suggested measuring the outward force of the company's 4.5–7.5 mm femoral stents, then running a pig study at 1.2×, 1.35×, and 1.5× with histology at 4 weeks and 3 months. If both support the limit, a lower-force or tapered stent is worth considering for long lesions. Clinical sizing shouldn't change before then.",
     },
   ],
-  status: "Finished in December 2026.",
+  status: "We finished this in December 2026.",
   tools: ["Python (SciPy)", "ODE modeling", "Parameter calibration", "Monte Carlo simulation", "Sensitivity analysis", "Technical writing"],
   figure: "isr-sizing-map",
   secondaryFigure: ["isr-blind-test", "isr-neointima", "isr-blood-pressure"],
@@ -358,17 +358,17 @@ export const DUFFING_FEATURE = {
   period: "Oct 2026 – Present",
   role: "Team member and co-author of the design plan",
   summary:
-    "Our team is designing a classroom demonstration for Dynamical Systems and Chaos (MAP 4314). A thin steel beam is pulled toward two magnets and shaken at its base. Each parameter of the Duffing equation is controlled by a knob, and a laptop plots the numerical solution over the measured motion.",
+    "We're designing a classroom demo for Dynamical Systems and Chaos (MAP 4314). Two magnets pull on a thin steel beam while its base is shaken. Each parameter of the Duffing equation gets its own knob, and a laptop plots the numerical solution over the motion we measure.",
   problem:
-    "Bifurcations and chaos are usually taught from phase portraits on a slide. The professor asked for a device that fits on a table, needs no utilities, and lets students change a parameter and compare the motion with the numerical solution. We considered a Hopf circuit, a flutter reed, a Watt governor, and a pendulum, and chose the Duffing oscillator because it covers the most course material.",
+    "Most students meet bifurcations and chaos as phase portraits on a slide. The professor asked for something that fits on a table, needs no utilities, and lets students change a parameter and compare the motion with the numerical solution. We looked at a Hopf circuit, a flutter reed, a Watt governor, and a pendulum. The Duffing oscillator covers the most course material, so we went with that.",
   approach: [
     {
       label: "Model",
-      text: "The beam tip follows the forced Duffing equation, ẍ + δẋ + αx + βx³ = γ cos ωt. Magnet spacing sets α, an eddy-current brake sets the damping δ, and the drive sets the amplitude γ and frequency ω. We will calibrate them from equilibrium positions, ring-down tests, and an accelerometer on the base.",
+      text: "The beam tip follows the forced Duffing equation, ẍ + δẋ + αx + βx³ = γ cos ωt. Magnet spacing sets α, an eddy-current brake sets the damping δ, and the drive sets the amplitude γ and frequency ω. We'll calibrate them from equilibrium positions, ring-down tests, and an accelerometer on the base.",
     },
     {
       label: "Hardware",
-      text: "A spring-steel beam is clamped to a heavy base, with two neodymium magnets on a lead-screw slide and a metal brake plate near the tip. The drive is the main risk, because the beam's natural frequency is likely between a few hertz and 15 Hz. The first bench test compares a voice-coil shaker with a servo-driven Scotch yoke.",
+      text: "A spring-steel beam is clamped to a heavy base, with two neodymium magnets on a lead-screw slide and a metal brake plate near the tip. The drive worries us most, because the beam's natural frequency is probably between a few hertz and 15 Hz. Our first bench test will compare a voice-coil shaker with a servo-driven Scotch yoke.",
     },
     {
       label: "Electronics",
@@ -376,11 +376,11 @@ export const DUFFING_FEATURE = {
     },
     {
       label: "Software",
-      text: "A Python app shows live plots, the ODE solution, Poincaré sections, and a bifurcation diagram built from an amplitude sweep. A simulated device lets us develop it before the hardware is ready.",
+      text: "A Python app shows live plots, the ODE solution, Poincaré sections, and a bifurcation diagram built from an amplitude sweep. A simulated device lets us work on it before the hardware is ready.",
     },
     {
       label: "Testing",
-      text: "Ten planned tests cover sensor calibration, ring-down fits, frequency and amplitude sweeps, comparison with the model, an hour-long endurance run, a classroom rehearsal, and a safety review.",
+      text: "We have ten tests planned. They cover sensor calibration, ring-down fits, frequency and amplitude sweeps, comparison with the model, an hour-long endurance run, a classroom rehearsal, and a safety review.",
     },
   ],
   contributions: [
@@ -390,22 +390,22 @@ export const DUFFING_FEATURE = {
   outcomes: [
     {
       label: "Range of behavior",
-      text: "Show at least three distinct behaviors in one class, from motion in a single well to period doubling and chaotic hopping between wells.",
+      text: "Show at least three different behaviors in one class, from motion in a single well to period doubling and chaotic hopping between wells.",
     },
     {
       label: "Agreement with the model",
-      text: "Match the simulation to within about 10% in periodic regimes. Chaotic motion will be compared using Poincaré sections.",
+      text: "Match the simulation to within about 10% in periodic regimes. For chaotic motion, we'll compare Poincaré sections.",
     },
     {
       label: "Ease of use",
-      text: "Take about 10 minutes to set up for someone who did not build it.",
+      text: "Someone who didn't build it should be able to set it up in about 10 minutes.",
     },
     {
       label: "Extension",
       text: "Feed velocity back through the drive to produce a Hopf bifurcation.",
     },
   ],
-  status: "The design is written. The drive is the first part we will build and test.",
+  status: "The design is written. The drive is the first thing we'll build and test.",
   tools: ["Python", "SciPy", "PySide6 / pyqtgraph", "C++ firmware", "Teensy or STM32", "Hall and MEMS sensors"],
 };
 
@@ -425,23 +425,23 @@ export const SCUDEM_FEATURE = {
   role: "Team member and co-author",
   badge: "Outstanding award",
   question:
-    "When many AI models retrain on a mix of human data and each other's output, do they degrade more slowly than a single model would?",
+    "If many AI models retrain on a mix of human data and each other's output, do they degrade more slowly than one model would alone?",
   summary:
-    "Our team modeled the early and late stages of AI model collapse for SCUDEM 2025 and received an Outstanding award, the competition's highest level. We then revisited the work in a paper, now under review, that derives the behavior of both models and checks it against simulation. The paper corrects our original conclusion. Adding models had appeared to slow collapse, but only because each new model also brought more training data.",
+    "For SCUDEM 2025, our team modeled the early and late stages of AI model collapse and received an Outstanding award, the competition's highest level. Afterward we went back and wrote a paper, now under review, that derives how both models behave and checks that against simulation. It turned out our original conclusion was wrong. Adding models had seemed to slow collapse, but only because each new model also brought more training data.",
   problem:
-    "Shumailov et al. (2024, Nature) showed that a model trained repeatedly on its own output first loses rare events and eventually collapses to a narrow spike. In practice, new models learn from human data mixed with the output of many other models, and the effect of that variety was unclear.",
+    "Shumailov et al. (2024, Nature) showed that a model trained repeatedly on its own output first loses rare events and eventually collapses to a narrow spike. In practice, new models learn from human data mixed with the output of many other models, and it wasn't clear what that variety does.",
   approach: [
     {
       label: "Early-stage model",
-      text: "Each AI's output is a probability distribution over 500 categories. In every generation, the models retrain on samples from a mix of human data and their own average output. Each generation depends only on the previous one, so the system is a Markov-type process.",
+      text: "Each AI's output is a probability distribution over 500 categories. Every generation, the models retrain on samples from a mix of human data and their own average output. Each generation depends only on the one before it, so this is a Markov-type process.",
     },
     {
       label: "Measuring drift",
-      text: "We tracked KL divergence from the human distribution and survival of its tail over 40 generations, varying the number of models (1, 3, or 5) and the share of AI-generated data.",
+      text: "Over 40 generations, we tracked KL divergence from the human distribution and how much of its tail survived. We varied the number of models (1, 3, or 5) and the share of AI-generated data.",
     },
     {
       label: "Late-stage model",
-      text: "Tasks follow a binomial distribution, and the complexity within each task is geometric. The models sample synthetic data, refit by maximum likelihood, and feed the result back into the task distribution. In the single-model case it collapsed to a spike within 10 generations, consistent with Shumailov et al.",
+      text: "Tasks follow a binomial distribution, and the complexity within each task is geometric. The models sample synthetic data, refit by maximum likelihood, and feed the result back into the task distribution. With a single model, it collapsed to a spike within 10 generations, which agrees with Shumailov et al.",
     },
     {
       label: "Follow-up analysis",
@@ -449,7 +449,7 @@ export const SCUDEM_FEATURE = {
     },
     {
       label: "Corrections",
-      text: "Two choices in the original code explained its main results. Smoothing pushed probability toward rare categories, which made the tail appear to grow, and each added model brought its own training samples. Without the smoothing, the tail returns to its human share (a ratio of 0.96 to 1.01).",
+      text: "Our main results came down to two choices in the original code. Smoothing pushed probability toward rare categories, which made the tail look like it was growing. And each model we added brought its own training samples. Without the smoothing, the tail goes back to its human share (a ratio of 0.96 to 1.01).",
     },
   ],
   contributions: [
@@ -462,12 +462,12 @@ export const SCUDEM_FEATURE = {
     {
       value: "Outstanding",
       label: "SCUDEM 2025",
-      text: "The highest award level. The team is listed on MathWorks' student competition winners page.",
+      text: "This is the highest award level. We're listed on MathWorks' student competition winners page.",
     },
     {
       value: "0.090",
       label: "Drift with 1, 3, 10, or 30 models",
-      text: "With total synthetic data held at 12,000 samples, 90% of it AI-generated, drift settled at 0.090 ± 0.001 for any number of models. In our competition runs, where each model added data, five models drifted about 45% less than one (0.15 against 0.28).",
+      text: "When we held the synthetic data at 12,000 samples in total, with 90% of the mix AI-generated, drift settled at 0.090 ± 0.001 no matter how many models there were. In our competition runs, where each model added data, five models drifted about 45% less than one (0.15 compared with 0.28).",
     },
     {
       value: "78%",
@@ -477,11 +477,11 @@ export const SCUDEM_FEATURE = {
     {
       value: "9×",
       label: "Bias amplification",
-      text: "Feedback multiplies a model's bias by α/(1 − α), where α is the AI-generated share. At 90%, that is nine times. Adding models reduces only the errors that are independent between them.",
+      text: "Feedback multiplies a model's bias by α/(1 − α), where α is the AI-generated share. At 90%, that's nine times. Adding models only reduces the errors that are independent between them.",
     },
     {
       label: "Effect of sharpening",
-      text: "Sampling at a temperature of 0.9 or 0.8 cut the tail to 0.17 and 0.12 of its human share and raised drift more than tenfold. At 90% AI-generated data, fresh human data did not prevent this.",
+      text: "Sampling at a temperature of 0.9 or 0.8 cut the tail to 0.17 and 0.12 of its human share and raised drift more than tenfold. At 90% AI-generated data, fresh human data didn't prevent this.",
     },
     {
       label: "Late-stage collapse",
@@ -489,7 +489,7 @@ export const SCUDEM_FEATURE = {
     },
     {
       label: "Conclusion",
-      text: "Quality depends mainly on how much new human data enters each generation and how differently the models err. The number of models has little effect by itself. We presented this work at UF's Undergraduate Mathematics Research Symposium in April 2026.",
+      text: "What matters most is how much new human data comes in each generation, and whether the models make different mistakes. The number of models does little by itself. We presented this work at UF's Undergraduate Mathematics Research Symposium in April 2026.",
     },
   ],
   links: [
@@ -528,15 +528,15 @@ export const CANOPY_FEATURE = {
   role: "Team member, with Yansheng Luo and Pranav Kulkarni",
   badge: "Outstanding award",
   question:
-    "When two animals forage together and can call to each other, how much do distance, communication, and honesty affect the food they find?",
+    "Two animals forage together and can call to each other. How much do distance, communication, and honesty change how much they eat?",
   summary:
-    "CANOPY simulates two spider monkeys searching for fruit in a forest and exchanging calls about what they find. In our experiments, the distance between the monkeys affected their food intake far more than anything they communicated. The project received an Outstanding award, given to 12 of the 71 teams that entered.",
+    "CANOPY simulates two spider monkeys looking for fruit in a forest and calling to each other about what they find. In our experiments, how far apart they stayed mattered far more for food intake than anything they said. The project received an Outstanding award, given to 12 of the 71 teams that entered.",
   problem:
-    "The competition asked for a model of two animals that forage together and can communicate, with varying amounts, detail, and accuracy, including deliberate lies. Spreading out covers more forest but makes calls harder to hear, and a call can draw a partner to a tree the caller would rather keep. We based the model on a 2026 study of spider monkeys at Punta Laguna, Mexico (Ramos-Fernandez et al., *npj Complexity*), which found that a pair shares information best when their core ranges overlap by about a third.",
+    "The competition asked for a model of two animals that forage together and can communicate, with varying amounts, detail, and accuracy, including deliberate lies. If the pair spreads out, they cover more forest but have a harder time hearing each other. A call can also bring a partner to a tree the caller would rather keep. We based the model on a 2026 study of spider monkeys at Punta Laguna, Mexico (Ramos-Fernandez et al., *npj Complexity*), which found that a pair shares information best when their core ranges overlap by about a third.",
   approach: [
     {
       label: "Forest",
-      text: "Fruit trees are placed in clumps across an 800 m square, with a few very large crops. An ODE describes ripening, rotting, and feeding on each tree. The dry season has fewer, patchier trees with shorter ripening windows.",
+      text: "We placed fruit trees in clumps across an 800 m square, and gave a few of them very large crops. An ODE describes ripening, rotting, and feeding on each tree. The dry season has fewer, patchier trees with shorter ripening windows.",
     },
     {
       label: "Foragers",
@@ -544,19 +544,19 @@ export const CANOPY_FEATURE = {
     },
     {
       label: "Movement",
-      text: "Position follows a stochastic differential equation that combines travel toward a goal, a spring between the pair, and random noise. Searching monkeys take Lévy-walk steps. We integrated it with Euler–Maruyama at one-minute steps.",
+      text: "Each monkey's position follows a stochastic differential equation with travel toward a goal, a spring between the pair, and random noise. While searching, they take Lévy-walk steps. We integrated all of it with Euler–Maruyama at one-minute steps.",
     },
     {
       label: "Calls and trust",
-      text: "The chance of hearing a call falls with distance, to 50% at 200 m. Calls can carry several levels of detail and can be distorted by noise or by four kinds of lies. The listener checks each tip on arrival and updates a Beta belief about its partner's reliability.",
+      text: "The chance of hearing a call falls with distance, to 50% at 200 m. Calls can carry several levels of detail, and noise or four kinds of lies can distort them. The listener checks each tip when it gets there and updates a Beta belief about how reliable its partner is.",
     },
     {
       label: "Experiments",
-      text: "We ran ten experiments, each on 20 random forests over 60-day seasons. A genetic algorithm evolved strategies over 30 generations. For sensitivity analysis, we used 400 Latin hypercube parameter sets with a random forest, SHAP values, and Friedman's H².",
+      text: "We ran ten experiments, each on 20 random forests over 60-day seasons. We used a genetic algorithm to evolve strategies over 30 generations. For sensitivity analysis, we ran 400 Latin hypercube parameter sets with a random forest, SHAP values, and Friedman's H².",
     },
     {
       label: "Reduced model",
-      text: "Three ODEs describe the share of time spent searching, travelling, and feeding, and give a threshold for whether calls alone could keep a pair fed.",
+      text: "Three ODEs describe the share of time spent searching, traveling, and feeding. They also give a threshold for whether calls alone could keep a pair fed.",
     },
   ],
   contributions: [
@@ -568,25 +568,25 @@ export const CANOPY_FEATURE = {
     {
       value: "Outstanding",
       label: "SCUDEM XI 2026",
-      text: "The highest award level, given to 12 of 71 teams.",
+      text: "This is the highest award level, and 12 of 71 teams received it.",
     },
     {
       value: "+15%",
       label: "Intake from spacing",
-      text: "Keeping about two hearing ranges apart raised intake by about 15%, with or without calls.",
+      text: "Staying about two hearing ranges apart raised intake by about 15%, whether or not they called.",
     },
     {
       value: "+3%",
       label: "Intake from calls",
-      text: "A pair that called ate about 3% more than a silent pair. Perfect knowledge of every tree would add 21–40%.",
+      text: "A pair that called ate about 3% more than a silent pair. Knowing every tree perfectly would add 21–40%.",
     },
     {
       label: "Distance and accuracy",
-      text: "The best spacing stayed at 2–2.5 hearing ranges whether calls were accurate, garbled, or dishonest. Reporting food and the size of the tree gave most of the benefit.",
+      text: "The best spacing stayed at 2–2.5 hearing ranges whether calls were accurate, garbled, or dishonest. Most of the benefit came from just reporting food and the size of the tree.",
     },
     {
       label: "Deception",
-      text: "A liar gained 4–5% and its partner lost 3–10%, while the pair as a whole lost at most 3%. Given the choice, monkeys almost always stayed silent rather than lie, and close kin stayed honest.",
+      text: "A liar gained 4–5% and its partner lost 3–10%, but the pair as a whole lost at most 3%. When we let the monkeys choose, they almost always kept quiet rather than lie, and close kin stayed honest.",
     },
     {
       label: "Reduced model",
@@ -594,7 +594,7 @@ export const CANOPY_FEATURE = {
     },
     {
       label: "Limitations",
-      text: "Daily travel (2.1–2.9 km) and seasonal range size agree with the field study. Core ranges overlap about twice as much as the study's optimum, because both monkeys return to one sleeping site each night.",
+      text: "Daily travel (2.1–2.9 km) and seasonal range size agree with the field study. Core ranges in our model overlap about twice as much as the study's optimum, though, because both monkeys go back to the same sleeping site every night.",
     },
   ],
   links: [
@@ -620,13 +620,13 @@ export const DESIGN = [
     period: "Aug 2026 – Present",
     role: "Team member (team of 8)",
     summary:
-      "For senior design, our team of eight is developing a distal biceps tendon repair system for CONMED. The repair uses a button on the far side of the radius and an interference screw. Our addition is a drill bit with a clutch that stops as it breaks through the bone, to keep it away from the nearby nerve. We completed the design in the fall and will build and test it in the spring.",
+      "For senior design, eight of us are developing a distal biceps tendon repair system for CONMED. The repair uses a button on the far side of the radius and an interference screw. What we're adding is a drill bit with a clutch. It stops as it breaks through the bone, which keeps it away from the nearby nerve. We finished the design in the fall, and we'll build and test it in the spring.",
     problem:
-      "When the distal biceps tendon tears from the radius, the elbow loses flexion and supination strength. In the usual single-incision repair, the surgeon drills through both walls of the bone and deploys a button on the far side, close to the posterior interosseous nerve (PIN). The PIN is injured in about 1.6% of repairs, and surgeons at every level of training plunge past the far wall. That button also gives the strongest fixation, so our goal was to keep it and make the drilling safer.",
+      "When the distal biceps tendon tears from the radius, the elbow loses flexion and supination strength. In the usual single-incision repair, the surgeon drills through both walls of the bone and deploys a button on the far side, close to the posterior interosseous nerve (PIN). The PIN is injured in about 1.6% of repairs, and surgeons at every level of training plunge past the far wall. That button also gives the strongest fixation, so we wanted to keep it and make the drilling safer.",
     approach: [
       {
         label: "User needs",
-        text: "We interviewed surgeons who perform the repair and ranked five priorities: strength under repeated loading, a low risk of nerve injury, correct tendon position, reliable confirmation that the implant is deployed, and minimal bone removal. Each has a metric with marginal and ideal targets in our traceability matrix.",
+        text: "We interviewed surgeons who perform the repair and ranked five priorities: strength under repeated loading, a low risk of nerve injury, correct tendon position, reliable confirmation that the implant is deployed, and minimal bone removal. In our traceability matrix, each one has a metric with marginal and ideal targets.",
       },
       {
         label: "Benchmarking",
@@ -634,11 +634,11 @@ export const DESIGN = [
       },
       {
         label: "Regulatory and IP",
-        text: "The implant would likely be a Class II device under 21 CFR 888.3040, cleared through a 510(k) with the Arthrex BicepsButton as predicate. The clutch bit may need its own clearance.",
+        text: "Our implant would likely be a Class II device under 21 CFR 888.3040, cleared through a 510(k) with the Arthrex BicepsButton as predicate. The clutch bit may need its own clearance.",
       },
       {
         label: "Concepts",
-        text: "We screened seven fixation concepts against the current button repair. All were safer for the nerve and none was stronger, so we shifted our attention from the implant to the drill. The clutch is adapted from cranial perforators, which stop turning when they break through the skull.",
+        text: "We screened seven fixation concepts against the current button repair. All of them were safer for the nerve, but none was stronger. So we stopped working on the implant and turned to the drill. We adapted the clutch from cranial perforators, which stop turning when they break through the skull.",
       },
       {
         label: "Selection",
@@ -646,14 +646,14 @@ export const DESIGN = [
       },
       {
         label: "Nerve clearance",
-        text: "Published CT data place the far hole at least 5.7 mm from the PIN. A typical 4.2 mm freehand plunge leaves 1.5 mm, and our 2 mm limit leaves 3.7 mm. The button itself still deploys near the nerve, and touched it in 6 of 12 cadavers in one study, so its length and profile are also part of the safety analysis.",
+        text: "Published CT data place the far hole at least 5.7 mm from the PIN. A typical 4.2 mm freehand plunge leaves 1.5 mm, and our 2 mm limit leaves 3.7 mm. The button itself still deploys near the nerve, and in one study it touched the nerve in 6 of 12 cadavers. That's why its length and profile are part of our safety analysis too.",
       },
       {
         label: "Spring testing",
-        text: "We will first test whether the clutch stops at breakthrough across at least three foam densities and several angles. Showing a miss rate below 5% with 95% confidence takes at least 59 trials without a miss. We will then test button deployment and load the full construct for 3,600 cycles at 50 N. If the clutch proves unreliable, the fallback is dual unicortical buttons.",
+        text: "First we'll test whether the clutch stops at breakthrough, across at least three foam densities and several angles. To show a miss rate below 5% with 95% confidence, we need at least 59 trials without a miss. Then we'll test button deployment and load the full construct for 3,600 cycles at 50 N. If the clutch turns out to be unreliable, we'll fall back on dual unicortical buttons.",
       },
     ],
-    specsIntro: "Selected targets from our traceability matrix and how we plan to verify them. Testing has not started.",
+    specsIntro: "These are some of the targets from our traceability matrix and how we plan to check them. We haven't started testing.",
     specsBasisLabel: "Planned verification",
     specs: [
       {
@@ -702,23 +702,23 @@ export const DESIGN = [
       {
         value: "26 / 30",
         label: "Selected concept",
-        text: "The decision matrix score for the far-cortex button, interference screw, and clutch drill. The concept keeps the strongest published fixation and has an existing 510(k) predicate.",
+        text: "That's the decision matrix score for the far-cortex button, interference screw, and clutch drill. The concept keeps the strongest published fixation, and it has an existing 510(k) predicate.",
       },
       {
         value: "≥ 3.7 mm",
         label: "Nerve clearance",
-        text: "The expected margin to the PIN with a 2 mm plunge limit, against 1.5 mm after a typical freehand plunge.",
+        text: "This is the margin to the PIN we expect with a 2 mm plunge limit. A typical freehand plunge leaves 1.5 mm.",
       },
       {
         label: "Current state",
-        text: "The requirements, test methods, and four components are defined: the clutch bit, the button, the screw, and the instructions for use. Nothing has been built or tested yet, so the safety benefit of the clutch is still a hypothesis.",
+        text: "We've defined the requirements, the test methods, and four components: the clutch bit, the button, the screw, and the instructions for use. We haven't built or tested anything yet, so the clutch being safer is still a hypothesis.",
       },
       {
         label: "Open decisions",
-        text: "Whether to use a commercial or custom button, the screw's material and size, how the surgeon confirms the button is seated, and whether the clutch responds to axial load or torque.",
+        text: "We still have to decide whether to use a commercial or custom button, what the screw is made of and how big it is, how the surgeon confirms the button is seated, and whether the clutch responds to axial load or torque.",
       },
     ],
-    status: "The fall design is complete. Prototyping and testing begin in the spring.",
+    status: "The fall design is done. We start prototyping and testing in the spring.",
     tools: ["Design controls", "FDA / ISO / ASTM standards", "Benchmarking", "Regulatory analysis", "Decision matrix", "Test planning"],
     figure: "biceps-prototype",
   },
@@ -732,9 +732,9 @@ export const DESIGN = [
     period: "Oct 2025",
     role: "Individual project",
     summary:
-      "I designed an axillary crutch in Onshape for children and shorter teenagers. It has 11 parts, a telescoping leg that locks with a pin, and a dimensioned, toleranced drawing for every part.",
+      "I designed an axillary crutch in Onshape for children and shorter teenagers. It has 11 parts and a telescoping leg that locks with a pin. Every part has a dimensioned, toleranced drawing.",
     problem:
-      "Children outgrow fixed-length crutches. This one needed to adjust across a range of heights, lock securely, and be documented well enough to manufacture.",
+      "Kids outgrow fixed-length crutches. This one had to adjust across a range of heights, lock securely, and be documented well enough that someone could manufacture it.",
     approach: [
       {
         label: "Sizing",
@@ -742,7 +742,7 @@ export const DESIGN = [
       },
       {
         label: "Parts",
-        text: "The crutch has a forked upper frame, a lower frame and telescoping leg, a three-way connector, shoulder and hand rests, a floor cap, and three locking pegs. I chose aluminum alloy for the frame for its strength, weight, and corrosion resistance, and stainless steel for the pegs.",
+        text: "There's a forked upper frame, a lower frame and telescoping leg, a three-way connector, shoulder and hand rests, a floor cap, and three locking pegs. I chose aluminum alloy for the frame for its strength, weight, and corrosion resistance, and stainless steel for the pegs.",
       },
       {
         label: "Drawings",
@@ -750,7 +750,7 @@ export const DESIGN = [
       },
       {
         label: "Assembly",
-        text: "Slider mates move the leg and the pegs. Travel is limited to 47–230 mm, so the leg reaches every pin hole and stops there.",
+        text: "Slider mates move the leg and the pegs. I limited the travel to 47–230 mm, so the leg reaches every pin hole and stops there.",
       },
     ],
     contributions: [
@@ -762,15 +762,15 @@ export const DESIGN = [
       {
         value: "≈ 180 mm",
         label: "Height adjustment",
-        text: "From 1,023 mm collapsed to about 1,203 mm extended, in pin-locked steps. The hand grip can also be moved along the frame.",
+        text: "It goes from 1,023 mm collapsed to about 1,203 mm extended, in pin-locked steps. You can also move the hand grip along the frame.",
       },
       {
         label: "Limitations",
-        text: "The pegs have no retention and would loosen with use, the rests are not contoured, and I have not yet simulated loads.",
+        text: "Nothing holds the pegs in, so they would loosen with use. The rests aren't contoured, and I haven't simulated loads yet.",
       },
       {
         label: "Next steps",
-        text: "A spring-loaded lock, retained pegs, contoured grips, and finite element analysis to reduce weight.",
+        text: "I'd add a spring-loaded lock, retained pegs, and contoured grips, then use finite element analysis to cut weight.",
       },
     ],
     links: [{ label: "Read the report (PDF)", href: "/papers/crutch-cad-report.pdf" }],
@@ -785,7 +785,7 @@ export const DESIGN = [
     lab: "GRiP Gaming Team",
     period: "Aug 2023 – May 2024",
     summary:
-      "A 3D-printed prosthetic hand for a child with a below-elbow amputation. I worked on the circuits and software team, where I helped develop the electronics and programmed the hand to close in response to EMG signals from the biceps.",
+      "We made a 3D-printed prosthetic hand for a child with a below-elbow amputation. I was on the circuits and software team. I helped develop the electronics and programmed the hand to close in response to EMG signals from the biceps.",
     tools: ["Arduino", "C++", "EMG sensors", "3D printing"],
   },
 ];
@@ -802,17 +802,17 @@ export const MCM_FEATURE = {
   role: "Team member and co-author",
   badge: "Successful Participant",
   summary:
-    "For the 2026 Mathematical Contest in Modeling, our team modeled a smartphone's battery level over a 16-hour day. The model relates drain to processor, network, and display use, and accounts for temperature, efficiency, and effective capacity. The paper was recognized as a Successful Participant.",
+    "For the 2026 Mathematical Contest in Modeling, our team modeled a smartphone's battery level over a 16-hour day. The model ties drain to processor, network, and display use, and accounts for temperature, efficiency, and effective capacity. Our paper was recognized as a Successful Participant.",
   problem:
-    "Phones usually estimate remaining battery by extrapolating in a straight line, which is why they can shut down sooner than the percentage suggests. Actual drain depends on what the phone is doing and how warm the battery is, and these effects influence one another.",
+    "Phones usually estimate remaining battery by drawing a straight line forward, which is why yours can shut down sooner than the percentage suggests. The real drain depends on what the phone is doing and how warm the battery is, and those two affect each other.",
   approach: [
     {
       label: "Core equation",
-      text: "We began with Coulomb counting: the state of charge changes with the current drawn, scaled by Coulombic efficiency and divided by effective capacity.",
+      text: "We started with Coulomb counting: the state of charge changes with the current drawn, scaled by Coulombic efficiency and divided by effective capacity.",
     },
     {
       label: "Usage",
-      text: "Total current is the sum of processor, network, and display draw, gated by whether the screen is on. Screen time was distributed at random between 07:00 and 23:00, and processor and network loads followed truncated Fourier series.",
+      text: "Total current is the sum of processor, network, and display draw, gated by whether the screen is on. We spread screen time at random between 07:00 and 23:00, and used truncated Fourier series for the processor and network loads.",
     },
     {
       label: "Feedback",
@@ -835,11 +835,11 @@ export const MCM_FEATURE = {
     },
     {
       label: "Shape of the curve",
-      text: "Simulated charge falls in steep steps during heavy use, which helps explain why phones sometimes shut down earlier than predicted.",
+      text: "During heavy use, the simulated charge falls in steep steps. That helps explain why phones sometimes shut down earlier than predicted.",
     },
     {
       label: "Recommendations",
-      text: "Reducing background processing saves more than dimming the screen. A stable Wi-Fi connection also avoids the repeated high-power periods that follow network activity.",
+      text: "Cutting background processing saves more than dimming the screen. A stable Wi-Fi connection helps too, because it avoids the repeated high-power periods that follow network activity.",
     },
     {
       label: "Recognition",
@@ -866,15 +866,15 @@ export const SEATROUT_FEATURE = {
   summary:
     "We fit population models to data from the Florida Fish and Wildlife Conservation Commission's 2024 stock assessment, which covers 2000 to 2023. We checked the fit against spawning stock biomass, forecast ten years ahead under different fishing rates, and proposed four management changes.",
   problem:
-    "Spotted seatrout is one of Florida's most popular inshore fish. The population is never counted directly. Managers rely on indexes such as catch per unit of effort and independent surveys, each on its own scale, and a model has to infer the population behind them.",
+    "Spotted seatrout is one of Florida's most popular inshore fish. Nobody can count the population directly. Managers rely on indexes like catch per unit of effort and independent surveys, each on its own scale, and a model has to work out the population behind them.",
   approach: [
     {
       label: "Baseline",
-      text: "Because the data are annual, we began with a discrete logistic model with a term for harvest. Growth rate, carrying capacity, starting biomass, and catchability were fit to the CPUE index with the Nelder–Mead method.",
+      text: "The data are annual, so we started with a discrete logistic model with a term for harvest. We fit growth rate, carrying capacity, starting biomass, and catchability to the CPUE index with the Nelder–Mead method.",
     },
     {
       label: "Two indexes",
-      text: "We then used fishing mortality from the assessment and fit two independent indexes together, the MRIP catch rate and the FIM survey. This made the estimates of growth rate and carrying capacity more reliable.",
+      text: "Next we took fishing mortality from the assessment and fit two independent indexes together, the MRIP catch rate and the FIM survey. That made our estimates of growth rate and carrying capacity more reliable.",
     },
     {
       label: "Age structure",
@@ -894,20 +894,20 @@ export const SEATROUT_FEATURE = {
     {
       value: "≈ 10%",
       label: "Typical error",
-      text: "Relative to the assessment's spawning stock biomass, which was not used in fitting (log RMSE 0.095).",
+      text: "That's compared with the assessment's spawning stock biomass, which we didn't use in fitting (log RMSE 0.095).",
     },
     {
       value: "0.119/yr",
       label: "Estimated F_MSY",
-      text: "Less than half the current fishing rate of about 0.27/yr.",
+      text: "That's less than half the current fishing rate of about 0.27/yr.",
     },
     {
       label: "Forecasts",
-      text: "The stock keeps declining at the current rate, and also with 20% less effort. It recovers only when fishing is close to F_MSY.",
+      text: "At the current rate, the stock keeps declining. It also declines with 20% less effort. It only recovers when fishing is close to F_MSY.",
     },
     {
       label: "Proposed rules",
-      text: "Lower the Big Bend bag limit from 5 fish to 3, ban night fishing during the spring and summer spawning season, close key spawning grounds near grass flats, and allow 4 fish in deeper winter waters to offset the restrictions.",
+      text: "We proposed four changes: lower the Big Bend bag limit from 5 fish to 3, ban night fishing during the spring and summer spawning season, close key spawning grounds near grass flats, and allow 4 fish in deeper winter waters to offset the restrictions.",
     },
   ],
   links: [{ label: "Code on GitHub", href: "https://github.com/sharadrpatel/Fish_Stock_ODE_Modeling" }],
@@ -930,19 +930,19 @@ export const SHOT_DNA_FEATURE = {
   summary:
     "Shot DNA profiles NBA players by where they shoot, how difficult those shots are, and how often they make them. It uses every regular-season shot from 2009–10 through 2025–26, about 3.5 million in total. The project includes an interactive explorer, an article on Stephen Curry's 2015–16 season, and five analysis notebooks.",
   problem:
-    "Shot charts show where a player's points come from, but a fair comparison between players needs a model of shot difficulty, a way to separate skill from noise, and a measure of similarity.",
+    "A shot chart shows you where a player's points come from. To compare players fairly, you also need a model of shot difficulty, a way to separate skill from noise, and a measure of similarity.",
   approach: [
     {
       label: "Expected field goals",
-      text: "A logistic GAM predicts the chance of a make from distance, angle, and shot type. It includes a random effect for the shooter, which is left out of the prediction to give the expectation for an average player. I validated it with five-fold cross-validation by game.",
+      text: "A logistic GAM predicts the chance of a make from distance, angle, and shot type. It includes a random effect for the shooter. I leave that out of the prediction, so what's left is the expectation for an average player. I validated it with five-fold cross-validation by game.",
     },
     {
       label: "Shotmaking",
-      text: "Effective field goal percentage above expectation, with a standard error and shrinkage toward the league average. Its split-half reliability over one season is 0.70, compared with above 0.92 for shot location.",
+      text: "This is effective field goal percentage above expectation, with a standard error and shrinkage toward the league average. Its split-half reliability over one season is 0.70. Shot location is above 0.92.",
     },
     {
       label: "Similarity",
-      text: "Players are compared by Euclidean distance across nine standardized features. A pair's score is the share of all pairs in the league that are farther apart.",
+      text: "I compare players by Euclidean distance across nine standardized features. A pair's score is the share of all pairs in the league that are farther apart.",
     },
     {
       label: "Archetypes",
@@ -972,11 +972,11 @@ export const SHOT_DNA_FEATURE = {
     },
     {
       label: "Bias in the data",
-      text: "In older seasons, scorekeepers mostly recorded a descriptive shot type when the shot went in. In 2009–10, pull-up threes were 72% made, against 35% for plain jump shots. I use shot type only from 2022–23 onward, where the effect is gone.",
+      text: "In older seasons, scorekeepers mostly wrote down a descriptive shot type when the shot went in. In 2009–10, the data has pull-up threes going in 72% of the time and plain jump shots 35%. I only use shot type from 2022–23 onward, where the effect is gone.",
     },
     {
       label: "Limitations",
-      text: "Shot profiles do not separate into clean groups. The site uses six archetypes because they are useful to readers, although three would be more stable.",
+      text: "Shot profiles don't separate into clean groups. I used six archetypes on the site because they're useful to readers, but three would be more stable.",
     },
   ],
   links: [
@@ -1002,9 +1002,9 @@ export const COLLAGEN_FEATURE = {
   question:
     "Does a Type I collagen coating shift human dermal fibroblasts from dividing toward becoming myofibroblasts?",
   summary:
-    "During wound healing, fibroblasts can become contractile myofibroblasts that produce α-smooth muscle actin (α-SMA). Over four weeks, our team tested whether a collagen-coated surface could encourage that change in human dermal fibroblasts without added growth factors.",
+    "During wound healing, fibroblasts can become contractile myofibroblasts that produce α-smooth muscle actin (α-SMA). Our team spent four weeks testing whether a collagen-coated surface could encourage that change in human dermal fibroblasts, without added growth factors.",
   problem:
-    "The transition is usually driven by soluble signals such as TGF-β. A surface coating could influence cells without changing the culture medium. We set two success criteria in advance: at least 15% more α-SMA-positive cells and a doubling time at least 10% longer than in uncoated controls.",
+    "Soluble signals like TGF-β usually drive the transition. A surface coating could influence the cells without changing the culture medium. We set two success criteria before we started: at least 15% more α-SMA-positive cells and a doubling time at least 10% longer than in uncoated controls.",
   approach: [
     {
       label: "Cell culture",
@@ -1012,15 +1012,15 @@ export const COLLAGEN_FEATURE = {
     },
     {
       label: "Metabolic activity",
-      text: "AlamarBlue at three seeding densities in triplicate, reported as percent reduction.",
+      text: "We ran AlamarBlue at three seeding densities in triplicate and reported percent reduction.",
     },
     {
       label: "Viability",
-      text: "Calcein AM for live cells, ethidium homodimer-1 for dead cells, and a Hoechst nuclear stain, imaged by fluorescence microscopy.",
+      text: "We stained live cells with calcein AM, dead cells with ethidium homodimer-1, and nuclei with Hoechst, then imaged them by fluorescence microscopy.",
     },
     {
       label: "Migration",
-      text: "A scratch assay imaged at 0, 8, 24, 32, and 48 hours to measure the rate of closure.",
+      text: "We imaged a scratch assay at 0, 8, 24, 32, and 48 hours to measure how fast it closed.",
     },
   ],
   contributions: [
@@ -1033,7 +1033,7 @@ export const COLLAGEN_FEATURE = {
     {
       value: "2×",
       label: "Faster wound closure",
-      text: "Our collagen-coated replicate closed at 2.51% per hour, against 1.25% for the uncoated control. A parallel collagen replicate was slower (0.49% per hour), so the result needs more trials.",
+      text: "Our collagen-coated replicate closed at 2.51% per hour, and the uncoated control at 1.25%. A parallel collagen replicate was slower than both (0.49% per hour), so this needs more trials.",
     },
     {
       label: "Adhesion",
@@ -1045,7 +1045,7 @@ export const COLLAGEN_FEATURE = {
     },
     {
       label: "Limitations",
-      text: "Cells were still dividing strongly on collagen, so we did not see the shift we expected. Testing our success criteria would need α-SMA immunofluorescence and doubling-time measurements, which we proposed as follow-up work.",
+      text: "Cells were still dividing strongly on collagen, so we didn't see the shift we expected. To test our success criteria properly, we'd need α-SMA immunofluorescence and doubling-time measurements. We proposed both as follow-up work.",
     },
   ],
   tools: ["Mammalian cell culture", "Aseptic technique", "Fluorescence microscopy", "AlamarBlue", "Live/dead staining", "Scratch assay"],

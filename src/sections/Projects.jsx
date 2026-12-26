@@ -11,15 +11,15 @@ import Fold from "../components/Fold.jsx";
 const PICKS = [
   {
     w: MODELING_FEATURE,
-    line: "A model of how arteries renarrow around leg stents. Calibrated on normally sized stents, it predicted 69% narrowing in oversized ones, against 64% measured in pigs.",
+    line: "A model of how arteries narrow again around leg stents. We calibrated it on normally sized stents, and it predicted 69% narrowing in oversized ones. The measured figure in pigs was 64%.",
   },
   {
     w: DESIGN.find((w) => w.slug === "distal-biceps-repair"),
-    line: "A tendon repair designed around a drill bit that stops as it breaks through the bone, to protect the nerve behind it.",
+    line: "A tendon repair built around a drill bit that stops as it breaks through the bone, to protect the nerve behind it.",
   },
   {
     w: SCUDEM_FEATURE,
-    line: "A study of how AI models degrade when they train on each other's output. It received the top award at SCUDEM 2025, and a follow-up paper is under review.",
+    line: "What happens to AI models when they train on each other's output. Our entry got the top award at SCUDEM 2025, and our follow-up paper is under review.",
   },
 ].filter((p) => p.w);
 
