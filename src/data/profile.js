@@ -18,7 +18,7 @@ export const PROFILE = {
     "Translational Research",
   ],
   lead:
-    "I study biomedical engineering at the University of Florida. I’m interested in using math and data to work on problems in healthcare, and in other areas too, like sports.",
+    "I study biomedical engineering at the University of Florida. I use math and data to answer questions in medicine and in sports, from what injures a transplanted lung to what a soccer pass is worth.",
 };
 
 // Not shown on the site at the moment (also EDUCATION.coursework, INTERESTS and
