@@ -66,11 +66,11 @@ export function createMorph(ctx, from, to, down) {
   // On a device that can't keep up, only every second or third
   // character is drawn while it is in the air. All of them land.
   let every = 1;
-  let slow = 0; // slow frames in a row
+  let slow = 0; // frames in a row under 25 a second
   let before = 0;
 
   return function draw(ms, ground) {
-    slow = before > 0 && ms - before > 28 ? slow + 1 : 0;
+    slow = before > 0 && ms - before > 40 ? slow + 1 : 0;
     if (slow === 2 && every < 3) {
       every++;
       slow = 0;
