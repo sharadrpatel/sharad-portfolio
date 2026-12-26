@@ -16,7 +16,7 @@ function HelixMark() {
 
 export default function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer on-end">
       <div className="site-footer__inner">
         <p>© {new Date().getFullYear()} {PROFILE.name}</p>
         <ul className="site-footer__links">

@@ -8,8 +8,8 @@ export default function Post({ post }) {
   // Posts are Markdown files from this repository, so their HTML is trusted.
   const html = useMemo(() => marked.parse(post.body), [post]);
   return (
-    <article aria-labelledby="post-title">
-      <header className="page-head">
+    <article className="plain-page" aria-labelledby="post-title">
+      <header className="page-head on-band" data-band-head>
         <p className="page-head__back label">
           <Link to="/blog">{BLOG.name}</Link>
         </p>

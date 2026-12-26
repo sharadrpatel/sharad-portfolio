@@ -1,36 +1,37 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens
 
-   The page is the same paper as the opening screen, so the animation lifts
-   straight into it. There is one ink in three strengths, and cobalt, which
-   marks only what a visitor is pointing at and what matters in a figure.
+   One red, taken from the College of Medicine doors in the portrait, used at
+   full strength: it fills the first screen and the projects, and sets the
+   section names, which run the width of the page. Everything else is ink on
+   paper in Libre Caslon and Hanken Grotesk.
 
-   The design is scale and space: very large, fine Libre Caslon against small,
-   light Hanken Grotesk, hung on one grid with a margin column, and hairlines.
-   No boxes, fills, shadows, badges or icons.
+   The opening screen keeps colours of its own (intro.css).
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --paper: #f3f2ee; /* the opening screen's, in intro.css */
-  --surface: #f3f2ee;
-  --wash: #e9e7e0;
-  --rule: #d9d6cc;
-  --rule-strong: #b3afa3;
+  --paper: #faf9f7;
+  --surface: #faf9f7;
+  --wash: #efe8e4;
+  --rule: #ddd5cf;
+  --rule-strong: #b8aaa2;
 
-  --ink: #1b1a17;
-  --ink-2: #4b4943;
-  --ink-3: #69665e;
+  --ink: #1a100e;
+  --ink-2: #4a3f3a;
+  --ink-3: #6b5f59;
 
-  /* Cobalt */
-  --accent: #2b39c4;
-  --accent-ink: #1f2a99;
-  --accent-soft: #d3d6ee;
-  --accent-wash: #e4e5ef;
+  --accent: #6b2119;
 
-  /* Oxide: reference values in figures */
-  --data: #b4441c;
-  --data-soft: #ecd8ce;
+  /* Grounds with light type on them (.on-band, .on-end in site.css) */
+  --band: #6b2119;
+  --on-band: #fff;
+  --on-band-2: #efd4ca;
+  --on-band-rule: #9a5145;
+  --end: #1a100e;
+  --on-end: #f6f0ed;
+  --on-end-2: #c4b6af;
+  --on-end-rule: #4a3a35;
 
-  --nav-glass: rgb(243 242 238 / 0.94);
+  --nav-glass: rgb(250 249 247 / 0.95);
 
   --f-display: "Libre Caslon", "Libre Caslon Text", Georgia, serif;
   --f-text: "Hanken Grotesk", "STIX Two Text", "Helvetica Neue", Arial, sans-serif;
@@ -38,23 +39,23 @@
   --light: 350; /* running text; a shade heavier in small sizes */
 
   /* Type scale */
-  --t-title: clamp(2.5rem, 1.4rem + 4.4vw, 5rem);
-  --t-section: clamp(3rem, 1.9rem + 4.4vw, 5.5rem);
-  --t-entry: clamp(1.75rem, 1.45rem + 1.2vw, 2.4rem);
-  --t-row: clamp(1.375rem, 1.27rem + 0.4vw, 1.625rem);
+  --t-title: clamp(2.6rem, 1.3rem + 5vw, 5.75rem);
+  --t-section: clamp(2.25rem, 1.9rem + 1.2vw, 3rem);
+  --t-entry: clamp(1.9rem, 1.5rem + 1.4vw, 2.625rem);
+  --t-row: clamp(1.3125rem, 1.24rem + 0.25vw, 1.4375rem);
   --t-read: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem);
   --t-small: 0.9375rem;
-  --t-label: 0.75rem;
   --lh-body: 1.65;
 
-  /* Layout: a margin column and a wide one */
-  --shell: 72rem;
-  --margin: 11rem;
+  /* Layout. Sections are as wide as the window and keep their content on the
+     shell with --side (a padding, so its percentages are of the window). */
+  --shell: 84rem;
   --gap: 3rem;
   --measure: 41rem;
   --gutter: clamp(1.25rem, 0.2rem + 4.6vw, 4.5rem);
+  --side: max(var(--gutter), (100% - var(--shell)) / 2);
   --nav-h: 72px;
-  --gap-section: clamp(7rem, 5rem + 8vw, 13rem);
+  --pad-section: clamp(4.5rem, 3rem + 6vw, 8rem);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
@@ -69,25 +70,24 @@
    Set on <html data-theme="dark"> by the theme switch, or from the system
    preference before first paint (index.html). */
 :root[data-theme="dark"] {
-  --paper: #09090b;
-  --surface: #09090b;
-  --wash: #1a1a1c;
-  --rule: #2a2a2b;
-  --rule-strong: #55544f;
+  --paper: #0f0c0b;
+  --surface: #0f0c0b;
+  --wash: #1c1614;
+  --rule: #322926;
+  --rule-strong: #63534d;
 
-  --ink: #f1efe8;
-  --ink-2: #c2bfb6;
-  --ink-3: #96938a;
+  --ink: #f4ece8;
+  --ink-2: #cbbdb6;
+  --ink-3: #a29289;
 
-  --accent: #9aa5ff;
-  --accent-ink: #c3c9ff;
-  --accent-soft: #2a2f63;
-  --accent-wash: #191c3a;
+  --accent: #e79a8a;
 
-  --data: #f0875a;
-  --data-soft: #3a2117;
+  --band: #561911;
+  --on-band-rule: #874438;
+  --end: #050303;
+  --on-end-rule: #322926;
 
-  --nav-glass: rgb(9 9 11 / 0.92);
+  --nav-glass: rgb(15 12 11 / 0.94);
 
   color-scheme: dark;
 }

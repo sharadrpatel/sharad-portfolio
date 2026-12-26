@@ -4,8 +4,8 @@ import { Link } from "../lib/router.jsx";
 
 export default function Blog() {
   return (
-    <section aria-labelledby="blog-title">
-      <header className="page-head">
+    <section className="plain-page" aria-labelledby="blog-title">
+      <header className="page-head on-band" data-band-head>
         <h1 id="blog-title" className="page-head__title">{BLOG.name}</h1>
         <p className="page-head__line">{BLOG.tagline}</p>
       </header>
@@ -16,14 +16,17 @@ export default function Blog() {
           <ul className="entries">
             {POSTS.map((p) => (
               <li key={p.slug} className="entry">
-                <div className="entry__head">
-                  <h2 className="entry__title">
-                    <Link to={`/blog/${p.slug}`}>{p.title}</Link>
-                  </h2>
-                  <p className="entry__where">{p.draft ? "Draft" : `${p.minutes} min read`}</p>
+                <div className="entry__row">
+                  <div className="entry__head">
+                    <h2 className="entry__title">
+                      <Link to={`/blog/${p.slug}`}>{p.title}</Link>
+                    </h2>
+                    <p className="entry__where">
+                      <time dateTime={p.date}>{formatPostDate(p.date)}</time>, {p.draft ? "draft" : `${p.minutes} min read`}
+                    </p>
+                  </div>
+                  {p.summary && <p className="entry__line">{p.summary}</p>}
                 </div>
-                <time className="entry__when label" dateTime={p.date}>{formatPostDate(p.date)}</time>
-                {p.summary && <p className="entry__line">{p.summary}</p>}
               </li>
             ))}
           </ul>

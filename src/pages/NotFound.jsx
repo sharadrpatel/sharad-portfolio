@@ -12,7 +12,7 @@ const readColors = (el) => {
   const cs = getComputedStyle(el);
   return {
     ink: cs.getPropertyValue("--ink-3").trim() || "#64635d",
-    accent: cs.getPropertyValue("--accent").trim() || "#2b39c4",
+    accent: cs.getPropertyValue("--accent").trim() || "#6b2119",
   };
 };
 
@@ -78,8 +78,8 @@ function Mutation() {
 
 export default function NotFound() {
   return (
-    <section className="not-found" aria-labelledby="nf-title">
-      <header className="page-head">
+    <section className="not-found plain-page" aria-labelledby="nf-title">
+      <header className="page-head on-band" data-band-head>
         <h1 id="nf-title" className="page-head__title">This page doesn't exist</h1>
         <p className="page-head__line">
           The link might be out of date. Try starting from <Link to="/">the homepage</Link>.
