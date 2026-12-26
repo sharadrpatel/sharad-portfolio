@@ -5,6 +5,14 @@ export default function About() {
   return (
     <Section id="about" title="About" quiet>
       <div className="about">
+        <img
+          className="about__portrait"
+          src="/headshot.jpg"
+          alt="Portrait of Sharad Patel in a suit, in front of the University of Florida College of Medicine."
+          width="676"
+          height="733"
+          loading="lazy"
+        />
         <p className="about__lead">
           I am interested in how the body works as a mechanical and biological system, and in using models to answer
           questions that are hard to test directly.

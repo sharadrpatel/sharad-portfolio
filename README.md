@@ -38,8 +38,11 @@ scripts/       Build step that writes per-route HTML and the sitemap
 - Each section has its own layout: Research is full-width rows that fill with red when pointed at
   (`Entry`), Projects is three picks above a two-column list, Publications has its years down the side,
   and Experience is three columns. `Fold` is a row that opens in place.
-- The portrait on the first screen is `public/headshot.jpg` (676 × 733). A larger file with the same name
-  would look sharper; update its size in `src/sections/Hero.jsx`.
+- The first screen has the bones of a hand, drawn in characters like the opening helix (`src/lib/hand.js`,
+  run by `src/components/Hand.jsx`). The thumb touches each finger once by itself, then follows the
+  cursor or a tap. It holds still under reduced motion.
+- The portrait in About is `public/headshot.jpg` (676 × 733). A larger file with the same name would look
+  sharper; update its size in `src/sections/About.jsx`.
 - The homepage shows no figures. They appear when a project row is opened, and on the case studies. Figures
   are photographs, microscopy, CAD, and plots of our own results only; no drawn or generated illustrations.
 - Case studies (`src/pages/CaseStudy.jsx`) open on the red, then keep facts and section names in the

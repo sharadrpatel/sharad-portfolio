@@ -1,7 +1,8 @@
 import { PROFILE } from "../data/profile.js";
+import Hand from "../components/Hand.jsx";
 
-// The name beside the portrait. The red is the one on the College of Medicine
-// doors behind it. On phones the portrait comes first.
+// The name beside the bones of a hand, drawn like the opening screen's helix.
+// The thumb is the joint I model. On phones the hand comes first.
 export default function Hero() {
   return (
     <section className="hero on-band" aria-labelledby="hero-title" data-band-head>
@@ -18,15 +19,7 @@ export default function Hero() {
           <li><a href={PROFILE.github} target="_blank" rel="noopener">GitHub</a></li>
         </ul>
       </div>
-      <div className="hero__portrait">
-        <img
-          src="/headshot.jpg"
-          alt="Portrait of Sharad Patel in a suit, in front of the University of Florida College of Medicine."
-          width="676"
-          height="733"
-          fetchPriority="high"
-        />
-      </div>
+      <Hand />
     </section>
   );
 }
