@@ -238,29 +238,40 @@
   min-height: 44px;
 }
 
-/* ── First screen: the name beside the hand ────────────────────────── */
+/* ── First screen: the name beside the heart ────────────────────────── */
 
 .hero {
   display: flex;
   flex-direction: column;
 }
 
-/* Bones in the band's pale pink, the thumb in white */
-.hero__hand {
-  --hand-ink: #d9a598;
-  --hand-thumb: #fff;
+/* The heart in the band's pale pink, its coronary arteries in white */
+.hero__heart {
+  --heart-ink: #d9a598;
+  --heart-coronary: #fff;
   order: -1;
-  height: clamp(19rem, 54svh, 30rem);
+  height: clamp(19rem, 56svh, 32rem);
   padding-top: calc(var(--nav-h) * 0.7);
   overflow: hidden;
-  /* the forearm fades out above the name */
-  mask-image: linear-gradient(#000 78%, transparent);
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.hero__hand canvas {
+.hero__heart:focus-visible {
+  outline-offset: -0.75rem;
+}
+
+.hero__heart canvas {
   display: block;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+
+.hero__heart canvas.is-ready {
+  opacity: 1;
 }
 
 .hero__text {
@@ -1086,13 +1097,12 @@ div.steps {
     grid-template-columns: minmax(0, 1fr) min(43%, 46rem);
     min-height: min(100svh, 62rem);
   }
-  .hero__hand {
+  .hero__heart {
     order: 0;
     position: relative;
     height: auto;
-    mask-image: none;
   }
-  .hero__hand canvas {
+  .hero__heart canvas {
     position: absolute;
     inset: calc(var(--nav-h) * 0.9) 0 0;
     height: calc(100% - var(--nav-h) * 0.9);

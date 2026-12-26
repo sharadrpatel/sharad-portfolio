@@ -1,5 +1,5 @@
-/* Motion. The opening screen (intro.css) and one pass of the hand on the first
-   screen (Hand.jsx) aside, things move only when a visitor clicks them: anything that opens in
+/* Motion. The opening screen (intro.css) and the heart on the first screen
+   (Heart.jsx) aside, things move only when a visitor clicks them: anything that opens in
    place, a page change, the theme switch. */
 
 /* ── Things that open in place (Fold.jsx) ──────────────────────────────── */
