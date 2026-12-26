@@ -1,8 +1,8 @@
 import { PROFILE } from "../data/profile.js";
-import Hand from "../components/Hand.jsx";
+import Heart from "../components/Heart.jsx";
 
-// The name beside the bones of a hand, drawn like the opening screen's helix.
-// The thumb is the joint I model. On phones the hand comes first.
+// The name beside a beating heart, drawn like the opening screen's helix. On
+// phones the heart comes first.
 export default function Hero() {
   return (
     <section className="hero on-band" aria-labelledby="hero-title" data-band-head>
@@ -19,7 +19,7 @@ export default function Hero() {
           <li><a href={PROFILE.github} target="_blank" rel="noopener">GitHub</a></li>
         </ul>
       </div>
-      <Hand />
+      <Heart />
     </section>
   );
 }
