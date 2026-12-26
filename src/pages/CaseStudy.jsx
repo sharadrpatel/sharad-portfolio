@@ -117,7 +117,7 @@ export default function CaseStudy({ work: w }) {
           </dl>
           {goalsOnly && (
             <p className="case__note">
-              This work is in progress and has no final results yet.
+              This work is still going, so there are no final results yet.
             </p>
           )}
         </Section>
