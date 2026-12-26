@@ -151,25 +151,21 @@ time {
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 
 /* The shell every part of a page shares */
-.hero,
 .sec,
 .page-head,
 .case__lead,
 .site-nav__inner,
-.site-footer__inner {
-  width: min(var(--shell), 100% - 2 * var(--gutter));
-  margin-inline: auto;
+.site-footer {
+  padding-inline: var(--side);
 }
 
-/* Small tracked capitals, for dates and names of things in the margin */
+/* Dates and the names of facts */
 .label {
   font-family: var(--f-text);
-  font-size: var(--t-label);
-  font-weight: 500;
+  font-size: var(--t-small);
+  font-weight: 400;
   font-style: normal;
   line-height: 1.5;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 
@@ -215,6 +211,12 @@ main:focus {
 }
 
 @media print {
+  /* Browsers leave backgrounds out, so the light type on them turns dark */
+  :root, :root[data-theme] {
+    --band: none; --end: none;
+    --on-band: #000; --on-band-2: #333; --on-band-rule: #999;
+    --on-end: #000; --on-end-2: #333; --on-end-rule: #999;
+  }
   .site-nav, .skip-link, .copy, .gate, .site-footer__replay-item { display: none !important; }
   /* Print everything that can be opened, open or not */
   .panel { grid-template-rows: 1fr !important; visibility: visible !important; }

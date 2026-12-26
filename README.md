@@ -25,20 +25,25 @@ scripts/       Build step that writes per-route HTML and the sitemap
 
 ## Design
 
-- The page is the same paper as the opening screen, so the animation lifts straight into it. The design
-  is scale and space: very large, fine Libre Caslon against small, light Hanken Grotesk, with hairlines
-  between things. No boxes, fills, shadows, badges, icons or illustrations. Colours, type and widths
-  are defined once in `src/styles/tokens.css`; cobalt marks only what a visitor is pointing at, the
-  current page in the nav, and what matters in a figure.
-- Everything hangs on one grid: a margin column (`--margin`) for dates and labels, and a wide one for
-  the rest. `Entry` is a piece of work with its years, title, lab and a sentence. `Fold` is a row that
-  opens in place. On phones the margin column folds in above each title.
-- The name on the first screen is sized in container units so it runs edge to edge. If the name or its
-  typeface changes, adjust `.hero__name` in `src/styles/site.css`.
+- One red, taken from the College of Medicine doors in the portrait, used at full strength: it fills the
+  first screen, the Projects section and the top of every inner page, and sets the section names. The rest
+  is ink on paper in Libre Caslon and Hanken Grotesk. No cards, shadows, badges, icons or illustrations.
+  Colours, type and widths are defined once in `src/styles/tokens.css`; the opening screen keeps its own
+  in `intro.css`.
+- A coloured ground is a class (`on-band`, `on-wash`, `on-end`) that renames the page's colours, so what
+  sits on it needs no rules of its own.
+- Section names run the width of the page. Their size comes from the width of the word in ems (`FIT` in
+  `src/components/Section.jsx`; the email address in Contact works the same way in `site.css`). If a name
+  or the typeface changes, measure the word again.
+- Each section has its own layout: Research is full-width rows that fill with red when pointed at
+  (`Entry`), Projects is three picks above a two-column list, Publications has its years down the side,
+  and Experience is three columns. `Fold` is a row that opens in place.
+- The portrait on the first screen is `public/headshot.jpg` (676 × 733). A larger file with the same name
+  would look sharper; update its size in `src/sections/Hero.jsx`.
 - The homepage shows no figures. They appear when a project row is opened, and on the case studies. Figures
   are photographs, microscopy, CAD, and plots of our own results only; no drawn or generated illustrations.
-- Case studies (`src/pages/CaseStudy.jsx`) use the same grid: facts and section names in the margin, text
-  beside them, figures and tables wider than the text.
+- Case studies (`src/pages/CaseStudy.jsx`) open on the red, then keep facts and section names in the
+  left third and the text beside them, figures and tables wider than the text.
 - Nothing on the page moves by itself. After the opening screen, things move only when a visitor
   opens something, changes page or switches theme, and not at all under `prefers-reduced-motion`.
 
@@ -98,8 +103,8 @@ scripts/       Build step that writes per-route HTML and the sitemap
   correctly. `public/og.png` is the preview image. If the primary domain changes, update `SITE_URL`
   there and the URLs in `index.html` and `public/robots.txt`.
 - Figure plots in `public/images/` are lossless WebP. New plots can be added as PNG or WebP; set the
-  path and pixel size in `src/components/figures.jsx`. Exported plots sit straight on the white page,
-  and on a light mat in the dark theme.
+  path and pixel size in `src/components/figures.jsx`. Exported plots sit straight on the page,
+  and on a light mat in the dark theme and on the red.
 - The nav bar holds Research, Projects, Publications, Experience, About and the CV. The phone menu
   adds Contact and Cross Sections.
 - The fonts are self-hosted from the `@fontsource` packages; `src/styles/fonts.css` declares just the

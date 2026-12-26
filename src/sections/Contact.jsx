@@ -44,16 +44,10 @@ function CopyEmail({ email, targetId }) {
   );
 }
 
+// The end of the page: the address as wide as it goes (.contact__email).
 export default function Contact() {
-  const [user, domain] = PROFILE.email.split("@");
   return (
-    <Section id="contact" title="Contact">
-      <p className="contact__email">
-        <a href={`mailto:${PROFILE.email}`} id="contact-email">
-          {user}
-          <wbr />@{domain}
-        </a>
-      </p>
+    <Section id="contact" title="Contact" tone="end" quiet>
       <ul className="contact__links">
         <li>
           <CopyEmail email={PROFILE.email} targetId="contact-email" />
@@ -64,6 +58,13 @@ export default function Contact() {
           </li>
         ))}
       </ul>
+      <div className="fit">
+        <p className="contact__email">
+          <a href={`mailto:${PROFILE.email}`} id="contact-email">
+            {PROFILE.email}
+          </a>
+        </p>
+      </div>
     </Section>
   );
 }

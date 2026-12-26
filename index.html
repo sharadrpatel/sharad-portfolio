@@ -10,7 +10,7 @@
     />
     <meta name="author" content="Sharad Patel" />
     <link rel="canonical" href="https://www.sharadrpatel.com/" />
-    <meta name="theme-color" content="#f3f2ee" />
+    <meta name="theme-color" content="#faf9f7" />
     <meta name="color-scheme" content="light dark" />
     <script>
       // Pick the theme before first paint: a saved choice, else the system setting.
@@ -19,7 +19,7 @@
           var t = localStorage.getItem("sp-theme");
           if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.dataset.theme = t;
-          if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#09090b";
+          if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#0f0c0b";
         } catch (e) {}
       })();
     </script>

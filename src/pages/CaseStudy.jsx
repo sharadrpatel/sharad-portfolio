@@ -31,7 +31,7 @@ export default function CaseStudy({ work: w }) {
 
   return (
     <article className="case" aria-labelledby="case-title">
-      <header className="page-head">
+      <header className="page-head on-band" data-band-head>
         <p className="page-head__back label">
           <Link to={backHref}>{isResearch ? "Research" : "Projects"}</Link>
         </p>
@@ -139,7 +139,7 @@ export default function CaseStudy({ work: w }) {
         </Section>
       )}
 
-      <nav className="sec next" aria-label="More work">
+      <nav className="sec next on-wash" aria-label="More work">
         <p className="label">Next</p>
         <p className="next__title">
           <Link to={`/work/${next.slug}`} data-morph={next.slug}>{next.title}</Link>

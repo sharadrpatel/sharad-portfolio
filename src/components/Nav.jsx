@@ -53,6 +53,8 @@ export default function Nav({ path, section }) {
   const active = useActiveSection(isHome);
   const current = isHome ? active : section;
   const [scrolled, setScrolled] = useState(false);
+  // Every page opens on a red band (data-band-head); over it the bar is white
+  const [over, setOver] = useState(true);
   // Tucks away while reading down the page, comes back on any scroll up.
   const [tucked, setTucked] = useState(false);
   const [open, setOpen] = useState(false);
@@ -65,14 +67,23 @@ export default function Nav({ path, section }) {
   useEffect(() => {
     let lastY = window.scrollY;
     let y = lastY;
+    let band = true;
+    const overBand = () => {
+      const head = document.querySelector("[data-band-head]");
+      return head ? head.getBoundingClientRect().bottom > 72 : window.scrollY < 200;
+    };
+    setOver(overBand());
+    setScrolled(y > 8);
     // On the shared scroll loop (src/lib/scroll.js), so its reads land with
     // everyone else's before anything on the page is written
     return onScrollFrame({
       read() {
         y = window.scrollY;
+        band = overBand();
       },
       write() {
         setScrolled(y > 8);
+        setOver(band);
         if (Math.abs(y - lastY) > 6) {
           setTucked(y > 320 && y > lastY);
           lastY = y;
@@ -114,7 +125,7 @@ export default function Nav({ path, section }) {
   return (
     <>
       <header
-        className={`site-nav ${isHome ? "is-home" : ""} ${scrolled || !isHome ? "is-scrolled" : ""} ${open ? "is-open" : ""} ${
+        className={`site-nav ${isHome ? "is-home" : ""} ${scrolled ? "is-scrolled" : ""} ${over || open ? "on-band" : ""} ${open ? "is-open" : ""} ${
           tucked && !open ? "is-tucked" : ""
         }`}
         onFocus={() => setTucked(false)}
@@ -159,7 +170,7 @@ export default function Nav({ path, section }) {
         </div>
       </header>
 
-      <div id="mobile-menu" ref={menuRef} className="mobile-menu" hidden={!open}>
+      <div id="mobile-menu" ref={menuRef} className="mobile-menu on-band" hidden={!open}>
         <nav aria-label="Primary mobile">
           <ul>
             {NAV.map((n) => (
