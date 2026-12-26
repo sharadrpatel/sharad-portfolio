@@ -18,7 +18,7 @@ export const PROFILE = {
     "Translational Research",
   ],
   lead:
-    "I’m a biomedical engineering student at the University of Florida. Right now I’m modeling how muscle forces differ in an arthritic thumb, and what drives lung injury after a transplant.",
+    "I study biomedical engineering at the University of Florida. I’m interested in using math and data to work on problems in healthcare, and in other areas too, like sports.",
 };
 
 // Not shown on the site at the moment (also EDUCATION.coursework, INTERESTS and
