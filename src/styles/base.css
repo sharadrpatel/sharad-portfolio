@@ -217,7 +217,7 @@ main:focus {
     --on-band: #000; --on-band-2: #333; --on-band-rule: #999;
     --on-end: #000; --on-end-2: #333; --on-end-rule: #999;
   }
-  .site-nav, .skip-link, .copy, .gate, .site-footer__replay-item { display: none !important; }
+  .site-nav, .skip-link, .copy, .gate, .hero__hand, .site-footer__replay-item { display: none !important; }
   /* Print everything that can be opened, open or not */
   .panel { grid-template-rows: 1fr !important; visibility: visible !important; }
 }
