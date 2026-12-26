@@ -1,6 +1,94 @@
-// Smaller projects, shown as the last rows of the Projects section.
+// Projects without a page of their own. Each is a row in the Projects section
+// that opens to its text, figure, and links. Which group a row sits in is set
+// in src/sections/Projects.jsx.
+//
+// The first eight come from Sharad's GitHub projects write-up (Dec 2026), checked
+// against each repository's README. `privateRepo: true` means the repository was
+// still private, so its link is left out; delete that line once it is public.
 
 export const PROJECTS = [
+  {
+    id: "early-vo2max",
+    title: "Early VO2max, predicted from a partial treadmill test",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "A VO2max test ends when the athlete can't run any further, which rules it out for many patients. I asked how much of the answer is already there if you stop early. Using 863 breath-by-breath tests from the University of Malaga, I modeled how oxygen uptake and heart rate lag behind the work being done, then used the fitted parameters to predict the final value. Stopping at 85% of predicted maximum heart rate gave a mean error of 3.21 mL/kg/min, against 4.48 for the recalibrated textbook method. Repeat tests also suggested that the lab's gas analyzer drifted between sessions, so part of what the model learns is that day's equipment. The data comes from one lab and mostly young men, and the model has not been tried on patients.",
+    figure: "vo2max-example",
+    repo: "https://github.com/sharadrpatel/early-vo2max",
+    privateRepo: true,
+  },
+  {
+    id: "movement-mortality",
+    title: "Movement and mortality, from a week of wrist data",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "The CDC's NHANES survey asked people to wear a wrist accelerometer for a week and later linked them to death records. I trained survival models on adults examined in 2011–12 and tested them on different people examined in 2013–14. With age and sex, movement ranked people about as well as 17 clinical factors did, and adding it to the clinical model raised the C-index from 0.754 to 0.782. The gain was about the same size after I removed people who were already ill or died early, though with fewer deaths its interval touched zero. The model was not equally well calibrated across ethnic groups, and none of this shows that moving more would make a given person live longer.",
+    figure: "movement-discrimination",
+    repo: "https://github.com/sharadrpatel/movement-mortality",
+    privateRepo: true,
+  },
+  {
+    id: "rare-beats",
+    title: "Rare Beats, synthetic ECGs for rare heart conditions",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "Some heart conditions are so rare that a hospital has only a few recordings to train a detector on. A popular idea is to have a generative model invent more patients. I built a diffusion model and a GAN that do this for 12-lead ECGs, then checked whether the invented patients helped find the disease in real ones. With 10 recordings, diffusion helped a little. With 30 or more, it made a detector trained from scratch worse. Pretraining the detector on ordinary ECGs beat both generators at 10 and 30 recordings and is much simpler. For four conditions that are rare in the data itself, no method was measurably better than doing nothing.",
+    figure: "rare-beats",
+    repo: "https://github.com/sharadrpatel/rare-beats",
+    privateRepo: true,
+  },
+  {
+    id: "pass-value-360",
+    title: "Pass Value 360, what each passing option was worth",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "Pass completion rewards the safe ball sideways. To judge a decision, you need to know what else was on. StatsBomb's 360 data records where every visible player stood at each pass, so I trained a small transformer to estimate how likely each option was to be chosen, how likely it was to arrive, and what it was worth in expected goals over the next 15 seconds. On two tournaments it had never seen, it found the chosen teammate 57.7% of the time from about seven options. Boosted trees with hand-made features came close, at 55.3%. One tournament is too short to rank players this way.",
+    figure: "pass-value-example",
+    credit: {
+      text: "Data from StatsBomb",
+      logo: { src: "/images/statsbomb-logo.webp", width: 720, height: 115, alt: "StatsBomb" },
+    },
+    repo: "https://github.com/sharadrpatel/pass-value-360",
+    privateRepo: true,
+  },
+  {
+    id: "paperedge",
+    title: "Paperedge, NBA forecasts against a prediction market",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "I wanted to know whether a machine learning model could beat a prediction market, so I built two for the NBA and tested them against Kalshi, with real past prices and no real money. The first forecasts each player's points, rebounds, assists, and threes. When it says 75%, it happens about 75% of the time, but Kalshi's price is still slightly better. The second follows games play by play and ties the live price. Buying at the exact moment of a play returned 13.2% after fees on paper. Thirty seconds later it was 1.4%, and nobody sees the play that early. Of the eleven rules I tested, none gives an edge I could prove and still use today.",
+    figure: "paperedge-decay",
+    repo: "https://github.com/sharadrpatel/paperedge",
+    links: [{ label: "Read the write-up", href: "https://github.com/sharadrpatel/paperedge/blob/main/WRITEUP.md" }],
+  },
+  {
+    id: "pocket-inference",
+    title: "Pocket Inference, a language model engine in C++",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "I wrote a language model engine in about 1,100 lines of C++ with no machine learning libraries, to see where the speed comes from. Each optimization can be switched off and measured. On a 2-core cloud machine, plain C++ generated 0.2 tokens per second. A key/value cache brought that to 5.6, vector instructions to 22.8, a second thread to 44.5, and 8-bit weights to 76.4, with almost no loss in quality. 4-bit weights reached 126 but were noticeably worse. Its output matches Hugging Face's closely. The model it runs has 135 million parameters, so it is fluent but often wrong.",
+    repo: "https://github.com/sharadrpatel/pocket-inference",
+    privateRepo: true,
+  },
+  {
+    id: "cfr-poker",
+    title: "A poker solver that learns by playing itself",
+    context: "Independent project",
+    period: "Dec 2026",
+    text: "This C++ solver learns poker strategies by playing against itself and tracking how much it regrets each choice. I implemented four versions of the algorithm and compared them on Leduc, a small poker game used in research. After the same amount of work, the best one could be beaten for only 0.00004 chips per hand by a perfect opponent, against 0.0072 for the original algorithm. The results match the known values for both games it plays, and they are identical on any number of threads. It stores the whole game tree, so it can't scale to Texas Hold'em.",
+    figure: "cfr-convergence",
+    repo: "https://github.com/sharadrpatel/cfr-poker",
+    privateRepo: true,
+  },
+  {
+    id: "air-time",
+    title: "Air Time, where NFL players run during a pass",
+    context: "Independent project, tested on simulated plays so far",
+    period: "Dec 2026",
+    text: "This project predicts where each player goes between the throw and the catch, and replays the play with the prediction drawn over what happened. The model starts from the assumption that everyone keeps moving at the same velocity and learns how to correct it. NFL tracking data can't be redistributed, so I wrote a simulator that produces the same file format and used it to build and test everything. The scores so far show that the code works, and say nothing yet about accuracy on real football. Training on the Big Data Bowl 2026 data is next.",
+    repo: "https://github.com/sharadrpatel/nfl-movement",
+    privateRepo: true,
+  },
   {
     id: "neural-network",
     title: "Neural network from scratch",
@@ -18,6 +106,6 @@ export const PROJECTS = [
     title: "Connections word game",
     context: "Web app",
     text: "My full-stack version of the NYT Connections puzzle, with animated tiles, guess tracking, and a global leaderboard that saves scores between sessions.",
-    link: { label: "Code on GitHub", href: "https://github.com/sharadrpatel/BKST_NYC" },
+    repo: "https://github.com/sharadrpatel/BKST_NYC",
   },
 ];

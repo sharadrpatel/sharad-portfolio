@@ -154,6 +154,42 @@ export const FIGURES = {
     caption:
       "Parts for the first bench builds: synthetic radii, a 1.8 mm drill bit, a suture anchor inserter, a cortical button with sutures, and a suture anchor.",
   },
+  "vo2max-example": {
+    img: { src: "/images/vo2max-example.webp", width: 1400, height: 700 },
+    alt: "Line plot of oxygen uptake over a 17-minute treadmill test. The model sees only the first nine minutes or so, up to 80% of predicted maximum heart rate. Its fitted curve follows the later breaths it never saw, and it predicts a VO2max of 54.6 with a 90% interval that includes the measured 57.7.",
+    caption:
+      "One treadmill test, stopped at 80% of predicted maximum heart rate. The model sees only the shaded part.",
+  },
+  "movement-discrimination": {
+    img: { src: "/images/movement-discrimination.webp", width: 1400, height: 534 },
+    alt: "Dot plot of the C-index in the 2013–14 cohort with 95% intervals. Age and sex: 0.668. Age, sex, and wrist movement: 0.744. Age, sex, and 17 clinical factors: 0.754. Everything: 0.782.",
+    caption:
+      "How well each model ranked mortality risk in the 2013–14 cohort, with 95% intervals.",
+  },
+  "rare-beats": {
+    img: { src: "/images/rare-beats.webp", width: 1400, height: 1342 },
+    alt: "Grid of overlaid heartbeats for four conditions, with columns for real unseen patients, the diffusion model, and the GAN. The diffusion beats vary about as much as the real ones, and the GAN beats look more alike.",
+    caption:
+      "Real beats from unseen patients beside beats from the diffusion model and the GAN, for four conditions.",
+  },
+  "pass-value-example": {
+    img: { src: "/images/pass-value-example.webp", width: 1388, height: 1503 },
+    alt: "Diagram of half a soccer pitch at the moment of a pass by Nicolò Barella at Euro 2024. Lines run from the passer to eight teammates, each labeled with the chance the pass arrives and its value. The pass he played, into the penalty area, had a 49% chance of arriving and the highest value.",
+    caption:
+      "A pass by Nicolò Barella at Euro 2024, with the model's rating of each option. Data from StatsBomb.",
+  },
+  "paperedge-decay": {
+    img: { src: "/images/paperedge-decay.webp", width: 1344, height: 614 },
+    alt: "Line plot of return per bet after fees against seconds between the play and the bet. It falls from 13.2% with no delay to 5.2% after 10 seconds, 1.4% after 30, and 0.5% after 60, with a 95% range that includes zero from about 10 seconds on.",
+    caption:
+      "Return after fees by how long after the play the bet is placed. The shaded area is the 95% range.",
+  },
+  "cfr-convergence": {
+    img: { src: "/images/cfr-convergence.webp", width: 1200, height: 675 },
+    alt: "Log-log plot of exploitability against tree nodes visited in Leduc poker for four algorithms. After about 7 million nodes, sampled CFR is near 0.04 chips per hand, vanilla CFR near 0.007, and CFR+ and DCFR below 0.0001, with DCFR lowest.",
+    caption:
+      "Exploitability in Leduc poker against work done, for four versions of the algorithm.",
+  },
 };
 
 export function WorkFigure({ name, n, wide }) {
