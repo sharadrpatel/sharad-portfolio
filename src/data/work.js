@@ -417,7 +417,7 @@ export const DUFFING_FEATURE = {
 export const SCUDEM_FEATURE = {
   slug: "ai-model-collapse",
   caseStudy: true,
-  title: "Model collapse in AI systems that share training data",
+  title: "AI Ouroboros: Modeling Model Collapse in Generative AI",
   area: ["Stochastic modeling", "Markov chains"],
   lab: "SCUDEM 2025 and follow-up paper",
   org: "University of Florida team",
