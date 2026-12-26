@@ -240,6 +240,11 @@ export function beat(t) {
     pulse: bump(0.2, 0.36, 0.72),
   };
 }
+// The heart on the page, while there is one: the opening screen's DNA turns
+// into it (Intro.jsx). cells() puts it at rest and gives its characters, in px
+// on screen; show(false) hides it.
+export const onPage = { current: null };
+
 export const REST = { atria: 0, ventricles: 0, pulse: 0 };
 
 // surface: what loadHeart() gives
@@ -338,10 +343,22 @@ export function createHeart(canvas, colors, { data, marks }) {
     }
   }
 
+  // Every character in the last drawing, for morph.js
+  function cells() {
+    const last = RAMP.length - 1;
+    const list = [];
+    for (let i = 0; i < depth.length; i++) {
+      if (depth[i] === -9) continue;
+      list.push([(i % cols) * cw, Math.floor(i / cols) * ch, RAMP[Math.max(1, Math.round(lum[i] * last))], lit[i] === 1]);
+    }
+    return { list, size: fs, weight: 500, ink, accent };
+  }
+
   resize();
   return {
     resize,
     draw,
+    cells,
     setColors(next) {
       ink = next.ink;
       accent = next.accent;

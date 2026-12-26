@@ -20,15 +20,33 @@
   animation: gate-in 900ms var(--ease) both;
 }
 
-/* Entering slides the whole screen up and off like a cover (Intro.jsx), with
-   a soft shadow along its lower edge so it reads as a sheet over the page */
-.gate.is-opening {
-  will-change: transform;
-  box-shadow: 0 28px 70px rgb(0 0 0 / 0.5);
+/* Entering turns the molecule into the page's heart (Intro.jsx). The words
+   under it go at once, and the page's own come up when it has moved off them */
+.gate__controls {
+  transition: opacity 160ms linear;
 }
 
-:root[data-theme="light"] .gate.is-opening {
-  box-shadow: 0 24px 60px rgb(18 18 17 / 0.16);
+.gate.is-opening .gate__controls {
+  opacity: 0;
+}
+
+html.is-loading :is(.hero__text > *, .site-nav) {
+  opacity: 0;
+}
+
+html.is-arriving .hero__text > * {
+  animation: words-in 650ms var(--ease-out) both;
+}
+
+html.is-arriving .hero__text > :nth-child(2) { animation-delay: 70ms; }
+html.is-arriving .hero__text > :nth-child(3) { animation-delay: 140ms; }
+
+html.is-arriving .site-nav {
+  animation: gate-in 400ms linear 150ms both;
+}
+
+@keyframes words-in {
+  from { opacity: 0; transform: translateY(2.75rem); }
 }
 
 @keyframes gate-in {

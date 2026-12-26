@@ -73,9 +73,10 @@ scripts/       Build step that writes per-route HTML and the sitemap
   again. The same renderer draws the band on the 404 page and the link-preview image (`public/og.png`); the tab
   icon (`public/favicon.svg`) is a dot-matrix helix in the same style. The helix waits for its mono
   font (preloaded in `index.html`) before fading in. It waits for a click: "Enter" (or a click on the
-  molecule, or scrolling or swiping up) slides the whole screen up and off like a cover, the
-  molecule still turning on it, and the page is there underneath, rising the last few px into
-  place (timings in `SLIDE_MS`, `SLIDE_EASE` and `LIFT` at the top of `Intro.jsx`).
+  molecule, or scrolling or swiping up) sends the molecule's characters streaming across
+  the screen, where they become the heart on the first screen, as the ground turns to the page's red
+  (`src/lib/morph.js`; timings there and at the top of `Intro.jsx`). If the heart isn't ready yet, the
+  screen fades away instead.
   The middle of the molecule is a real reading frame: eleven codons for S H A R A D P A T E L, every
   letter of the name being a one-letter amino acid code, then a stop codon. Where the mouse melts
   it open, the bases show as letters and the translation is set under the gene, codon by codon, read 5′ to

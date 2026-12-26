@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { beat, createHeart, loadHeart, REST } from "../lib/heart.js";
+import { beat, createHeart, loadHeart, onPage, REST } from "../lib/heart.js";
 import { prefersReducedMotion } from "../lib/motion.js";
 
 const PERIOD = 1150; // ms a beat, about 52 a minute
 const FRAME = 30; // ms between drawings, at least
+
+const START = 0.75; // where in the beat it starts: at rest, just before one
 
 const colorsOf = (el) => {
   const s = getComputedStyle(el);
@@ -39,7 +41,7 @@ export default function Heart() {
     const heart = createHeart(canvas.current, colorsOf(el), surface);
     const look = { yaw: 0, pitch: 0 };
     const aim = { yaw: 0, pitch: 0 };
-    let phase = 0.75; // starts at rest, just before a beat
+    let phase = START;
     let seen = true;
     let frame = 0;
     let last = 0;
@@ -118,8 +120,24 @@ export default function Heart() {
     hero.addEventListener("pointermove", onMove);
     hero.addEventListener("pointerleave", onLeave);
 
+    const self = {
+      cells() {
+        phase = START;
+        for (const k of ["yaw", "pitch"]) look[k] = aim[k] = 0;
+        paint(true);
+        const { list, ...rest } = heart.cells();
+        const box = canvas.current.getBoundingClientRect();
+        return { ...rest, list: list.map(([x, y, ...c]) => [x + box.left, y + box.top, ...c]) };
+      },
+      show(on) {
+        if (canvas.current) canvas.current.style.visibility = on ? "" : "hidden";
+      },
+    };
+    onPage.current = self;
+
     return () => {
       gone = true;
+      if (onPage.current === self) onPage.current = null;
       control.current = null;
       cancelAnimationFrame(frame);
       cover.disconnect();

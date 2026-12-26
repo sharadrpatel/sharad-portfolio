@@ -3,15 +3,17 @@ import { INTRO, REPLAY_EVENT, markIntroSeen } from "../lib/intro.js";
 import { holdScroll, releaseScroll, jumpTo } from "../lib/scrolling.js";
 import { navigate } from "../lib/router.jsx";
 import { createHelix, BP } from "../lib/helix.js";
+import { createMorph, MORPH_MS } from "../lib/morph.js";
+import { onPage } from "../lib/heart.js";
 import { PROFILE } from "../data/profile.js";
 
 // The opening screen: a DNA double helix drawn in text characters, turning
 // slowly on a dark field while a pulse of light travels along it. It waits
 // for the visitor, and leans a little toward the mouse while it does; where
 // the mouse rests on it, the strands melt apart and the twist relaxes.
-// "Enter" (or clicking the molecule, or scrolling or swiping up) slides the
-// whole screen up and away like a cover, the molecule still turning on it,
-// and the site is there underneath, rising the last few px into place. On
+// "Enter" (or clicking the molecule, or scrolling or swiping up) sends the
+// molecule's characters across the screen, where they become the heart on the
+// homepage (lib/morph.js), while the ground turns to the page's red. On
 // phones that allow it, tilting the phone leans the molecule the way the
 // mouse does.
 //
@@ -23,14 +25,14 @@ import { PROFILE } from "../data/profile.js";
 // skips. While it is up, the page behind it
 // is inert, so keyboard and screen reader users meet only the button.
 
-// The cover slides away over SLIDE_MS along a scroll-like curve (quick to
-// get going, long to settle); the page underneath rises LIFT px into place
-// as it goes, and its own entrance (the name rising) starts at RELEASE, a
-// share of the slide.
-const SLIDE_MS = 950;
-const SLIDE_EASE = [0.62, 0, 0.18, 1];
-const LIFT = 56;
-const RELEASE = 0.2;
+// Opening, in ms: when the ground starts and finishes turning, when the
+// page's words arrive (the characters have left their side of the screen by
+// then), and how long all of it takes. If the heart isn't there to become (a
+// slow phone, still working it out), the screen just fades away.
+const GROUND = [100, 430];
+const WORDS = 800;
+const FADE_MS = 500;
+const ARRIVE_MS = 1000; // the words' entrance, in intro.css
 // The canvas can't read CSS variables directly, so take them from the gate
 const readColors = (el) => {
   const cs = getComputedStyle(el);
@@ -41,21 +43,6 @@ const readColors = (el) => {
 };
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-// A CSS-style cubic-bezier(x1, y1, x2, y2) timing curve, as a function of t
-function bezier([x1, y1, x2, y2]) {
-  const at = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
-  return (x) => {
-    let lo = 0;
-    let hi = 1;
-    for (let i = 0; i < 24; i++) {
-      const mid = (lo + hi) / 2;
-      if (at(x1, x2, mid) < x) lo = mid;
-      else hi = mid;
-    }
-    return at(y1, y2, (lo + hi) / 2);
-  };
-}
-const slide = bezier(SLIDE_EASE);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
 // How far the molecule leans toward the cursor: yaw and spin in radians,
@@ -93,7 +80,6 @@ function Helix({ opening, onDone, onPick, wound }) {
   useEffect(() => {
     const el = field.current;
     const gate = el.parentElement;
-    const main = document.getElementById("main");
     const helix = createHelix(canvas.current, readColors(el), { gene: true });
     // If the theme changes while the gate is up (say, the system setting
     // flips), follow it
@@ -140,8 +126,10 @@ function Helix({ opening, onDone, onPick, wound }) {
       typeof DeviceOrientationEvent.requestPermission !== "function";
     if (tilt) window.addEventListener("deviceorientation", onTilt);
 
+    let morph = null; // draws the change into the heart, once it has begun
+    let heart = null;
     const layout = () => {
-      helix.resize();
+      if (!morph) helix.resize();
     };
     layout();
 
@@ -162,7 +150,6 @@ function Helix({ opening, onDone, onPick, wound }) {
     let yawnUntil = 0;
 
     let frame;
-    let finished = false;
     let released = false;
     let clock = 0;
     let last = performance.now();
@@ -214,20 +201,35 @@ function Helix({ opening, onDone, onPick, wound }) {
       melt.u += (at - melt.u) * Math.min(1, dt * 7);
       melt.amount += (target - melt.amount) * Math.min(1, dt * (target ? 5 : 3));
       if (openingRef.current) {
-        if (!openedAt.current) openedAt.current = now;
-        const u = clamp01((now - openedAt.current) / SLIDE_MS);
-        // The cover goes up and off the top; the page comes up the last bit
-        const k = slide(u);
-        gate.style.transform = `translate3d(0, ${(-k * window.innerHeight).toFixed(1)}px, 0)`;
-        if (main) main.style.transform = `translate3d(0, ${(LIFT * (1 - k)).toFixed(1)}px, 0)`;
-        // The page's own entrance (the name rising, the rest fading in)
-        if (!released && u >= RELEASE) {
+        if (!openedAt.current) {
+          heart = onPage.current;
+          if (heart) {
+            morph = createMorph(canvas.current.getContext("2d"), helix.cells(), heart.cells(), helix.vertical);
+            heart.show(false);
+          }
+          // matching the characters up takes a moment: count from after it
+          now = last = performance.now();
+          openedAt.current = now;
+        }
+        const ms = Math.max(0, now - openedAt.current);
+        const ground = easeInOut(clamp01((ms - GROUND[0]) / (GROUND[1] - GROUND[0])));
+        if (morph) gate.style.backgroundColor = `color-mix(in srgb, var(--g-bg) ${((1 - ground) * 100).toFixed(1)}%, transparent)`;
+        else gate.style.opacity = 1 - clamp01(ms / FADE_MS);
+        if (!released && ms >= (morph ? WORDS : 0)) {
           released = true;
           html.classList.remove("is-loading");
+          html.classList.add("is-arriving");
+          setTimeout(() => html.classList.remove("is-arriving"), ARRIVE_MS);
         }
-        if (u >= 1 && !finished) {
-          finished = true;
+        if (ms >= (morph ? MORPH_MS : FADE_MS)) {
+          // the last character has landed: the page's own heart takes over
+          heart?.show(true);
           onDone();
+          return;
+        }
+        if (morph) {
+          morph(ms, ground);
+          frame = requestAnimationFrame(tick);
           return;
         }
       }
@@ -346,8 +348,7 @@ function Helix({ opening, onDone, onPick, wound }) {
       window.removeEventListener("touchstart", wake);
       if (tilt) window.removeEventListener("deviceorientation", onTilt);
       themeWatch.disconnect();
-      // the page keeps no trace of the slide
-      if (main) main.style.transform = "";
+      heart?.show(true); // if it was skipped partway
     };
   }, []);
 
@@ -366,8 +367,9 @@ export default function Intro() {
   const wound = useRef(false); // Enter is pointed at or focused (see WIND)
   const active = phase !== "done";
 
-  // Hold the page's own entrance until the cover starts to move (the helix
-  // lets it go partway through opening); make sure it is free once done.
+  // Keep the page's words back until the molecule has moved off them (the
+  // helix lets them go partway through opening); make sure they are free once
+  // done.
   useLayoutEffect(() => {
     const html = document.documentElement;
     if (phase === "idle") html.classList.add("is-loading");
