@@ -23,22 +23,62 @@ const PICKS = [
   },
 ].filter((p) => p.w);
 
-const picked = new Set(PICKS.map((p) => p.w));
-const MORE = [...MODELING_FEATURES, ...DESIGN, ...WETLAB_FEATURES].filter((w) => !picked.has(w));
+// Everything else, grouped by subject. An entry is the slug of a case study in
+// work.js or the id of a project in projects.js, in the order it is shown.
+const GROUPS = [
+  {
+    title: "Biomedical",
+    keys: ["early-vo2max", "movement-mortality", "rare-beats", "collagen-fibroblasts", "pediatric-crutch", "prosthetic-hand"],
+  },
+  {
+    title: "Mathematical modeling",
+    keys: ["canopy-foraging", "duffing-oscillator", "smartphone-battery", "seatrout"],
+  },
+  {
+    title: "Sports and data",
+    keys: ["pass-value-360", "paperedge", "shot-dna", "air-time", "review-bias"],
+  },
+  {
+    title: "Software",
+    keys: ["pocket-inference", "cfr-poker", "neural-network", "connections"],
+  },
+];
 
-// The list runs down two columns. They are separate lists, so opening a row
-// only pushes down the ones under it.
-const ROWS = [...MORE, ...PROJECTS];
-const HALF = Math.ceil(ROWS.length / 2);
-const COLUMNS = [ROWS.slice(0, HALF), ROWS.slice(HALF)];
+const ALL = [...MODELING_FEATURES, ...DESIGN, ...WETLAB_FEATURES, ...PROJECTS];
+const find = (key) => ALL.find((w) => (w.slug ?? w.id) === key);
+
+function links({ repo, privateRepo, links: more = [] }) {
+  return repo && !privateRepo ? [{ label: "Code on GitHub", href: repo }, ...more] : more;
+}
 
 function Row({ w, target }) {
   if (!w.slug) {
     return (
-      <Fold id={`project-${w.id}`} title={w.title} defaultOpen={target === w.id}>
-        <p className="panel__where">{w.context}</p>
-        <p>{w.text}</p>
-        {w.link && <OutLinks links={[w.link]} />}
+      <Fold
+        id={`project-${w.id}`}
+        title={w.title}
+        when={shortPeriod(w.period)}
+        heading="h4"
+        defaultOpen={target === w.id}
+      >
+        {(seen) => (
+          <>
+            {seen && w.figure && (
+              <div className="panel__figure">
+                <FigureArt name={w.figure} />
+              </div>
+            )}
+            <p className="panel__where">{w.context}</p>
+            <p>{w.text}</p>
+            {seen && w.credit && (
+              <p className="panel__credit">
+                {w.credit.text}
+                <img {...w.credit.logo} loading="lazy" decoding="async" />
+              </p>
+            )}
+            {links(w).length > 0 && <OutLinks links={links(w)} />}
+          </>
+        )}
       </Fold>
     );
   }
@@ -49,6 +89,7 @@ function Row({ w, target }) {
       title={w.title}
       note={w.badge}
       when={shortPeriod(w.period)}
+      heading="h4"
       defaultOpen={target === w.slug}
     >
       {(seen) => (
@@ -96,12 +137,15 @@ export default function Projects() {
         ))}
       </ul>
       <div className="more">
-        {COLUMNS.map((rows, i) => (
-          <ul key={i} className="folds">
-            {rows.map((w) => (
-              <Row key={w.slug ?? w.id} w={w} target={target} />
-            ))}
-          </ul>
+        {GROUPS.map((g) => (
+          <div key={g.title}>
+            <h3 className="more__group">{g.title}</h3>
+            <ul className="folds">
+              {g.keys.map((key) => (
+                <Row key={key} w={find(key)} target={target} />
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
     </Section>
