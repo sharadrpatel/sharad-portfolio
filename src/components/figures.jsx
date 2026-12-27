@@ -184,6 +184,12 @@ export const FIGURES = {
     caption:
       "Return after fees by how long after the play the bet is placed. The shaded area is the 95% range.",
   },
+  "air-time-error": {
+    img: { src: "/images/air-time-error.webp", width: 1400, height: 700 },
+    alt: "Line plot of the average distance between predicted and true player positions, by time since the throw. After one second the model misses by 0.5 yards, against 1.7 for sending the receiver to the ball and 1.8 for constant velocity. After two seconds it is 1.5 yards, against 4.4 and 4.8.",
+    caption:
+      "Average miss on the 2,050 test plays by time since the throw. Only 160 of them lasted longer than two seconds.",
+  },
   "cfr-convergence": {
     img: { src: "/images/cfr-convergence.webp", width: 1200, height: 675 },
     alt: "Log-log plot of exploitability against tree nodes visited in Leduc poker for four algorithms. After about 7 million nodes, sampled CFR is near 0.04 chips per hand, vanilla CFR near 0.007, and CFR+ and DCFR below 0.0001, with DCFR lowest.",

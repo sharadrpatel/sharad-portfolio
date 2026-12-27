@@ -3,8 +3,8 @@
 // in src/sections/Projects.jsx.
 //
 // The first eight come from Sharad's GitHub projects write-up (Dec 2026), checked
-// against each repository's README. `privateRepo: true` means the repository was
-// still private, so its link is left out; delete that line once it is public.
+// against each repository's README. Air Time's text and scores were updated on
+// 27 Dec 2026 from its write-up, after the model was trained on real NFL plays.
 
 export const PROJECTS = [
   {
@@ -15,7 +15,6 @@ export const PROJECTS = [
     text: "A VO2max test ends when the athlete can't run any further, which rules it out for many patients. I asked how much of the answer is already there if you stop early. Using 863 breath-by-breath tests from the University of Malaga, I modeled how oxygen uptake and heart rate lag behind the work being done, then used the fitted parameters to predict the final value. Stopping at 85% of predicted maximum heart rate gave a mean error of 3.21 mL/kg/min, against 4.48 for the recalibrated textbook method. Repeat tests also suggested that the lab's gas analyzer drifted between sessions, so part of what the model learns is that day's equipment. The data comes from one lab and mostly young men, and the model has not been tried on patients.",
     figure: "vo2max-example",
     repo: "https://github.com/sharadrpatel/early-vo2max",
-    privateRepo: true,
   },
   {
     id: "movement-mortality",
@@ -25,7 +24,6 @@ export const PROJECTS = [
     text: "The CDC's NHANES survey asked people to wear a wrist accelerometer for a week and later linked them to death records. I trained survival models on adults examined in 2011–12 and tested them on different people examined in 2013–14. With age and sex, movement ranked people about as well as 17 clinical factors did, and adding it to the clinical model raised the C-index from 0.754 to 0.782. The gain was about the same size after I removed people who were already ill or died early, though with fewer deaths its interval touched zero. The model was not equally well calibrated across ethnic groups, and none of this shows that moving more would make a given person live longer.",
     figure: "movement-discrimination",
     repo: "https://github.com/sharadrpatel/movement-mortality",
-    privateRepo: true,
   },
   {
     id: "rare-beats",
@@ -35,7 +33,6 @@ export const PROJECTS = [
     text: "Some heart conditions are so rare that a hospital has only a few recordings to train a detector on. A popular idea is to have a generative model invent more patients. I built a diffusion model and a GAN that do this for 12-lead ECGs, then checked whether the invented patients helped find the disease in real ones. With 10 recordings, diffusion helped a little. With 30 or more, it made a detector trained from scratch worse. Pretraining the detector on ordinary ECGs beat both generators at 10 and 30 recordings and is much simpler. For four conditions that are rare in the data itself, no method was measurably better than doing nothing.",
     figure: "rare-beats",
     repo: "https://github.com/sharadrpatel/rare-beats",
-    privateRepo: true,
   },
   {
     id: "pass-value-360",
@@ -49,7 +46,6 @@ export const PROJECTS = [
       logo: { src: "/images/statsbomb-logo.webp", width: 720, height: 115, alt: "StatsBomb" },
     },
     repo: "https://github.com/sharadrpatel/pass-value-360",
-    privateRepo: true,
   },
   {
     id: "paperedge",
@@ -68,7 +64,6 @@ export const PROJECTS = [
     period: "Dec 2026",
     text: "I wrote a language model engine in about 1,100 lines of C++ with no machine learning libraries, to see where the speed comes from. Each optimization can be switched off and measured. On a 2-core cloud machine, plain C++ generated 0.2 tokens per second. A key/value cache brought that to 5.6, vector instructions to 22.8, a second thread to 44.5, and 8-bit weights to 76.4, with almost no loss in quality. 4-bit weights reached 126 but were noticeably worse. Its output matches Hugging Face's closely. The model it runs has 135 million parameters, so it is fluent but often wrong.",
     repo: "https://github.com/sharadrpatel/pocket-inference",
-    privateRepo: true,
   },
   {
     id: "cfr-poker",
@@ -78,16 +73,21 @@ export const PROJECTS = [
     text: "This C++ solver learns poker strategies by playing against itself and tracking how much it regrets each choice. I implemented four versions of the algorithm and compared them on Leduc, a small poker game used in research. After the same amount of work, the best one could be beaten for only 0.00004 chips per hand by a perfect opponent, against 0.0072 for the original algorithm. The results match the known values for both games it plays, and they are identical on any number of threads. It stores the whole game tree, so it can't scale to Texas Hold'em.",
     figure: "cfr-convergence",
     repo: "https://github.com/sharadrpatel/cfr-poker",
-    privateRepo: true,
   },
   {
     id: "air-time",
     title: "Air Time, where NFL players run during a pass",
-    context: "Independent project, tested on simulated plays so far",
+    context: "Independent project",
     period: "Dec 2026",
-    text: "This project predicts where each player goes between the throw and the catch, and replays the play with the prediction drawn over what happened. The model starts from the assumption that everyone keeps moving at the same velocity and learns how to correct it. NFL tracking data can't be redistributed, so I wrote a simulator that produces the same file format and used it to build and test everything. The scores so far show that the code works, and say nothing yet about accuracy on real football. Training on the Big Data Bowl 2026 data is next.",
-    repo: "https://github.com/sharadrpatel/nfl-movement",
-    privateRepo: true,
+    text: "This project predicts where each player goes between the throw and the catch. The model starts from the assumption that everyone keeps moving at the same velocity and learns how to correct it. I trained it on 2023 season tracking data from the Big Data Bowl 2026. On 2,050 plays from 41 later games, its RMSE was 0.54 yards, against 1.60 for constant velocity and 1.53 for a baseline that sends the receiver to the ball. Like the competition, it's told where the ball will land and how long the pass is in the air. Long passes are the hard part: the error is 0.16 yards on passes up to one second and 0.93 on passes of two to three seconds. In the demo, you drag the ball or pick another receiver, and the model predicts how the receiver and nearest defenders react. The starting positions there are simulated, because NFL tracking data can't be shared.",
+    figure: "air-time-error",
+    credit: {
+      text: "Data: NFL Big Data Bowl 2026 (National Football League and Kaggle), CC BY-NC 4.0. Not affiliated with the NFL.",
+    },
+    links: [
+      { label: "Try the demo", href: "https://sharadrpatel.github.io/nfl-movement/" },
+      { label: "View the code", href: "https://github.com/sharadrpatel/nfl-movement" },
+    ],
   },
   {
     id: "neural-network",
