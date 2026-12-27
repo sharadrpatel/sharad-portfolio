@@ -47,8 +47,8 @@ const GROUPS = [
 const ALL = [...MODELING_FEATURES, ...DESIGN, ...WETLAB_FEATURES, ...PROJECTS];
 const find = (key) => ALL.find((w) => (w.slug ?? w.id) === key);
 
-function links({ repo, privateRepo, links: more = [] }) {
-  return repo && !privateRepo ? [{ label: "Code on GitHub", href: repo }, ...more] : more;
+function links({ repo, links: more = [] }) {
+  return repo ? [{ label: "Code on GitHub", href: repo }, ...more] : more;
 }
 
 function Row({ w, target }) {
@@ -73,7 +73,7 @@ function Row({ w, target }) {
             {seen && w.credit && (
               <p className="panel__credit">
                 {w.credit.text}
-                <img {...w.credit.logo} loading="lazy" decoding="async" />
+                {w.credit.logo && <img {...w.credit.logo} loading="lazy" decoding="async" />}
               </p>
             )}
             {links(w).length > 0 && <OutLinks links={links(w)} />}
