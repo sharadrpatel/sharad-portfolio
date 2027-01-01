@@ -36,7 +36,7 @@ const GROUPS = [
   },
   {
     title: "Sports and data",
-    keys: ["pass-value-360", "paperedge", "shot-dna", "air-time", "review-bias"],
+    keys: ["ufc-elo", "court-replay", "f1-2026", "pass-value-360", "paperedge", "shot-dna", "air-time", "review-bias"],
   },
   {
     title: "Software",
