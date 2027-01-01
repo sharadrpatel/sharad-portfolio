@@ -5,6 +5,7 @@
 // The first eight come from Sharad's GitHub projects write-up (Dec 2026), checked
 // against each repository's README. Air Time's text and scores were updated on
 // 27 Dec 2026 from its write-up, after the model was trained on real NFL plays.
+// UFC Elo, Court Replay and F1 2026 come from the write-up of 1 Jan 2027.
 
 export const PROJECTS = [
   {
@@ -87,6 +88,42 @@ export const PROJECTS = [
     links: [
       { label: "Try the demo", href: "https://sharadrpatel.github.io/nfl-movement/" },
       { label: "View the code", href: "https://github.com/sharadrpatel/nfl-movement" },
+    ],
+  },
+  {
+    id: "ufc-elo",
+    title: "UFC Elo, ratings that discount a lucky punch",
+    context: "Independent project",
+    period: "Jan 2027",
+    text: "Kamaru Usman was winning his 2022 title fight until Leon Edwards knocked him out with a minute left. Ordinary Elo treats that like any other loss. I trained a model on judges' scorecards to estimate who was ahead when a fight ended, and made comeback wins move the ratings less. It gave Usman a 99% chance on the scorecards, so he loses 29 points instead of 74. On 2,079 later fights, the ratings picked 58.4% of winners, against 54.7% for plain Elo. Adding age, reach, and time off brought that to 62.9%, almost all of it from age. Sportsbooks still did better, 68.9% to 63.4% on the 1,847 fights with odds. The model knows who was behind, not whether the punch was lucky.",
+    links: [
+      { label: "Open the explorer", href: "https://sharadrpatel.github.io/ufc-elo/" },
+      { label: "View the code", href: "https://github.com/sharadrpatel/ufc-elo" },
+    ],
+  },
+  {
+    id: "court-replay",
+    title: "Court Replay, basketball video turned into a 2D play",
+    context: "Independent project",
+    period: "Jan 2027",
+    text: "Court Replay takes a wide shot of a basketball possession, finds and follows the players, and redraws the play from above. For every frame it shows how much room each player has and what a shot from there would be worth. The shot model learned from 8,577 NBA shots with player tracking, and knowing the nearest defender made it clearly better on games it hadn't seen. It can also read jersey numbers to work out who took the shot. I tested the video side on two college possessions. In an average frame it had 8.9 of the 10 players on one and 7.4 on the busier one. I had no hand-labeled positions to check those against, so they show coverage, not accuracy. The demo plays a scripted possession, because the NBA's tracking data isn't mine to share.",
+    links: [
+      { label: "Try the demo", href: "https://sharadrpatel.github.io/court-replay/" },
+      { label: "View the code", href: "https://github.com/sharadrpatel/court-replay" },
+    ],
+  },
+  {
+    id: "f1-2026",
+    title: "F1 2026, a season you can ride along with",
+    context: "Independent project",
+    period: "Jan 2027",
+    text: "This page covers every car in all 23 races of the 2026 Formula 1 season, and replays each race in 3D. You can sit in any driver's seat, or drive a lap yourself against a ghost set to the real fastest qualifying time. The results, grids, pit laps, and finishing gaps are real. There is no onboard telemetry in the data, so the speeds and racing lines are fitted to match them, and the circuits are drawn flat. The analysis section estimates title odds after each race and uses 1,683 comparisons between teammates to separate the driver from the car.",
+    credit: {
+      text: "Results from f1db (CC BY 4.0), circuit outlines from f1-circuits (MIT). Not affiliated with Formula 1.",
+    },
+    links: [
+      { label: "Open the dashboard", href: "https://sharadrpatel.github.io/f1-2026/" },
+      { label: "View the code", href: "https://github.com/sharadrpatel/f1-2026" },
     ],
   },
   {
